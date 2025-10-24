@@ -2,7 +2,6 @@ package user
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/janghanul090801/GitByeo/entity"
@@ -25,9 +24,9 @@ func (s *Service) GetUser(ctx context.Context, id *entity.ID) (*entity.User, err
 	return s.repo.Get(ctx, id)
 }
 
-// SearchUsers Search users
-func (s *Service) SearchUsers(ctx context.Context, query string) ([]*entity.User, error) {
-	return s.repo.Search(ctx, strings.ToLower(query))
+// GetUserByGithubID Get a user by GitHub ID
+func (s *Service) GetUserByGithubID(ctx context.Context, id int) (*entity.User, error) {
+	return s.repo.GetByGithubID(ctx, id)
 }
 
 // ListUsers List users
@@ -36,15 +35,14 @@ func (s *Service) ListUsers(ctx context.Context) ([]*entity.User, error) {
 }
 
 // CreateUser Create a user
-func (s *Service) CreateUser(ctx context.Context, email, password, firstName, lastName string) (*entity.User, error) {
+func (s *Service) CreateUser(ctx context.Context, githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*entity.User, error) {
 
-	_, err := s.repo.GetByEmail(ctx, email)
+	_, err := s.repo.GetByGithubID(ctx, githubID)
 	if err == nil {
-		return nil, entity.ErrEmailAlreadyRegistred
+		return nil, entity.ErrGithubIDAlreadyRegistered
 	}
 
-	// Create a new user and generate encrypted password
-	e, err := entity.NewUser(email, password, firstName, lastName)
+	e, err := entity.NewUser(githubID, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl, githubName, githubEmail, githubBio, githubCreatedAt)
 	if err != nil {
 		return e, err
 	}
@@ -53,35 +51,6 @@ func (s *Service) CreateUser(ctx context.Context, email, password, firstName, la
 
 // UpdateUser Update a user
 func (s *Service) UpdateUser(ctx context.Context, e *entity.User) (*entity.User, error) {
-
-	password := strings.TrimSpace(e.Password)
-	email := strings.TrimSpace(e.Email)
-	var err error
-
-	// User wants to change password
-	if password != "" {
-		e.Password, err = e.GeneratePassword(password)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	savedUser, err := s.repo.Get(ctx, &e.ID)
-	if err != nil {
-		return nil, err
-	}
-
-	// User wants to change email
-	if email != "" && email != savedUser.Email {
-
-		// GetByEmail fails if no user found, or more than 1 user returned.
-		_, err = s.repo.GetByEmail(ctx, email)
-		if err == nil {
-			return nil, entity.ErrEmailAlreadyRegistred
-		}
-
-		e.Email = email
-	}
 
 	e.UpdatedAt = time.Now()
 	return s.repo.Update(ctx, e)
@@ -98,13 +67,4 @@ func (s *Service) DeleteUser(ctx context.Context, id *entity.ID) error {
 	}
 
 	return s.repo.Delete(ctx, id)
-}
-
-// OwnPets Add pets to user
-func (s *Service) OwnPets(ctx context.Context, userID *entity.ID, petIDs []*entity.ID) error {
-	_, err := s.repo.Get(ctx, userID)
-	if err != nil {
-		return err
-	}
-	return s.repo.AddPets(ctx, userID, petIDs)
 }

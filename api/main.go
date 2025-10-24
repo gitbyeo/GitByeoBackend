@@ -2,19 +2,18 @@ package main
 
 import (
 	"context"
-	_ "fiberent/api/docs"
 	"fmt"
+	_ "github.com/janghanul090801/GitByeo/api/docs"
 	"log"
 
 	"github.com/gofiber/swagger"
 
-	"fiberent/api/handler"
-	"fiberent/ent"
-	"fiberent/infrastructure/ent/datastore"
-	"fiberent/infrastructure/ent/repository"
-	"fiberent/pkg/config"
-	"fiberent/usecase/pet"
-	"fiberent/usecase/user"
+	"github.com/janghanul090801/GitByeo/api/handler"
+	"github.com/janghanul090801/GitByeo/ent"
+	"github.com/janghanul090801/GitByeo/infrastructure/ent/datastore"
+	"github.com/janghanul090801/GitByeo/infrastructure/ent/repository"
+	"github.com/janghanul090801/GitByeo/pkg/config"
+	"github.com/janghanul090801/GitByeo/usecase/user"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/compress"
@@ -67,17 +66,15 @@ func main() {
 
 	// Create repositories.
 	userRepository := repository.NewUserRepoEnt(client)
-	petRepository := repository.NewPetRepoEnt(client)
 
 	// Create all of our services.
 	userService := user.NewService(userRepository)
-	petService := pet.NewService(petRepository)
 
 	api := app.Group("/api")
 
 	// Prepare our endpoints for the API.
-	handler.NewUserHandler(api.Group("/v1/users"), context.Background(), userService)
-	handler.NewPetHandler(api.Group("/v1/pets"), context.Background(), petService)
+	handler.NewUserHandler(api.Group("/users"), context.Background(), userService)
+	handler.NewAuthHandler(api.Group("/auth"), context.Background(), userService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

@@ -6,14 +6,12 @@ toolchain go1.24.1
 
 require (
 	entgo.io/ent v0.10.1
-	github.com/chkilel/fiberent v0.0.0-20220717102724-f19aa45e8c84
 	github.com/gofiber/fiber/v2 v2.52.9
 	github.com/gofiber/swagger v1.1.1
 	github.com/google/uuid v1.6.0
 	github.com/joho/godotenv v1.4.0
 	github.com/lib/pq v1.10.5
 	github.com/swaggo/swag v1.16.6
-	golang.org/x/crypto v0.42.0
 )
 
 require (

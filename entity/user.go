@@ -4,8 +4,6 @@ import (
 	"time"
 
 	"github.com/janghanul090801/GitByeo/ent"
-
-	"golang.org/x/crypto/bcrypt"
 )
 
 // User is the model entity for the User schema.
@@ -14,38 +12,21 @@ type User struct {
 }
 
 // NewUser create a new user
-func NewUser(email, password, firstName, lastName string) (*User, error) {
+func NewUser(githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*User, error) {
 	u := &User{
 		ent.User{
-			Email:     email,
-			FirstName: firstName,
-			LastName:  lastName,
-			CreatedAt: time.Now(),
+			GithubID:          githubID,
+			GithubLogin:       githubLogin,
+			GithubName:        githubName,
+			GithubEmail:       githubEmail,
+			GithubAvatarURL:   githubAvatarUrl,
+			GithubAccessToken: githubAccessToken,
+			GithubBio:         githubBio,
+			GithubHTMLURL:     githubHtmlUrl,
+			GithubCreatedAt:   githubCreatedAt,
+			CreatedAt:         time.Now(),
 		},
 	}
 
-	pwd, err := u.GeneratePassword(password)
-	if err != nil {
-		return nil, err
-	}
-	u.Password = pwd
 	return u, nil
-}
-
-// ValidatePassword validate user password
-func ValidatePassword(u *User, p string) error {
-	err := bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(p))
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-// GeneratePassword generate password
-func (u *User) GeneratePassword(raw string) (string, error) {
-	hash, err := bcrypt.GenerateFromPassword([]byte(raw), 10)
-	if err != nil {
-		return "", err
-	}
-	return string(hash), nil
 }

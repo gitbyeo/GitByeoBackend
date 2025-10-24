@@ -30,7 +30,7 @@ var (
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "github_id", Type: field.TypeInt},
+		{Name: "github_id", Type: field.TypeInt, Unique: true},
 		{Name: "github_login", Type: field.TypeString},
 		{Name: "github_name", Type: field.TypeString, Nullable: true},
 		{Name: "github_email", Type: field.TypeString, Nullable: true},
