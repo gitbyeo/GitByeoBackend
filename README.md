@@ -1,2 +1,2 @@
 # 깃벼(GitByeo)
-github - byeo
+github - byeo(깃헙벼)
