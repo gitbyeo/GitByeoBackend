@@ -16,10 +16,8 @@ import (
 )
 
 func NewAuthHandler(app fiber.Router, ctx context.Context, userService user.UseCase) {
-	app.Get("/github/app/callback", func(c *fiber.Ctx) error { return nil })
 	app.Get("/github/oauth/callback", githubOauthCallback(ctx, userService))
 	app.Get("/login", githubLogin(ctx))
-	app.Get("/installGithubApp", githubAppInstall(ctx))
 }
 
 func toStringPtr(v interface{}) *string {
@@ -135,13 +133,5 @@ func githubOauthCallback(ctx context.Context, userService user.UseCase) fiber.Ha
 			"data":   response,
 			"error":  nil,
 		})
-	}
-}
-
-func githubAppInstall(c context.Context) fiber.Handler {
-	return func(c *fiber.Ctx) error {
-		appName := "Gitbyeo"
-		installURL := fmt.Sprintf("https://github.com/apps/%s/installations/new", appName)
-		return c.Redirect(installURL, 302)
 	}
 }
