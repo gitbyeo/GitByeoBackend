@@ -20,6 +20,27 @@ func NewUserRepoEnt(client *ent.Client) usecase.Repository {
 	}
 }
 
+// Update a user
+func (r *userRepoEnt) Update(ctx context.Context, e *entity.User) (*entity.User, error) {
+
+	u, err := r.client.User.UpdateOneID(e.ID).
+		SetGithubID(e.GithubID).
+		SetGithubLogin(e.GithubLogin).
+		SetNillableGithubName(e.GithubName).
+		SetNillableGithubEmail(e.GithubEmail).
+		SetGithubAvatarURL(e.GithubAvatarURL).
+		SetGithubAccessToken(e.GithubAccessToken).
+		SetNillableGithubBio(e.GithubBio).
+		SetGithubHTMLURL(e.GithubHTMLURL).
+		SetGithubCreatedAt(e.GithubCreatedAt).
+		Save(ctx)
+
+	if err != nil {
+		return nil, entity.ErrInvalidEntity
+	}
+	return &entity.User{User: *u}, nil
+}
+
 // Create a user
 func (r *userRepoEnt) Create(ctx context.Context, e *entity.User) (*entity.User, error) {
 	u, err := r.client.User.Create().
@@ -38,9 +59,7 @@ func (r *userRepoEnt) Create(ctx context.Context, e *entity.User) (*entity.User,
 		return nil, entity.ErrCannotBeCreated
 	}
 
-	user_ := &entity.User{User: *u}
-
-	return user_, nil
+	return &entity.User{User: *u}, nil
 }
 
 // Get a user
@@ -67,27 +86,6 @@ func (r *userRepoEnt) GetByGithubID(ctx context.Context, id int) (*entity.User, 
 		return nil, err
 	}
 
-	return &entity.User{User: *u}, nil
-}
-
-// Update a user
-func (r *userRepoEnt) Update(ctx context.Context, e *entity.User) (*entity.User, error) {
-
-	u, err := r.client.User.UpdateOneID(e.ID).
-		SetGithubID(e.GithubID).
-		SetGithubLogin(e.GithubLogin).
-		SetNillableGithubName(e.GithubName).
-		SetNillableGithubEmail(e.GithubEmail).
-		SetGithubAvatarURL(e.GithubAvatarURL).
-		SetGithubAccessToken(e.GithubAccessToken).
-		SetNillableGithubBio(e.GithubBio).
-		SetGithubHTMLURL(e.GithubHTMLURL).
-		SetGithubCreatedAt(e.GithubCreatedAt).
-		Save(ctx)
-
-	if err != nil {
-		return nil, entity.ErrInvalidEntity
-	}
 	return &entity.User{User: *u}, nil
 }
 

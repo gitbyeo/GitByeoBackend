@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	_ "github.com/janghanul090801/GitByeo/api/docs"
+	"github.com/janghanul090801/GitByeo/infrastructure/cron"
+	"github.com/janghanul090801/GitByeo/usecase/event"
 	"log"
 
 	"github.com/gofiber/swagger"
@@ -66,15 +68,23 @@ func main() {
 
 	// Create repositories.
 	userRepository := repository.NewUserRepoEnt(client)
+	eventRepository := repository.NewEventRepoEnt(client)
+	repositoryRepository := repository.NewRepoRepositoryEnt(client)
 
 	// Create all of our services.
 	userService := user.NewService(userRepository)
+	eventService := event.NewService(eventRepository, repositoryRepository, userRepository)
+
+	// Cron job
+	s := cron.NewScheduler(context.Background(), eventService, userService)
+	s.RegisterJobs()
+	go s.Run()
 
 	api := app.Group("/api")
 
 	// Prepare our endpoints for the API.
-	handler.NewUserHandler(api.Group("/users"), context.Background(), userService)
-	handler.NewAuthHandler(api.Group("/auth"), context.Background(), userService)
+	handler.NewUserHandler(api.Group("/users"), userService)
+	handler.NewAuthHandler(api.Group("/auth"), userService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

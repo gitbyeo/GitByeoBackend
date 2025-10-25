@@ -2,12 +2,11 @@ package handler
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/gofiber/fiber/v2"
 	"github.com/janghanul090801/GitByeo/api/presenter"
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/janghanul090801/GitByeo/pkg/util"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"io"
 	"net/http"
@@ -15,23 +14,12 @@ import (
 	"time"
 )
 
-func NewAuthHandler(app fiber.Router, ctx context.Context, userService user.UseCase) {
-	app.Get("/github/oauth/callback", githubOauthCallback(ctx, userService))
-	app.Get("/login", githubLogin(ctx))
+func NewAuthHandler(app fiber.Router, userService user.UseCase) {
+	app.Get("/github/oauth/callback", githubOauthCallback(userService))
+	app.Get("/login", githubLogin())
 }
 
-func toStringPtr(v interface{}) *string {
-	if v == nil {
-		return nil
-	}
-	str := fmt.Sprintf("%v", v)
-	if str == "" || str == "<nil>" {
-		return nil
-	}
-	return &str
-}
-
-func githubLogin(c context.Context) fiber.Handler {
+func githubLogin() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		redirectURL := fmt.Sprintf(
 			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s",
@@ -50,8 +38,11 @@ func githubLogin(c context.Context) fiber.Handler {
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 500 {object} presenter.ErrorResponse "Error"
 // @Router /github/oauth/callback [get]
-func githubOauthCallback(ctx context.Context, userService user.UseCase) fiber.Handler {
+func githubOauthCallback(userService user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
+		// TODO: 아래 요청 로직 서비스로 빼기 + session or jwt 로 인증 로직 구현하기
+		ctx := c.Context()
+
 		// github 에 요청
 		code := c.Query("code")
 		if code == "" {
@@ -107,17 +98,8 @@ func githubOauthCallback(ctx context.Context, userService user.UseCase) fiber.Ha
 			})
 		}
 
-		// create or update
-		_, err = userService.GetUserByGithubID(ctx, int(ghUser["id"].(float64)))
-		if err == nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
-				"status": "error",
-				"error":  entity.ErrGithubIDAlreadyRegistered.Error(),
-			})
-		}
-
 		githubCreatedAt, _ := time.Parse(time.RFC3339, ghUser["created_at"].(string))
-		u, err := userService.CreateUser(ctx, int(ghUser["id"].(float64)), ghUser["login"].(string), ghUser["avatar_url"].(string), accessToken, ghUser["html_url"].(string), toStringPtr(ghUser["name"]), toStringPtr(ghUser["email"]), toStringPtr(ghUser["bio"]), githubCreatedAt)
+		u, err := userService.CreateUser(ctx, int(ghUser["id"].(float64)), ghUser["login"].(string), ghUser["avatar_url"].(string), accessToken, ghUser["html_url"].(string), util.ToStringPtr(ghUser["name"]), util.ToStringPtr(ghUser["email"]), util.ToStringPtr(ghUser["bio"]), githubCreatedAt)
 		fmt.Println("im a live")
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{

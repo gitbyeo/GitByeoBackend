@@ -13,7 +13,7 @@ type Service struct {
 }
 
 // NewService create a new use case
-func NewService(r Repository) *Service {
+func NewService(r Repository) UseCase {
 	return &Service{
 		repo: r,
 	}
