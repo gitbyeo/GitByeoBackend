@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"time"
 
 	"github.com/janghanul090801/GitByeo/entity"
 )
@@ -9,8 +10,7 @@ import (
 // Reader interface
 type Reader interface {
 	Get(ctx context.Context, id *entity.ID) (*entity.User, error)
-	GetByEmail(ctx context.Context, email string) (*entity.User, error)
-	Search(ctx context.Context, query string) ([]*entity.User, error)
+	GetByGithubID(ctx context.Context, id int) (*entity.User, error)
 	List(ctx context.Context) ([]*entity.User, error)
 }
 
@@ -19,7 +19,6 @@ type Writer interface {
 	Create(ctx context.Context, e *entity.User) (*entity.User, error)
 	Update(ctx context.Context, e *entity.User) (*entity.User, error)
 	Delete(ctx context.Context, id *entity.ID) error
-	AddPets(ctx context.Context, userID *entity.ID, petIDs []*entity.ID) error
 }
 
 // Repository interface
@@ -31,10 +30,9 @@ type Repository interface {
 // UseCase interface
 type UseCase interface {
 	GetUser(ctx context.Context, id *entity.ID) (*entity.User, error)
-	SearchUsers(ctx context.Context, query string) ([]*entity.User, error)
+	GetUserByGithubID(ctx context.Context, id int) (*entity.User, error)
 	ListUsers(ctx context.Context) ([]*entity.User, error)
-	CreateUser(ctx context.Context, email, password, firstName, lastName string) (*entity.User, error)
+	CreateUser(ctx context.Context, githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*entity.User, error)
 	UpdateUser(ctx context.Context, e *entity.User) (*entity.User, error)
 	DeleteUser(ctx context.Context, id *entity.ID) error
-	OwnPets(ctx context.Context, userID *entity.ID, petIDs []*entity.ID) error
 }

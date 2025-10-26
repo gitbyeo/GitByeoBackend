@@ -1,0 +1,128 @@
+basePath: /
+definitions:
+  presenter.ErrorResponse:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  presenter.User:
+    properties:
+      created_at:
+        type: string
+      github_avatar_url:
+        type: string
+      github_bio:
+        type: string
+      github_created_at:
+        type: string
+      github_email:
+        type: string
+      github_html_url:
+        type: string
+      github_id:
+        type: integer
+      github_login:
+        type: string
+      github_name:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost:3030
+info:
+  contact: {}
+  description: This is swagger for Fiber
+  title: Fiber API
+  version: "1.0"
+paths:
+  /{id}:
+    delete:
+      consumes:
+      - application/json
+      description: |-
+        ID로 특정 사용자의 정보를 업데이트합니다.
+        ID로 특정 사용자를 삭제합니다.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.User'
+        "204":
+          description: No Content
+      summary: 사용자 삭제
+      tags:
+      - User
+      - User
+    put:
+      consumes:
+      - application/json
+      description: |-
+        ID로 특정 사용자의 정보를 업데이트합니다.
+        ID로 특정 사용자를 삭제합니다.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.User'
+        "204":
+          description: No Content
+      summary: 사용자 삭제
+      tags:
+      - User
+      - User
+  /github/oauth/callback:
+    get:
+      description: GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.
+      parameters:
+      - description: GitHub에서 반환된 인증 코드
+        in: query
+        name: code
+        required: true
+        type: string
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.User'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: GitHub OAuth 콜백
+      tags:
+      - Auth
+swagger: "2.0"

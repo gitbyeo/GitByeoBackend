@@ -17,7 +17,7 @@ type User struct {
 func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
-		field.Int("github_id"),
+		field.Int("github_id").Unique(),
 		field.String("github_login").NotEmpty(),
 		field.String("github_name").Nillable().Optional(),
 		field.String("github_email").Nillable().Optional(),
@@ -35,5 +35,6 @@ func (User) Fields() []ent.Field {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("farm", Farm.Type).Unique(),
+		edge.To("events", Event.Type),
 	}
 }

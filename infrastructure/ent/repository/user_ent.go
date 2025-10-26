@@ -2,14 +2,10 @@ package repository
 
 import (
 	"context"
-	"strings"
-
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/user"
 	"github.com/janghanul090801/GitByeo/entity"
 	usecase "github.com/janghanul090801/GitByeo/usecase/user"
-
-	"github.com/google/uuid"
 )
 
 // userRepoEnt Ent repo
@@ -24,22 +20,46 @@ func NewUserRepoEnt(client *ent.Client) usecase.Repository {
 	}
 }
 
+// Update a user
+func (r *userRepoEnt) Update(ctx context.Context, e *entity.User) (*entity.User, error) {
+
+	u, err := r.client.User.UpdateOneID(e.ID).
+		SetGithubID(e.GithubID).
+		SetGithubLogin(e.GithubLogin).
+		SetNillableGithubName(e.GithubName).
+		SetNillableGithubEmail(e.GithubEmail).
+		SetGithubAvatarURL(e.GithubAvatarURL).
+		SetGithubAccessToken(e.GithubAccessToken).
+		SetNillableGithubBio(e.GithubBio).
+		SetGithubHTMLURL(e.GithubHTMLURL).
+		SetGithubCreatedAt(e.GithubCreatedAt).
+		Save(ctx)
+
+	if err != nil {
+		return nil, entity.ErrInvalidEntity
+	}
+	return &entity.User{User: *u}, nil
+}
+
 // Create a user
 func (r *userRepoEnt) Create(ctx context.Context, e *entity.User) (*entity.User, error) {
 	u, err := r.client.User.Create().
-		SetFirstName(e.FirstName).
-		SetLastName(e.LastName).
-		SetEmail(e.Email).
-		SetPassword(e.Password).
+		SetGithubID(e.GithubID).
+		SetGithubLogin(e.GithubLogin).
+		SetNillableGithubName(e.GithubName).
+		SetNillableGithubEmail(e.GithubEmail).
+		SetGithubAvatarURL(e.GithubAvatarURL).
+		SetGithubAccessToken(e.GithubAccessToken).
+		SetNillableGithubBio(e.GithubBio).
+		SetGithubHTMLURL(e.GithubHTMLURL).
+		SetGithubCreatedAt(e.GithubCreatedAt).
 		Save(ctx)
 
 	if err != nil {
 		return nil, entity.ErrCannotBeCreated
 	}
 
-	user := &entity.User{*u}
-
-	return user, nil
+	return &entity.User{User: *u}, nil
 }
 
 // Get a user
@@ -52,44 +72,21 @@ func (r *userRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.User, err
 	if err != nil {
 		return nil, entity.ErrNotFound
 	}
-	return &entity.User{*u}, nil
+	return &entity.User{User: *u}, nil
 }
 
-// Get a user by email
-func (r *userRepoEnt) GetByEmail(ctx context.Context, email string) (*entity.User, error) {
+// GetByGithubID a user
+func (r *userRepoEnt) GetByGithubID(ctx context.Context, id int) (*entity.User, error) {
 	u, err := r.client.User.
 		Query().
-		Where(user.EmailEQ(email)).
-		Only(ctx) // `Only` fails if no user found, or more than 1 user returned.
+		Where(user.GithubIDEQ(id)).
+		Only(ctx)
 
 	if err != nil {
-		return nil, entity.ErrNotFound
-	}
-	return &entity.User{*u}, nil
-}
-
-// Update a user
-func (r *userRepoEnt) Update(ctx context.Context, e *entity.User) (*entity.User, error) {
-
-	// Prepare the update query
-	query := r.client.User.
-		UpdateOneID(e.ID)
-
-	// Check if the user is updating his password
-	if strings.TrimSpace(e.Password) != "" {
-		query = query.SetPassword(e.Password)
+		return nil, err
 	}
 
-	u, err := query.
-		SetFirstName(e.FirstName).
-		SetLastName(e.LastName).
-		SetEmail(e.Email).
-		Save(ctx)
-
-	if err != nil {
-		return nil, entity.ErrInvalidEntity
-	}
-	return &entity.User{*u}, nil
+	return &entity.User{User: *u}, nil
 }
 
 // Delete a user
@@ -116,52 +113,8 @@ func (r *userRepoEnt) List(ctx context.Context) ([]*entity.User, error) {
 
 	users := make([]*entity.User, len(entUsers))
 	for i, u := range entUsers {
-		users[i] = &entity.User{*u}
+		users[i] = &entity.User{User: *u}
 	}
 
 	return users, nil
-}
-
-// Search users
-func (r *userRepoEnt) Search(ctx context.Context, query string) ([]*entity.User, error) {
-	entUsers, err := r.client.User.
-		Query().
-		Where(user.FirstNameEQ(query)).
-		All(ctx)
-
-	if err != nil {
-		return nil, entity.ErrNotFound
-	}
-
-	users := make([]*entity.User, len(entUsers))
-	for i, u := range entUsers {
-		users[i] = &entity.User{*u}
-	}
-
-	return users, nil
-}
-
-// AddPets adds pets to a user
-func (r *userRepoEnt) AddPets(ctx context.Context, userID *entity.ID, petIDs []*entity.ID) error {
-
-	ids := make([]uuid.UUID, len(petIDs))
-	for i, id := range petIDs {
-		ids[i] = *id
-	}
-
-	u, err := r.client.User.
-		Query().
-		Where(user.IDEQ(*userID)).
-		Only(ctx)
-	if err != nil {
-		return entity.ErrNotFound
-	}
-
-	// Add the pets to the user
-	_, err = u.Update().AddPetIDs(ids...).Save(ctx)
-	if err != nil {
-		return entity.ErrCannotBeUpdated
-	}
-
-	return nil
 }
