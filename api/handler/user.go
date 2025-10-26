@@ -2,16 +2,16 @@ package handler
 
 import (
 	"github.com/janghanul090801/GitByeo/api/presenter"
-
+	"github.com/janghanul090801/GitByeo/usecase/event"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 
 	"github.com/gofiber/fiber/v2"
 )
 
-func NewUserHandler(app fiber.Router, service user.UseCase) {
+func NewUserHandler(app fiber.Router, service user.UseCase, eventService event.UseCase) {
 	app.Get("/", listUser(service))
 	app.Delete("/:id", deleteUser(service))
-	app.Get("/:id", getUser(service))
+	app.Get("/:id", getUser(service, eventService))
 }
 func listUser(service user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
@@ -35,7 +35,9 @@ func listUser(service user.UseCase) fiber.Handler {
 		})
 	}
 }
-func getUser(service user.UseCase) fiber.Handler { return nil }
+func getUser(service user.UseCase, eventService event.UseCase) fiber.Handler {
+	return nil
+}
 func deleteUser(service user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error { return nil }
 }

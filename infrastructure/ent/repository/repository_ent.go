@@ -72,14 +72,23 @@ func (r *RepoRepositoryEnt) ListUser(ctx context.Context, userID *entity.ID) ([]
 }
 
 func (r *RepoRepositoryEnt) Create(ctx context.Context, repo *entity.Repository) (*entity.Repository, error) {
-	entRepo, err := r.client.Repository.Create().
-		SetGithubID(repo.GithubID).
+	entRepoID, err := r.client.Repository.Create().
 		SetName(repo.Name).
 		SetNillableURL(repo.URL).
-		Save(ctx)
+		SetGithubID(repo.GithubID).
+		OnConflictColumns(
+			repository.FieldGithubID,
+		).
+		UpdateNewValues().
+		ID(ctx)
 
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
+	}
+
+	entRepo, err := r.client.Repository.Get(ctx, entRepoID)
+	if err != nil {
+		return nil, err
 	}
 
 	return &entity.Repository{Repository: *entRepo}, nil

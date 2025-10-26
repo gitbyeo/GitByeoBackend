@@ -15,7 +15,9 @@ type eventRepoEnt struct {
 }
 
 func NewEventRepoEnt(client *ent.Client) usecase.Repository {
-	return &eventRepoEnt{}
+	return &eventRepoEnt{
+		client: client,
+	}
 }
 
 func (r *eventRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.Event, error) {
@@ -68,6 +70,7 @@ func (r *eventRepoEnt) ListUser(ctx context.Context, userID *entity.ID) ([]*enti
 }
 
 func (r *eventRepoEnt) Create(ctx context.Context, event *entity.Event, repoID *entity.ID, actorID *entity.ID) (*entity.Event, error) {
+
 	e, err := r.client.Event.Create().
 		SetEventID(event.EventID).
 		SetType(event.Type).
@@ -77,6 +80,7 @@ func (r *eventRepoEnt) Create(ctx context.Context, event *entity.Event, repoID *
 		SetRepoID(*repoID).
 		SetActorID(*actorID).
 		Save(ctx)
+
 	if err != nil {
 		return nil, entity.ErrCannotBeCreated
 	}

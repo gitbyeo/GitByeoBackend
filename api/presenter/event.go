@@ -3,6 +3,7 @@ package presenter
 import "time"
 
 // TODO: 여기랑 user presenter 민감정보 가리기
+
 type Event struct {
 	ID        string    `json:"id"`
 	Type      string    `json:"type"`

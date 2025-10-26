@@ -83,7 +83,7 @@ func main() {
 	api := app.Group("/api")
 
 	// Prepare our endpoints for the API.
-	handler.NewUserHandler(api.Group("/users"), userService)
+	handler.NewUserHandler(api.Group("/users"), userService, eventService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
 
 	// Prepare an endpoint for 'Not Found'.

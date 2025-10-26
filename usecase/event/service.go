@@ -68,12 +68,8 @@ func (s *Service) LoadEventsFromGithub(ctx context.Context, user *entity.User) e
 
 func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.GithubEvent) error {
 	repo := &entity.Repository{}
-	var err error
 	for _, githubEvent := range githubEvents {
-		repo, err = s.repoRepo.Create(ctx, entity.NewRepository(githubEvent.Repo.ID, githubEvent.Repo.Name, util.ToStringPtr(githubEvent.Repo.URL)))
-		if err != nil {
-			return err
-		}
+		repo, _ = s.repoRepo.Create(ctx, entity.NewRepository(githubEvent.Repo.ID, githubEvent.Repo.Name, util.ToStringPtr(githubEvent.Repo.URL)))
 		u, err := s.userRepo.GetByGithubID(ctx, githubEvent.Actor.ID)
 		if err != nil {
 			return err
