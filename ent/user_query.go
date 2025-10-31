@@ -13,9 +13,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -24,14 +26,16 @@ import (
 // UserQuery is the builder for querying User entities.
 type UserQuery struct {
 	config
-	ctx         *QueryContext
-	order       []user.OrderOption
-	inters      []Interceptor
-	predicates  []predicate.User
-	withFarm    *FarmQuery
-	withEvents  *EventQuery
-	withPosts   *PostQuery
-	withAnswers *AnswerQuery
+	ctx          *QueryContext
+	order        []user.OrderOption
+	inters       []Interceptor
+	predicates   []predicate.User
+	withFarm     *FarmQuery
+	withEvents   *EventQuery
+	withPosts    *PostQuery
+	withAnswers  *AnswerQuery
+	withAnalysis *AnalysisQuery
+	withFeedback *FeedbackQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -149,6 +153,50 @@ func (_q *UserQuery) QueryAnswers() *AnswerQuery {
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(answer.Table, answer.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.AnswersTable, user.AnswersColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAnalysis chains the current query on the "analysis" edge.
+func (_q *UserQuery) QueryAnalysis() *AnalysisQuery {
+	query := (&AnalysisClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.AnalysisTable, user.AnalysisColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryFeedback chains the current query on the "feedback" edge.
+func (_q *UserQuery) QueryFeedback() *FeedbackQuery {
+	query := (&FeedbackClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(feedback.Table, feedback.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.FeedbackTable, user.FeedbackColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -343,15 +391,17 @@ func (_q *UserQuery) Clone() *UserQuery {
 		return nil
 	}
 	return &UserQuery{
-		config:      _q.config,
-		ctx:         _q.ctx.Clone(),
-		order:       append([]user.OrderOption{}, _q.order...),
-		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.User{}, _q.predicates...),
-		withFarm:    _q.withFarm.Clone(),
-		withEvents:  _q.withEvents.Clone(),
-		withPosts:   _q.withPosts.Clone(),
-		withAnswers: _q.withAnswers.Clone(),
+		config:       _q.config,
+		ctx:          _q.ctx.Clone(),
+		order:        append([]user.OrderOption{}, _q.order...),
+		inters:       append([]Interceptor{}, _q.inters...),
+		predicates:   append([]predicate.User{}, _q.predicates...),
+		withFarm:     _q.withFarm.Clone(),
+		withEvents:   _q.withEvents.Clone(),
+		withPosts:    _q.withPosts.Clone(),
+		withAnswers:  _q.withAnswers.Clone(),
+		withAnalysis: _q.withAnalysis.Clone(),
+		withFeedback: _q.withFeedback.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -399,6 +449,28 @@ func (_q *UserQuery) WithAnswers(opts ...func(*AnswerQuery)) *UserQuery {
 		opt(query)
 	}
 	_q.withAnswers = query
+	return _q
+}
+
+// WithAnalysis tells the query-builder to eager-load the nodes that are connected to
+// the "analysis" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithAnalysis(opts ...func(*AnalysisQuery)) *UserQuery {
+	query := (&AnalysisClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAnalysis = query
+	return _q
+}
+
+// WithFeedback tells the query-builder to eager-load the nodes that are connected to
+// the "feedback" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithFeedback(opts ...func(*FeedbackQuery)) *UserQuery {
+	query := (&FeedbackClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withFeedback = query
 	return _q
 }
 
@@ -480,11 +552,13 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [6]bool{
 			_q.withFarm != nil,
 			_q.withEvents != nil,
 			_q.withPosts != nil,
 			_q.withAnswers != nil,
+			_q.withAnalysis != nil,
+			_q.withFeedback != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -529,6 +603,20 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 		if err := _q.loadAnswers(ctx, query, nodes,
 			func(n *User) { n.Edges.Answers = []*Answer{} },
 			func(n *User, e *Answer) { n.Edges.Answers = append(n.Edges.Answers, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAnalysis; query != nil {
+		if err := _q.loadAnalysis(ctx, query, nodes,
+			func(n *User) { n.Edges.Analysis = []*Analysis{} },
+			func(n *User, e *Analysis) { n.Edges.Analysis = append(n.Edges.Analysis, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withFeedback; query != nil {
+		if err := _q.loadFeedback(ctx, query, nodes,
+			func(n *User) { n.Edges.Feedback = []*Feedback{} },
+			func(n *User, e *Feedback) { n.Edges.Feedback = append(n.Edges.Feedback, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -651,6 +739,68 @@ func (_q *UserQuery) loadAnswers(ctx context.Context, query *AnswerQuery, nodes 
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "user_answers" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadAnalysis(ctx context.Context, query *AnalysisQuery, nodes []*User, init func(*User), assign func(*User, *Analysis)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Analysis(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.AnalysisColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.user_analysis
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "user_analysis" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_analysis" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadFeedback(ctx context.Context, query *FeedbackQuery, nodes []*User, init func(*User), assign func(*User, *Feedback)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Feedback(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.FeedbackColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.user_feedback
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "user_feedback" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_feedback" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

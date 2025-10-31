@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 )
 
 const (
@@ -92,6 +93,8 @@ var (
 	NameValidator func(string) error
 	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	ContextValidator func(string) error
+	// DefaultViewCount holds the default value on creation for the "view_count" field.
+	DefaultViewCount int
 	// ViewCountValidator is a validator for the "view_count" field. It is called by the builders before save.
 	ViewCountValidator func(int) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -100,6 +103,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
 )
 
 // OrderOption defines the ordering options for the Post queries.

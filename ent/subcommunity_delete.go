@@ -40,7 +40,7 @@ func (_d *SubCommunityDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *SubCommunityDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(subcommunity.Table, sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewDeleteSpec(subcommunity.Table, sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

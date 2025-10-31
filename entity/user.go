@@ -1,32 +1,36 @@
 package entity
 
 import (
-	"time"
-
 	"github.com/janghanul090801/GitByeo/ent"
+	"time"
 )
 
-// User is the model entity for the User schema.
 type User struct {
 	ent.User
 }
 
-// NewUser create a new user
-func NewUser(githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*User, error) {
-	u := &User{
-		ent.User{
+func NewUser(
+	githubID int,
+	githubLogin string,
+	githubName *string,
+	githubEmail *string,
+	githubAvatarURL string,
+	githubAccessToken string,
+	githubBio *string,
+	githubHTMLURL string,
+	githubCreatedAt time.Time,
+) *User {
+	return &User{
+		User: ent.User{
 			GithubID:          githubID,
 			GithubLogin:       githubLogin,
 			GithubName:        githubName,
 			GithubEmail:       githubEmail,
-			GithubAvatarURL:   githubAvatarUrl,
+			GithubAvatarURL:   githubAvatarURL,
 			GithubAccessToken: githubAccessToken,
 			GithubBio:         githubBio,
-			GithubHTMLURL:     githubHtmlUrl,
+			GithubHTMLURL:     githubHTMLURL,
 			GithubCreatedAt:   githubCreatedAt,
-			CreatedAt:         time.Now(),
 		},
 	}
-
-	return u, nil
 }

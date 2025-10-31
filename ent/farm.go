@@ -29,9 +29,11 @@ type Farm struct {
 type FarmEdges struct {
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
+	// Rices holds the value of the rices edge.
+	Rices []*Rice `json:"rices,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // UserOrErr returns the User value or an error if the edge
@@ -43,6 +45,15 @@ func (e FarmEdges) UserOrErr() (*User, error) {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "user"}
+}
+
+// RicesOrErr returns the Rices value or an error if the edge
+// was not loaded in eager-loading.
+func (e FarmEdges) RicesOrErr() ([]*Rice, error) {
+	if e.loadedTypes[1] {
+		return e.Rices, nil
+	}
+	return nil, &NotLoadedError{edge: "rices"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -98,6 +109,11 @@ func (_m *Farm) Value(name string) (ent.Value, error) {
 // QueryUser queries the "user" edge of the Farm entity.
 func (_m *Farm) QueryUser() *UserQuery {
 	return NewFarmClient(_m.config).QueryUser(_m)
+}
+
+// QueryRices queries the "rices" edge of the Farm entity.
+func (_m *Farm) QueryRices() *RiceQuery {
+	return NewFarmClient(_m.config).QueryRices(_m)
 }
 
 // Update returns a builder for updating this Farm.

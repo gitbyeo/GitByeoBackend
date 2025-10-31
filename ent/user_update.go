@@ -12,9 +12,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -184,6 +186,48 @@ func (_u *UserUpdate) SetNillableGithubCreatedAt(v *time.Time) *UserUpdate {
 	return _u
 }
 
+// SetBadge sets the "badge" field.
+func (_u *UserUpdate) SetBadge(v int) *UserUpdate {
+	_u.mutation.ResetBadge()
+	_u.mutation.SetBadge(v)
+	return _u
+}
+
+// SetNillableBadge sets the "badge" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableBadge(v *int) *UserUpdate {
+	if v != nil {
+		_u.SetBadge(*v)
+	}
+	return _u
+}
+
+// AddBadge adds value to the "badge" field.
+func (_u *UserUpdate) AddBadge(v int) *UserUpdate {
+	_u.mutation.AddBadge(v)
+	return _u
+}
+
+// SetRice sets the "rice" field.
+func (_u *UserUpdate) SetRice(v int) *UserUpdate {
+	_u.mutation.ResetRice()
+	_u.mutation.SetRice(v)
+	return _u
+}
+
+// SetNillableRice sets the "rice" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableRice(v *int) *UserUpdate {
+	if v != nil {
+		_u.SetRice(*v)
+	}
+	return _u
+}
+
+// AddRice adds value to the "rice" field.
+func (_u *UserUpdate) AddRice(v int) *UserUpdate {
+	_u.mutation.AddRice(v)
+	return _u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_u *UserUpdate) SetCreatedAt(v time.Time) *UserUpdate {
 	_u.mutation.SetCreatedAt(v)
@@ -239,14 +283,14 @@ func (_u *UserUpdate) AddEvents(v ...*Event) *UserUpdate {
 }
 
 // AddPostIDs adds the "posts" edge to the Post entity by IDs.
-func (_u *UserUpdate) AddPostIDs(ids ...int) *UserUpdate {
+func (_u *UserUpdate) AddPostIDs(ids ...uuid.UUID) *UserUpdate {
 	_u.mutation.AddPostIDs(ids...)
 	return _u
 }
 
 // AddPosts adds the "posts" edges to the Post entity.
 func (_u *UserUpdate) AddPosts(v ...*Post) *UserUpdate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -254,18 +298,48 @@ func (_u *UserUpdate) AddPosts(v ...*Post) *UserUpdate {
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_u *UserUpdate) AddAnswerIDs(ids ...int) *UserUpdate {
+func (_u *UserUpdate) AddAnswerIDs(ids ...uuid.UUID) *UserUpdate {
 	_u.mutation.AddAnswerIDs(ids...)
 	return _u
 }
 
 // AddAnswers adds the "answers" edges to the Answer entity.
 func (_u *UserUpdate) AddAnswers(v ...*Answer) *UserUpdate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAnswerIDs(ids...)
+}
+
+// AddAnalysiIDs adds the "analysis" edge to the Analysis entity by IDs.
+func (_u *UserUpdate) AddAnalysiIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.AddAnalysiIDs(ids...)
+	return _u
+}
+
+// AddAnalysis adds the "analysis" edges to the Analysis entity.
+func (_u *UserUpdate) AddAnalysis(v ...*Analysis) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAnalysiIDs(ids...)
+}
+
+// AddFeedbackIDs adds the "feedback" edge to the Feedback entity by IDs.
+func (_u *UserUpdate) AddFeedbackIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.AddFeedbackIDs(ids...)
+	return _u
+}
+
+// AddFeedback adds the "feedback" edges to the Feedback entity.
+func (_u *UserUpdate) AddFeedback(v ...*Feedback) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFeedbackIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -307,14 +381,14 @@ func (_u *UserUpdate) ClearPosts() *UserUpdate {
 }
 
 // RemovePostIDs removes the "posts" edge to Post entities by IDs.
-func (_u *UserUpdate) RemovePostIDs(ids ...int) *UserUpdate {
+func (_u *UserUpdate) RemovePostIDs(ids ...uuid.UUID) *UserUpdate {
 	_u.mutation.RemovePostIDs(ids...)
 	return _u
 }
 
 // RemovePosts removes "posts" edges to Post entities.
 func (_u *UserUpdate) RemovePosts(v ...*Post) *UserUpdate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -328,18 +402,60 @@ func (_u *UserUpdate) ClearAnswers() *UserUpdate {
 }
 
 // RemoveAnswerIDs removes the "answers" edge to Answer entities by IDs.
-func (_u *UserUpdate) RemoveAnswerIDs(ids ...int) *UserUpdate {
+func (_u *UserUpdate) RemoveAnswerIDs(ids ...uuid.UUID) *UserUpdate {
 	_u.mutation.RemoveAnswerIDs(ids...)
 	return _u
 }
 
 // RemoveAnswers removes "answers" edges to Answer entities.
 func (_u *UserUpdate) RemoveAnswers(v ...*Answer) *UserUpdate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAnswerIDs(ids...)
+}
+
+// ClearAnalysis clears all "analysis" edges to the Analysis entity.
+func (_u *UserUpdate) ClearAnalysis() *UserUpdate {
+	_u.mutation.ClearAnalysis()
+	return _u
+}
+
+// RemoveAnalysiIDs removes the "analysis" edge to Analysis entities by IDs.
+func (_u *UserUpdate) RemoveAnalysiIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.RemoveAnalysiIDs(ids...)
+	return _u
+}
+
+// RemoveAnalysis removes "analysis" edges to Analysis entities.
+func (_u *UserUpdate) RemoveAnalysis(v ...*Analysis) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAnalysiIDs(ids...)
+}
+
+// ClearFeedback clears all "feedback" edges to the Feedback entity.
+func (_u *UserUpdate) ClearFeedback() *UserUpdate {
+	_u.mutation.ClearFeedback()
+	return _u
+}
+
+// RemoveFeedbackIDs removes the "feedback" edge to Feedback entities by IDs.
+func (_u *UserUpdate) RemoveFeedbackIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.RemoveFeedbackIDs(ids...)
+	return _u
+}
+
+// RemoveFeedback removes "feedback" edges to Feedback entities.
+func (_u *UserUpdate) RemoveFeedback(v ...*Feedback) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFeedbackIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -400,6 +516,16 @@ func (_u *UserUpdate) check() error {
 			return &ValidationError{Name: "github_html_url", err: fmt.Errorf(`ent: validator failed for field "User.github_html_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Badge(); ok {
+		if err := user.BadgeValidator(v); err != nil {
+			return &ValidationError{Name: "badge", err: fmt.Errorf(`ent: validator failed for field "User.badge": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Rice(); ok {
+		if err := user.RiceValidator(v); err != nil {
+			return &ValidationError{Name: "rice", err: fmt.Errorf(`ent: validator failed for field "User.rice": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -453,6 +579,18 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(user.FieldGithubCreatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Badge(); ok {
+		_spec.SetField(user.FieldBadge, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedBadge(); ok {
+		_spec.AddField(user.FieldBadge, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Rice(); ok {
+		_spec.SetField(user.FieldRice, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRice(); ok {
+		_spec.AddField(user.FieldRice, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
@@ -542,7 +680,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -555,7 +693,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -571,7 +709,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -587,7 +725,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -600,7 +738,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -616,7 +754,97 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAnalysisIDs(); len(nodes) > 0 && !_u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FeedbackCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFeedbackIDs(); len(nodes) > 0 && !_u.mutation.FeedbackCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FeedbackIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -795,6 +1023,48 @@ func (_u *UserUpdateOne) SetNillableGithubCreatedAt(v *time.Time) *UserUpdateOne
 	return _u
 }
 
+// SetBadge sets the "badge" field.
+func (_u *UserUpdateOne) SetBadge(v int) *UserUpdateOne {
+	_u.mutation.ResetBadge()
+	_u.mutation.SetBadge(v)
+	return _u
+}
+
+// SetNillableBadge sets the "badge" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableBadge(v *int) *UserUpdateOne {
+	if v != nil {
+		_u.SetBadge(*v)
+	}
+	return _u
+}
+
+// AddBadge adds value to the "badge" field.
+func (_u *UserUpdateOne) AddBadge(v int) *UserUpdateOne {
+	_u.mutation.AddBadge(v)
+	return _u
+}
+
+// SetRice sets the "rice" field.
+func (_u *UserUpdateOne) SetRice(v int) *UserUpdateOne {
+	_u.mutation.ResetRice()
+	_u.mutation.SetRice(v)
+	return _u
+}
+
+// SetNillableRice sets the "rice" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableRice(v *int) *UserUpdateOne {
+	if v != nil {
+		_u.SetRice(*v)
+	}
+	return _u
+}
+
+// AddRice adds value to the "rice" field.
+func (_u *UserUpdateOne) AddRice(v int) *UserUpdateOne {
+	_u.mutation.AddRice(v)
+	return _u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_u *UserUpdateOne) SetCreatedAt(v time.Time) *UserUpdateOne {
 	_u.mutation.SetCreatedAt(v)
@@ -850,14 +1120,14 @@ func (_u *UserUpdateOne) AddEvents(v ...*Event) *UserUpdateOne {
 }
 
 // AddPostIDs adds the "posts" edge to the Post entity by IDs.
-func (_u *UserUpdateOne) AddPostIDs(ids ...int) *UserUpdateOne {
+func (_u *UserUpdateOne) AddPostIDs(ids ...uuid.UUID) *UserUpdateOne {
 	_u.mutation.AddPostIDs(ids...)
 	return _u
 }
 
 // AddPosts adds the "posts" edges to the Post entity.
 func (_u *UserUpdateOne) AddPosts(v ...*Post) *UserUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -865,18 +1135,48 @@ func (_u *UserUpdateOne) AddPosts(v ...*Post) *UserUpdateOne {
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_u *UserUpdateOne) AddAnswerIDs(ids ...int) *UserUpdateOne {
+func (_u *UserUpdateOne) AddAnswerIDs(ids ...uuid.UUID) *UserUpdateOne {
 	_u.mutation.AddAnswerIDs(ids...)
 	return _u
 }
 
 // AddAnswers adds the "answers" edges to the Answer entity.
 func (_u *UserUpdateOne) AddAnswers(v ...*Answer) *UserUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAnswerIDs(ids...)
+}
+
+// AddAnalysiIDs adds the "analysis" edge to the Analysis entity by IDs.
+func (_u *UserUpdateOne) AddAnalysiIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.AddAnalysiIDs(ids...)
+	return _u
+}
+
+// AddAnalysis adds the "analysis" edges to the Analysis entity.
+func (_u *UserUpdateOne) AddAnalysis(v ...*Analysis) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAnalysiIDs(ids...)
+}
+
+// AddFeedbackIDs adds the "feedback" edge to the Feedback entity by IDs.
+func (_u *UserUpdateOne) AddFeedbackIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.AddFeedbackIDs(ids...)
+	return _u
+}
+
+// AddFeedback adds the "feedback" edges to the Feedback entity.
+func (_u *UserUpdateOne) AddFeedback(v ...*Feedback) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFeedbackIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -918,14 +1218,14 @@ func (_u *UserUpdateOne) ClearPosts() *UserUpdateOne {
 }
 
 // RemovePostIDs removes the "posts" edge to Post entities by IDs.
-func (_u *UserUpdateOne) RemovePostIDs(ids ...int) *UserUpdateOne {
+func (_u *UserUpdateOne) RemovePostIDs(ids ...uuid.UUID) *UserUpdateOne {
 	_u.mutation.RemovePostIDs(ids...)
 	return _u
 }
 
 // RemovePosts removes "posts" edges to Post entities.
 func (_u *UserUpdateOne) RemovePosts(v ...*Post) *UserUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -939,18 +1239,60 @@ func (_u *UserUpdateOne) ClearAnswers() *UserUpdateOne {
 }
 
 // RemoveAnswerIDs removes the "answers" edge to Answer entities by IDs.
-func (_u *UserUpdateOne) RemoveAnswerIDs(ids ...int) *UserUpdateOne {
+func (_u *UserUpdateOne) RemoveAnswerIDs(ids ...uuid.UUID) *UserUpdateOne {
 	_u.mutation.RemoveAnswerIDs(ids...)
 	return _u
 }
 
 // RemoveAnswers removes "answers" edges to Answer entities.
 func (_u *UserUpdateOne) RemoveAnswers(v ...*Answer) *UserUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAnswerIDs(ids...)
+}
+
+// ClearAnalysis clears all "analysis" edges to the Analysis entity.
+func (_u *UserUpdateOne) ClearAnalysis() *UserUpdateOne {
+	_u.mutation.ClearAnalysis()
+	return _u
+}
+
+// RemoveAnalysiIDs removes the "analysis" edge to Analysis entities by IDs.
+func (_u *UserUpdateOne) RemoveAnalysiIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.RemoveAnalysiIDs(ids...)
+	return _u
+}
+
+// RemoveAnalysis removes "analysis" edges to Analysis entities.
+func (_u *UserUpdateOne) RemoveAnalysis(v ...*Analysis) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAnalysiIDs(ids...)
+}
+
+// ClearFeedback clears all "feedback" edges to the Feedback entity.
+func (_u *UserUpdateOne) ClearFeedback() *UserUpdateOne {
+	_u.mutation.ClearFeedback()
+	return _u
+}
+
+// RemoveFeedbackIDs removes the "feedback" edge to Feedback entities by IDs.
+func (_u *UserUpdateOne) RemoveFeedbackIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.RemoveFeedbackIDs(ids...)
+	return _u
+}
+
+// RemoveFeedback removes "feedback" edges to Feedback entities.
+func (_u *UserUpdateOne) RemoveFeedback(v ...*Feedback) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFeedbackIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -1024,6 +1366,16 @@ func (_u *UserUpdateOne) check() error {
 			return &ValidationError{Name: "github_html_url", err: fmt.Errorf(`ent: validator failed for field "User.github_html_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Badge(); ok {
+		if err := user.BadgeValidator(v); err != nil {
+			return &ValidationError{Name: "badge", err: fmt.Errorf(`ent: validator failed for field "User.badge": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Rice(); ok {
+		if err := user.RiceValidator(v); err != nil {
+			return &ValidationError{Name: "rice", err: fmt.Errorf(`ent: validator failed for field "User.rice": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -1094,6 +1446,18 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(user.FieldGithubCreatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Badge(); ok {
+		_spec.SetField(user.FieldBadge, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedBadge(); ok {
+		_spec.AddField(user.FieldBadge, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Rice(); ok {
+		_spec.SetField(user.FieldRice, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedRice(); ok {
+		_spec.AddField(user.FieldRice, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
@@ -1183,7 +1547,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1196,7 +1560,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1212,7 +1576,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1228,7 +1592,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1241,7 +1605,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1257,7 +1621,97 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAnalysisIDs(); len(nodes) > 0 && !_u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FeedbackCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFeedbackIDs(); len(nodes) > 0 && !_u.mutation.FeedbackCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FeedbackIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

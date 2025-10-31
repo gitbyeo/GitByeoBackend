@@ -26,6 +26,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/gofiber/fiber/v2/middleware/requestid"
+	_ "github.com/janghanul090801/GitByeo/ent/runtime"
 	_ "github.com/lib/pq"
 )
 

@@ -1,24 +1,31 @@
 package presenter
 
-import "time"
+import (
+	"github.com/janghanul090801/GitByeo/entity"
+	"time"
 
-// TODO: 여기랑 user presenter 민감정보 가리기
+	"github.com/google/uuid"
+)
 
 type Event struct {
-	ID        string    `json:"id"`
-	Type      string    `json:"type"`
-	Public    bool      `json:"public"`
-	CreatedAt time.Time `json:"created_at"`
-	Actor     struct {
-		ID           int    `json:"id"`
-		Login        string `json:"login"`
-		DisplayLogin string `json:"display_login"`
-		AvatarURL    string `json:"avatar_url"`
-	} `json:"actor"`
-	Repo struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		URL  string `json:"url"`
-	} `json:"repo"`
-	Payload map[string]any `json:"payload"`
+	ID        uuid.UUID      `json:"id"`
+	EventID   string         `json:"event_id"`
+	Type      string         `json:"type"`
+	Payload   map[string]any `json:"payload"`
+	Public    bool           `json:"public"`
+	CreatedAt time.Time      `json:"created_at"`
+}
+
+func ToEventResponse(e *entity.Event) *Event {
+	if e == nil {
+		return nil
+	}
+	return &Event{
+		ID:        e.ID,
+		EventID:   e.EventID,
+		Type:      e.Type,
+		Payload:   e.Payload,
+		Public:    e.Public,
+		CreatedAt: e.CreatedAt,
+	}
 }

@@ -12,7 +12,7 @@ type Farm struct {
 
 // Fields of the Farm.
 func (Farm) Fields() []ent.Field {
-	return nil
+	return []ent.Field{}
 }
 
 // Edges of the Farm.
@@ -22,5 +22,6 @@ func (Farm) Edges() []ent.Edge {
 			Ref("farm").
 			Unique().
 			Required(),
+		edge.To("rices", Rice.Type),
 	}
 }

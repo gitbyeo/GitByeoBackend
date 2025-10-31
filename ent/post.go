@@ -19,7 +19,7 @@ import (
 type Post struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
+	ID uuid.UUID `json:"id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// Context holds the value of the "context" field.
@@ -33,7 +33,7 @@ type Post struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PostQuery when eager-loading is set.
 	Edges               PostEdges `json:"edges"`
-	sub_community_posts *int
+	sub_community_posts *uuid.UUID
 	user_posts          *uuid.UUID
 	selectValues        sql.SelectValues
 }
@@ -87,14 +87,16 @@ func (*Post) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case post.FieldID, post.FieldViewCount:
+		case post.FieldViewCount:
 			values[i] = new(sql.NullInt64)
 		case post.FieldName, post.FieldContext:
 			values[i] = new(sql.NullString)
 		case post.FieldCreatedAt, post.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
+		case post.FieldID:
+			values[i] = new(uuid.UUID)
 		case post.ForeignKeys[0]: // sub_community_posts
-			values[i] = new(sql.NullInt64)
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case post.ForeignKeys[1]: // user_posts
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
@@ -113,11 +115,11 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case post.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field id", values[i])
+			} else if value != nil {
+				_m.ID = *value
 			}
-			_m.ID = int(value.Int64)
 		case post.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
@@ -149,11 +151,11 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 				_m.UpdatedAt = value.Time
 			}
 		case post.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field sub_community_posts", value)
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field sub_community_posts", values[i])
 			} else if value.Valid {
-				_m.sub_community_posts = new(int)
-				*_m.sub_community_posts = int(value.Int64)
+				_m.sub_community_posts = new(uuid.UUID)
+				*_m.sub_community_posts = *value.S.(*uuid.UUID)
 			}
 		case post.ForeignKeys[1]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {

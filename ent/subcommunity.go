@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 )
@@ -17,9 +18,11 @@ import (
 type SubCommunity struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
+	ID uuid.UUID `json:"id,omitempty"`
 	// Subject holds the value of the "subject" field.
 	Subject string `json:"subject,omitempty"`
+	// SubjectRealName holds the value of the "subject_real_name" field.
+	SubjectRealName string `json:"subject_real_name,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -27,7 +30,7 @@ type SubCommunity struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SubCommunityQuery when eager-loading is set.
 	Edges                        SubCommunityEdges `json:"edges"`
-	root_community_sub_community *int
+	root_community_sub_community *uuid.UUID
 	selectValues                 sql.SelectValues
 }
 
@@ -67,14 +70,14 @@ func (*SubCommunity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case subcommunity.FieldID:
-			values[i] = new(sql.NullInt64)
-		case subcommunity.FieldSubject:
+		case subcommunity.FieldSubject, subcommunity.FieldSubjectRealName:
 			values[i] = new(sql.NullString)
 		case subcommunity.FieldCreatedAt, subcommunity.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
+		case subcommunity.FieldID:
+			values[i] = new(uuid.UUID)
 		case subcommunity.ForeignKeys[0]: // root_community_sub_community
-			values[i] = new(sql.NullInt64)
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -91,16 +94,22 @@ func (_m *SubCommunity) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case subcommunity.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field id", values[i])
+			} else if value != nil {
+				_m.ID = *value
 			}
-			_m.ID = int(value.Int64)
 		case subcommunity.FieldSubject:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field subject", values[i])
 			} else if value.Valid {
 				_m.Subject = value.String
+			}
+		case subcommunity.FieldSubjectRealName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field subject_real_name", values[i])
+			} else if value.Valid {
+				_m.SubjectRealName = value.String
 			}
 		case subcommunity.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -115,11 +124,11 @@ func (_m *SubCommunity) assignValues(columns []string, values []any) error {
 				_m.UpdatedAt = value.Time
 			}
 		case subcommunity.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field root_community_sub_community", value)
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field root_community_sub_community", values[i])
 			} else if value.Valid {
-				_m.root_community_sub_community = new(int)
-				*_m.root_community_sub_community = int(value.Int64)
+				_m.root_community_sub_community = new(uuid.UUID)
+				*_m.root_community_sub_community = *value.S.(*uuid.UUID)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -169,6 +178,9 @@ func (_m *SubCommunity) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("subject=")
 	builder.WriteString(_m.Subject)
+	builder.WriteString(", ")
+	builder.WriteString("subject_real_name=")
+	builder.WriteString(_m.SubjectRealName)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

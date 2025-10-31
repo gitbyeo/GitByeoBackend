@@ -76,6 +76,29 @@ func HasUserWith(preds ...predicate.User) predicate.Farm {
 	})
 }
 
+// HasRices applies the HasEdge predicate on the "rices" edge.
+func HasRices() predicate.Farm {
+	return predicate.Farm(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RicesTable, RicesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRicesWith applies the HasEdge predicate on the "rices" edge with a given conditions (other predicates).
+func HasRicesWith(preds ...predicate.Rice) predicate.Farm {
+	return predicate.Farm(func(s *sql.Selector) {
+		step := newRicesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Farm) predicate.Farm {
 	return predicate.Farm(sql.AndPredicates(predicates...))

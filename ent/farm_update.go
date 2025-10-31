@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -40,6 +41,21 @@ func (_u *FarmUpdate) SetUser(v *User) *FarmUpdate {
 	return _u.SetUserID(v.ID)
 }
 
+// AddRiceIDs adds the "rices" edge to the Rice entity by IDs.
+func (_u *FarmUpdate) AddRiceIDs(ids ...uuid.UUID) *FarmUpdate {
+	_u.mutation.AddRiceIDs(ids...)
+	return _u
+}
+
+// AddRices adds the "rices" edges to the Rice entity.
+func (_u *FarmUpdate) AddRices(v ...*Rice) *FarmUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRiceIDs(ids...)
+}
+
 // Mutation returns the FarmMutation object of the builder.
 func (_u *FarmUpdate) Mutation() *FarmMutation {
 	return _u.mutation
@@ -49,6 +65,27 @@ func (_u *FarmUpdate) Mutation() *FarmMutation {
 func (_u *FarmUpdate) ClearUser() *FarmUpdate {
 	_u.mutation.ClearUser()
 	return _u
+}
+
+// ClearRices clears all "rices" edges to the Rice entity.
+func (_u *FarmUpdate) ClearRices() *FarmUpdate {
+	_u.mutation.ClearRices()
+	return _u
+}
+
+// RemoveRiceIDs removes the "rices" edge to Rice entities by IDs.
+func (_u *FarmUpdate) RemoveRiceIDs(ids ...uuid.UUID) *FarmUpdate {
+	_u.mutation.RemoveRiceIDs(ids...)
+	return _u
+}
+
+// RemoveRices removes "rices" edges to Rice entities.
+func (_u *FarmUpdate) RemoveRices(v ...*Rice) *FarmUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRiceIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -127,6 +164,51 @@ func (_u *FarmUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.RicesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRicesIDs(); len(nodes) > 0 && !_u.mutation.RicesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RicesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{farm.Label}
@@ -158,6 +240,21 @@ func (_u *FarmUpdateOne) SetUser(v *User) *FarmUpdateOne {
 	return _u.SetUserID(v.ID)
 }
 
+// AddRiceIDs adds the "rices" edge to the Rice entity by IDs.
+func (_u *FarmUpdateOne) AddRiceIDs(ids ...uuid.UUID) *FarmUpdateOne {
+	_u.mutation.AddRiceIDs(ids...)
+	return _u
+}
+
+// AddRices adds the "rices" edges to the Rice entity.
+func (_u *FarmUpdateOne) AddRices(v ...*Rice) *FarmUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRiceIDs(ids...)
+}
+
 // Mutation returns the FarmMutation object of the builder.
 func (_u *FarmUpdateOne) Mutation() *FarmMutation {
 	return _u.mutation
@@ -167,6 +264,27 @@ func (_u *FarmUpdateOne) Mutation() *FarmMutation {
 func (_u *FarmUpdateOne) ClearUser() *FarmUpdateOne {
 	_u.mutation.ClearUser()
 	return _u
+}
+
+// ClearRices clears all "rices" edges to the Rice entity.
+func (_u *FarmUpdateOne) ClearRices() *FarmUpdateOne {
+	_u.mutation.ClearRices()
+	return _u
+}
+
+// RemoveRiceIDs removes the "rices" edge to Rice entities by IDs.
+func (_u *FarmUpdateOne) RemoveRiceIDs(ids ...uuid.UUID) *FarmUpdateOne {
+	_u.mutation.RemoveRiceIDs(ids...)
+	return _u
+}
+
+// RemoveRices removes "rices" edges to Rice entities.
+func (_u *FarmUpdateOne) RemoveRices(v ...*Rice) *FarmUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRiceIDs(ids...)
 }
 
 // Where appends a list predicates to the FarmUpdate builder.
@@ -268,6 +386,51 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RicesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRicesIDs(); len(nodes) > 0 && !_u.mutation.RicesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RicesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -2,18 +2,16 @@ package jobs
 
 import (
 	"context"
-	"errors"
-	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/usecase/event"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
 )
 
 func LoadEventsFromGithub(ctx context.Context, eventService event.UseCase, userService user.UseCase) {
-	users, _ := userService.ListUsers(ctx)
+	users, _ := userService.List(ctx)
 	for _, user := range users {
-		err := eventService.LoadEventsFromGithub(ctx, user)
-		if err != nil && !errors.Is(err, entity.ErrNotFound) {
+		err := eventService.LoadFromGithub(ctx, user)
+		if err != nil {
 			log.Printf("Failed to load events: %v", err)
 		}
 	}

@@ -6,12 +6,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
+	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
 // AnalysisUpdate is the builder for updating Analysis entities.
@@ -27,9 +32,163 @@ func (_u *AnalysisUpdate) Where(ps ...predicate.Analysis) *AnalysisUpdate {
 	return _u
 }
 
+// SetContext sets the "context" field.
+func (_u *AnalysisUpdate) SetContext(v string) *AnalysisUpdate {
+	_u.mutation.SetContext(v)
+	return _u
+}
+
+// SetNillableContext sets the "context" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableContext(v *string) *AnalysisUpdate {
+	if v != nil {
+		_u.SetContext(*v)
+	}
+	return _u
+}
+
+// SetAdditions sets the "additions" field.
+func (_u *AnalysisUpdate) SetAdditions(v int) *AnalysisUpdate {
+	_u.mutation.ResetAdditions()
+	_u.mutation.SetAdditions(v)
+	return _u
+}
+
+// SetNillableAdditions sets the "additions" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableAdditions(v *int) *AnalysisUpdate {
+	if v != nil {
+		_u.SetAdditions(*v)
+	}
+	return _u
+}
+
+// AddAdditions adds value to the "additions" field.
+func (_u *AnalysisUpdate) AddAdditions(v int) *AnalysisUpdate {
+	_u.mutation.AddAdditions(v)
+	return _u
+}
+
+// SetDeletions sets the "deletions" field.
+func (_u *AnalysisUpdate) SetDeletions(v int) *AnalysisUpdate {
+	_u.mutation.ResetDeletions()
+	_u.mutation.SetDeletions(v)
+	return _u
+}
+
+// SetNillableDeletions sets the "deletions" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableDeletions(v *int) *AnalysisUpdate {
+	if v != nil {
+		_u.SetDeletions(*v)
+	}
+	return _u
+}
+
+// AddDeletions adds value to the "deletions" field.
+func (_u *AnalysisUpdate) AddDeletions(v int) *AnalysisUpdate {
+	_u.mutation.AddDeletions(v)
+	return _u
+}
+
+// SetIsPublic sets the "is_public" field.
+func (_u *AnalysisUpdate) SetIsPublic(v bool) *AnalysisUpdate {
+	_u.mutation.SetIsPublic(v)
+	return _u
+}
+
+// SetNillableIsPublic sets the "is_public" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableIsPublic(v *bool) *AnalysisUpdate {
+	if v != nil {
+		_u.SetIsPublic(*v)
+	}
+	return _u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_u *AnalysisUpdate) SetCreatedAt(v time.Time) *AnalysisUpdate {
+	_u.mutation.SetCreatedAt(v)
+	return _u
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableCreatedAt(v *time.Time) *AnalysisUpdate {
+	if v != nil {
+		_u.SetCreatedAt(*v)
+	}
+	return _u
+}
+
+// SetUserID sets the "user" edge to the User entity by ID.
+func (_u *AnalysisUpdate) SetUserID(id uuid.UUID) *AnalysisUpdate {
+	_u.mutation.SetUserID(id)
+	return _u
+}
+
+// SetUser sets the "user" edge to the User entity.
+func (_u *AnalysisUpdate) SetUser(v *User) *AnalysisUpdate {
+	return _u.SetUserID(v.ID)
+}
+
+// SetEventID sets the "event" edge to the Event entity by ID.
+func (_u *AnalysisUpdate) SetEventID(id uuid.UUID) *AnalysisUpdate {
+	_u.mutation.SetEventID(id)
+	return _u
+}
+
+// SetEvent sets the "event" edge to the Event entity.
+func (_u *AnalysisUpdate) SetEvent(v *Event) *AnalysisUpdate {
+	return _u.SetEventID(v.ID)
+}
+
+// AddFileIDs adds the "files" edge to the CommitFile entity by IDs.
+func (_u *AnalysisUpdate) AddFileIDs(ids ...uuid.UUID) *AnalysisUpdate {
+	_u.mutation.AddFileIDs(ids...)
+	return _u
+}
+
+// AddFiles adds the "files" edges to the CommitFile entity.
+func (_u *AnalysisUpdate) AddFiles(v ...*CommitFile) *AnalysisUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFileIDs(ids...)
+}
+
 // Mutation returns the AnalysisMutation object of the builder.
 func (_u *AnalysisUpdate) Mutation() *AnalysisMutation {
 	return _u.mutation
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (_u *AnalysisUpdate) ClearUser() *AnalysisUpdate {
+	_u.mutation.ClearUser()
+	return _u
+}
+
+// ClearEvent clears the "event" edge to the Event entity.
+func (_u *AnalysisUpdate) ClearEvent() *AnalysisUpdate {
+	_u.mutation.ClearEvent()
+	return _u
+}
+
+// ClearFiles clears all "files" edges to the CommitFile entity.
+func (_u *AnalysisUpdate) ClearFiles() *AnalysisUpdate {
+	_u.mutation.ClearFiles()
+	return _u
+}
+
+// RemoveFileIDs removes the "files" edge to CommitFile entities by IDs.
+func (_u *AnalysisUpdate) RemoveFileIDs(ids ...uuid.UUID) *AnalysisUpdate {
+	_u.mutation.RemoveFileIDs(ids...)
+	return _u
+}
+
+// RemoveFiles removes "files" edges to CommitFile entities.
+func (_u *AnalysisUpdate) RemoveFiles(v ...*CommitFile) *AnalysisUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFileIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -59,14 +218,167 @@ func (_u *AnalysisUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *AnalysisUpdate) check() error {
+	if v, ok := _u.mutation.Context(); ok {
+		if err := analysis.ContextValidator(v); err != nil {
+			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Analysis.context": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Additions(); ok {
+		if err := analysis.AdditionsValidator(v); err != nil {
+			return &ValidationError{Name: "additions", err: fmt.Errorf(`ent: validator failed for field "Analysis.additions": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Deletions(); ok {
+		if err := analysis.DeletionsValidator(v); err != nil {
+			return &ValidationError{Name: "deletions", err: fmt.Errorf(`ent: validator failed for field "Analysis.deletions": %w`, err)}
+		}
+	}
+	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Analysis.user"`)
+	}
+	if _u.mutation.EventCleared() && len(_u.mutation.EventIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Analysis.event"`)
+	}
+	return nil
+}
+
 func (_u *AnalysisUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(analysis.Table, analysis.Columns, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeInt))
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
+	_spec := sqlgraph.NewUpdateSpec(analysis.Table, analysis.Columns, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Context(); ok {
+		_spec.SetField(analysis.FieldContext, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Additions(); ok {
+		_spec.SetField(analysis.FieldAdditions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedAdditions(); ok {
+		_spec.AddField(analysis.FieldAdditions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Deletions(); ok {
+		_spec.SetField(analysis.FieldDeletions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDeletions(); ok {
+		_spec.AddField(analysis.FieldDeletions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.IsPublic(); ok {
+		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.CreatedAt(); ok {
+		_spec.SetField(analysis.FieldCreatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UserCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   analysis.UserTable,
+			Columns: []string{analysis.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   analysis.UserTable,
+			Columns: []string{analysis.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   analysis.EventTable,
+			Columns: []string{analysis.EventColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   analysis.EventTable,
+			Columns: []string{analysis.EventColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FilesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFilesIDs(); len(nodes) > 0 && !_u.mutation.FilesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FilesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -88,9 +400,163 @@ type AnalysisUpdateOne struct {
 	mutation *AnalysisMutation
 }
 
+// SetContext sets the "context" field.
+func (_u *AnalysisUpdateOne) SetContext(v string) *AnalysisUpdateOne {
+	_u.mutation.SetContext(v)
+	return _u
+}
+
+// SetNillableContext sets the "context" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableContext(v *string) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetContext(*v)
+	}
+	return _u
+}
+
+// SetAdditions sets the "additions" field.
+func (_u *AnalysisUpdateOne) SetAdditions(v int) *AnalysisUpdateOne {
+	_u.mutation.ResetAdditions()
+	_u.mutation.SetAdditions(v)
+	return _u
+}
+
+// SetNillableAdditions sets the "additions" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableAdditions(v *int) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetAdditions(*v)
+	}
+	return _u
+}
+
+// AddAdditions adds value to the "additions" field.
+func (_u *AnalysisUpdateOne) AddAdditions(v int) *AnalysisUpdateOne {
+	_u.mutation.AddAdditions(v)
+	return _u
+}
+
+// SetDeletions sets the "deletions" field.
+func (_u *AnalysisUpdateOne) SetDeletions(v int) *AnalysisUpdateOne {
+	_u.mutation.ResetDeletions()
+	_u.mutation.SetDeletions(v)
+	return _u
+}
+
+// SetNillableDeletions sets the "deletions" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableDeletions(v *int) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetDeletions(*v)
+	}
+	return _u
+}
+
+// AddDeletions adds value to the "deletions" field.
+func (_u *AnalysisUpdateOne) AddDeletions(v int) *AnalysisUpdateOne {
+	_u.mutation.AddDeletions(v)
+	return _u
+}
+
+// SetIsPublic sets the "is_public" field.
+func (_u *AnalysisUpdateOne) SetIsPublic(v bool) *AnalysisUpdateOne {
+	_u.mutation.SetIsPublic(v)
+	return _u
+}
+
+// SetNillableIsPublic sets the "is_public" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableIsPublic(v *bool) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetIsPublic(*v)
+	}
+	return _u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_u *AnalysisUpdateOne) SetCreatedAt(v time.Time) *AnalysisUpdateOne {
+	_u.mutation.SetCreatedAt(v)
+	return _u
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableCreatedAt(v *time.Time) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetCreatedAt(*v)
+	}
+	return _u
+}
+
+// SetUserID sets the "user" edge to the User entity by ID.
+func (_u *AnalysisUpdateOne) SetUserID(id uuid.UUID) *AnalysisUpdateOne {
+	_u.mutation.SetUserID(id)
+	return _u
+}
+
+// SetUser sets the "user" edge to the User entity.
+func (_u *AnalysisUpdateOne) SetUser(v *User) *AnalysisUpdateOne {
+	return _u.SetUserID(v.ID)
+}
+
+// SetEventID sets the "event" edge to the Event entity by ID.
+func (_u *AnalysisUpdateOne) SetEventID(id uuid.UUID) *AnalysisUpdateOne {
+	_u.mutation.SetEventID(id)
+	return _u
+}
+
+// SetEvent sets the "event" edge to the Event entity.
+func (_u *AnalysisUpdateOne) SetEvent(v *Event) *AnalysisUpdateOne {
+	return _u.SetEventID(v.ID)
+}
+
+// AddFileIDs adds the "files" edge to the CommitFile entity by IDs.
+func (_u *AnalysisUpdateOne) AddFileIDs(ids ...uuid.UUID) *AnalysisUpdateOne {
+	_u.mutation.AddFileIDs(ids...)
+	return _u
+}
+
+// AddFiles adds the "files" edges to the CommitFile entity.
+func (_u *AnalysisUpdateOne) AddFiles(v ...*CommitFile) *AnalysisUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddFileIDs(ids...)
+}
+
 // Mutation returns the AnalysisMutation object of the builder.
 func (_u *AnalysisUpdateOne) Mutation() *AnalysisMutation {
 	return _u.mutation
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (_u *AnalysisUpdateOne) ClearUser() *AnalysisUpdateOne {
+	_u.mutation.ClearUser()
+	return _u
+}
+
+// ClearEvent clears the "event" edge to the Event entity.
+func (_u *AnalysisUpdateOne) ClearEvent() *AnalysisUpdateOne {
+	_u.mutation.ClearEvent()
+	return _u
+}
+
+// ClearFiles clears all "files" edges to the CommitFile entity.
+func (_u *AnalysisUpdateOne) ClearFiles() *AnalysisUpdateOne {
+	_u.mutation.ClearFiles()
+	return _u
+}
+
+// RemoveFileIDs removes the "files" edge to CommitFile entities by IDs.
+func (_u *AnalysisUpdateOne) RemoveFileIDs(ids ...uuid.UUID) *AnalysisUpdateOne {
+	_u.mutation.RemoveFileIDs(ids...)
+	return _u
+}
+
+// RemoveFiles removes "files" edges to CommitFile entities.
+func (_u *AnalysisUpdateOne) RemoveFiles(v ...*CommitFile) *AnalysisUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFileIDs(ids...)
 }
 
 // Where appends a list predicates to the AnalysisUpdate builder.
@@ -133,8 +599,37 @@ func (_u *AnalysisUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *AnalysisUpdateOne) check() error {
+	if v, ok := _u.mutation.Context(); ok {
+		if err := analysis.ContextValidator(v); err != nil {
+			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Analysis.context": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Additions(); ok {
+		if err := analysis.AdditionsValidator(v); err != nil {
+			return &ValidationError{Name: "additions", err: fmt.Errorf(`ent: validator failed for field "Analysis.additions": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Deletions(); ok {
+		if err := analysis.DeletionsValidator(v); err != nil {
+			return &ValidationError{Name: "deletions", err: fmt.Errorf(`ent: validator failed for field "Analysis.deletions": %w`, err)}
+		}
+	}
+	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Analysis.user"`)
+	}
+	if _u.mutation.EventCleared() && len(_u.mutation.EventIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Analysis.event"`)
+	}
+	return nil
+}
+
 func (_u *AnalysisUpdateOne) sqlSave(ctx context.Context) (_node *Analysis, err error) {
-	_spec := sqlgraph.NewUpdateSpec(analysis.Table, analysis.Columns, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeInt))
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
+	_spec := sqlgraph.NewUpdateSpec(analysis.Table, analysis.Columns, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Analysis.id" for update`)}
@@ -158,6 +653,130 @@ func (_u *AnalysisUpdateOne) sqlSave(ctx context.Context) (_node *Analysis, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Context(); ok {
+		_spec.SetField(analysis.FieldContext, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Additions(); ok {
+		_spec.SetField(analysis.FieldAdditions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedAdditions(); ok {
+		_spec.AddField(analysis.FieldAdditions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Deletions(); ok {
+		_spec.SetField(analysis.FieldDeletions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDeletions(); ok {
+		_spec.AddField(analysis.FieldDeletions, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.IsPublic(); ok {
+		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.CreatedAt(); ok {
+		_spec.SetField(analysis.FieldCreatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UserCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   analysis.UserTable,
+			Columns: []string{analysis.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   analysis.UserTable,
+			Columns: []string{analysis.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   analysis.EventTable,
+			Columns: []string{analysis.EventColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   analysis.EventTable,
+			Columns: []string{analysis.EventColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.FilesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedFilesIDs(); len(nodes) > 0 && !_u.mutation.FilesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.FilesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &Analysis{config: _u.config}
 	_spec.Assign = _node.assignValues

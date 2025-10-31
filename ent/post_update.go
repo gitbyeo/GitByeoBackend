@@ -113,7 +113,7 @@ func (_u *PostUpdate) SetAuthor(v *User) *PostUpdate {
 }
 
 // SetSubjectID sets the "subject" edge to the SubCommunity entity by ID.
-func (_u *PostUpdate) SetSubjectID(id int) *PostUpdate {
+func (_u *PostUpdate) SetSubjectID(id uuid.UUID) *PostUpdate {
 	_u.mutation.SetSubjectID(id)
 	return _u
 }
@@ -124,14 +124,14 @@ func (_u *PostUpdate) SetSubject(v *SubCommunity) *PostUpdate {
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_u *PostUpdate) AddAnswerIDs(ids ...int) *PostUpdate {
+func (_u *PostUpdate) AddAnswerIDs(ids ...uuid.UUID) *PostUpdate {
 	_u.mutation.AddAnswerIDs(ids...)
 	return _u
 }
 
 // AddAnswers adds the "answers" edges to the Answer entity.
 func (_u *PostUpdate) AddAnswers(v ...*Answer) *PostUpdate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -162,14 +162,14 @@ func (_u *PostUpdate) ClearAnswers() *PostUpdate {
 }
 
 // RemoveAnswerIDs removes the "answers" edge to Answer entities by IDs.
-func (_u *PostUpdate) RemoveAnswerIDs(ids ...int) *PostUpdate {
+func (_u *PostUpdate) RemoveAnswerIDs(ids ...uuid.UUID) *PostUpdate {
 	_u.mutation.RemoveAnswerIDs(ids...)
 	return _u
 }
 
 // RemoveAnswers removes "answers" edges to Answer entities.
 func (_u *PostUpdate) RemoveAnswers(v ...*Answer) *PostUpdate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -242,7 +242,7 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(post.Table, post.Columns, sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(post.Table, post.Columns, sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -305,7 +305,7 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{post.SubjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -318,7 +318,7 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{post.SubjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -334,7 +334,7 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -347,7 +347,7 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -363,7 +363,7 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -472,7 +472,7 @@ func (_u *PostUpdateOne) SetAuthor(v *User) *PostUpdateOne {
 }
 
 // SetSubjectID sets the "subject" edge to the SubCommunity entity by ID.
-func (_u *PostUpdateOne) SetSubjectID(id int) *PostUpdateOne {
+func (_u *PostUpdateOne) SetSubjectID(id uuid.UUID) *PostUpdateOne {
 	_u.mutation.SetSubjectID(id)
 	return _u
 }
@@ -483,14 +483,14 @@ func (_u *PostUpdateOne) SetSubject(v *SubCommunity) *PostUpdateOne {
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_u *PostUpdateOne) AddAnswerIDs(ids ...int) *PostUpdateOne {
+func (_u *PostUpdateOne) AddAnswerIDs(ids ...uuid.UUID) *PostUpdateOne {
 	_u.mutation.AddAnswerIDs(ids...)
 	return _u
 }
 
 // AddAnswers adds the "answers" edges to the Answer entity.
 func (_u *PostUpdateOne) AddAnswers(v ...*Answer) *PostUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -521,14 +521,14 @@ func (_u *PostUpdateOne) ClearAnswers() *PostUpdateOne {
 }
 
 // RemoveAnswerIDs removes the "answers" edge to Answer entities by IDs.
-func (_u *PostUpdateOne) RemoveAnswerIDs(ids ...int) *PostUpdateOne {
+func (_u *PostUpdateOne) RemoveAnswerIDs(ids ...uuid.UUID) *PostUpdateOne {
 	_u.mutation.RemoveAnswerIDs(ids...)
 	return _u
 }
 
 // RemoveAnswers removes "answers" edges to Answer entities.
 func (_u *PostUpdateOne) RemoveAnswers(v ...*Answer) *PostUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -614,7 +614,7 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(post.Table, post.Columns, sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(post.Table, post.Columns, sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Post.id" for update`)}
@@ -694,7 +694,7 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			Columns: []string{post.SubjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -707,7 +707,7 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			Columns: []string{post.SubjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -723,7 +723,7 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -736,7 +736,7 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -752,7 +752,7 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -23,7 +23,7 @@ func NewRepoRepositoryEnt(client *ent.Client) usecase.Repository {
 func (r *RepoRepositoryEnt) Get(ctx context.Context, id *entity.ID) (*entity.Repository, error) {
 	repo, err := r.client.Repository.Get(ctx, *id)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 
 	return &entity.Repository{Repository: *repo}, nil
@@ -37,7 +37,7 @@ func (r *RepoRepositoryEnt) GetByGithubRepoID(ctx context.Context, GithubRepoID 
 		).
 		Only(ctx)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 
 	return &entity.Repository{Repository: *repo}, nil
@@ -46,7 +46,7 @@ func (r *RepoRepositoryEnt) GetByGithubRepoID(ctx context.Context, GithubRepoID 
 func (r *RepoRepositoryEnt) List(ctx context.Context) ([]*entity.Repository, error) {
 	repos, err := r.client.Repository.Query().All(ctx)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 
 	result := make([]*entity.Repository, len(repos))
@@ -62,7 +62,7 @@ func (r *RepoRepositoryEnt) ListUser(ctx context.Context, userID *entity.ID) ([]
 			repository.HasEventsWith(event.HasActorWith(user.IDEQ(*userID))),
 		).All(ctx)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 	result := make([]*entity.Repository, len(repos))
 	for i, repo := range repos {

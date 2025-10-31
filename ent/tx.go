@@ -16,14 +16,20 @@ type Tx struct {
 	Analysis *AnalysisClient
 	// Answer is the client for interacting with the Answer builders.
 	Answer *AnswerClient
+	// CommitFile is the client for interacting with the CommitFile builders.
+	CommitFile *CommitFileClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// Farm is the client for interacting with the Farm builders.
 	Farm *FarmClient
+	// Feedback is the client for interacting with the Feedback builders.
+	Feedback *FeedbackClient
 	// Post is the client for interacting with the Post builders.
 	Post *PostClient
 	// Repository is the client for interacting with the Repository builders.
 	Repository *RepositoryClient
+	// Rice is the client for interacting with the Rice builders.
+	Rice *RiceClient
 	// RootCommunity is the client for interacting with the RootCommunity builders.
 	RootCommunity *RootCommunityClient
 	// SubCommunity is the client for interacting with the SubCommunity builders.
@@ -163,10 +169,13 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Analysis = NewAnalysisClient(tx.config)
 	tx.Answer = NewAnswerClient(tx.config)
+	tx.CommitFile = NewCommitFileClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.Farm = NewFarmClient(tx.config)
+	tx.Feedback = NewFeedbackClient(tx.config)
 	tx.Post = NewPostClient(tx.config)
 	tx.Repository = NewRepositoryClient(tx.config)
+	tx.Rice = NewRiceClient(tx.config)
 	tx.RootCommunity = NewRootCommunityClient(tx.config)
 	tx.SubCommunity = NewSubCommunityClient(tx.config)
 	tx.User = NewUserClient(tx.config)

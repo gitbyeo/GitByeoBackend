@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -32,6 +33,21 @@ func (_c *FarmCreate) SetUserID(id uuid.UUID) *FarmCreate {
 // SetUser sets the "user" edge to the User entity.
 func (_c *FarmCreate) SetUser(v *User) *FarmCreate {
 	return _c.SetUserID(v.ID)
+}
+
+// AddRiceIDs adds the "rices" edge to the Rice entity by IDs.
+func (_c *FarmCreate) AddRiceIDs(ids ...uuid.UUID) *FarmCreate {
+	_c.mutation.AddRiceIDs(ids...)
+	return _c
+}
+
+// AddRices adds the "rices" edges to the Rice entity.
+func (_c *FarmCreate) AddRices(v ...*Rice) *FarmCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRiceIDs(ids...)
 }
 
 // Mutation returns the FarmMutation object of the builder.
@@ -113,6 +129,22 @@ func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.user_farm = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RicesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   farm.RicesTable,
+			Columns: []string{farm.RicesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 )
@@ -26,6 +28,12 @@ type RootCommunityCreate struct {
 // SetLanguage sets the "language" field.
 func (_c *RootCommunityCreate) SetLanguage(v string) *RootCommunityCreate {
 	_c.mutation.SetLanguage(v)
+	return _c
+}
+
+// SetLanguageRealName sets the "language_real_name" field.
+func (_c *RootCommunityCreate) SetLanguageRealName(v string) *RootCommunityCreate {
+	_c.mutation.SetLanguageRealName(v)
 	return _c
 }
 
@@ -57,15 +65,29 @@ func (_c *RootCommunityCreate) SetNillableUpdatedAt(v *time.Time) *RootCommunity
 	return _c
 }
 
+// SetID sets the "id" field.
+func (_c *RootCommunityCreate) SetID(v uuid.UUID) *RootCommunityCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
+// SetNillableID sets the "id" field if the given value is not nil.
+func (_c *RootCommunityCreate) SetNillableID(v *uuid.UUID) *RootCommunityCreate {
+	if v != nil {
+		_c.SetID(*v)
+	}
+	return _c
+}
+
 // AddSubCommunityIDs adds the "sub_community" edge to the SubCommunity entity by IDs.
-func (_c *RootCommunityCreate) AddSubCommunityIDs(ids ...int) *RootCommunityCreate {
+func (_c *RootCommunityCreate) AddSubCommunityIDs(ids ...uuid.UUID) *RootCommunityCreate {
 	_c.mutation.AddSubCommunityIDs(ids...)
 	return _c
 }
 
 // AddSubCommunity adds the "sub_community" edges to the SubCommunity entity.
 func (_c *RootCommunityCreate) AddSubCommunity(v ...*SubCommunity) *RootCommunityCreate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -115,6 +137,10 @@ func (_c *RootCommunityCreate) defaults() {
 		v := rootcommunity.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.ID(); !ok {
+		v := rootcommunity.DefaultID()
+		_c.mutation.SetID(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -125,6 +151,14 @@ func (_c *RootCommunityCreate) check() error {
 	if v, ok := _c.mutation.Language(); ok {
 		if err := rootcommunity.LanguageValidator(v); err != nil {
 			return &ValidationError{Name: "language", err: fmt.Errorf(`ent: validator failed for field "RootCommunity.language": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.LanguageRealName(); !ok {
+		return &ValidationError{Name: "language_real_name", err: errors.New(`ent: missing required field "RootCommunity.language_real_name"`)}
+	}
+	if v, ok := _c.mutation.LanguageRealName(); ok {
+		if err := rootcommunity.LanguageRealNameValidator(v); err != nil {
+			return &ValidationError{Name: "language_real_name", err: fmt.Errorf(`ent: validator failed for field "RootCommunity.language_real_name": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
@@ -147,8 +181,13 @@ func (_c *RootCommunityCreate) sqlSave(ctx context.Context) (*RootCommunity, err
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	if _spec.ID.Value != nil {
+		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
+			_node.ID = *id
+		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
+			return nil, err
+		}
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -157,12 +196,20 @@ func (_c *RootCommunityCreate) sqlSave(ctx context.Context) (*RootCommunity, err
 func (_c *RootCommunityCreate) createSpec() (*RootCommunity, *sqlgraph.CreateSpec) {
 	var (
 		_node = &RootCommunity{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(rootcommunity.Table, sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(rootcommunity.Table, sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = &id
+	}
 	if value, ok := _c.mutation.Language(); ok {
 		_spec.SetField(rootcommunity.FieldLanguage, field.TypeString, value)
 		_node.Language = value
+	}
+	if value, ok := _c.mutation.LanguageRealName(); ok {
+		_spec.SetField(rootcommunity.FieldLanguageRealName, field.TypeString, value)
+		_node.LanguageRealName = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(rootcommunity.FieldCreatedAt, field.TypeTime, value)
@@ -180,7 +227,7 @@ func (_c *RootCommunityCreate) createSpec() (*RootCommunity, *sqlgraph.CreateSpe
 			Columns: []string{rootcommunity.SubCommunityColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -252,6 +299,18 @@ func (u *RootCommunityUpsert) UpdateLanguage() *RootCommunityUpsert {
 	return u
 }
 
+// SetLanguageRealName sets the "language_real_name" field.
+func (u *RootCommunityUpsert) SetLanguageRealName(v string) *RootCommunityUpsert {
+	u.Set(rootcommunity.FieldLanguageRealName, v)
+	return u
+}
+
+// UpdateLanguageRealName sets the "language_real_name" field to the value that was provided on create.
+func (u *RootCommunityUpsert) UpdateLanguageRealName() *RootCommunityUpsert {
+	u.SetExcluded(rootcommunity.FieldLanguageRealName)
+	return u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (u *RootCommunityUpsert) SetCreatedAt(v time.Time) *RootCommunityUpsert {
 	u.Set(rootcommunity.FieldCreatedAt, v)
@@ -276,16 +335,24 @@ func (u *RootCommunityUpsert) UpdateUpdatedAt() *RootCommunityUpsert {
 	return u
 }
 
-// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
 //	client.RootCommunity.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(rootcommunity.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *RootCommunityUpsertOne) UpdateNewValues() *RootCommunityUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(rootcommunity.FieldID)
+		}
+	}))
 	return u
 }
 
@@ -327,6 +394,20 @@ func (u *RootCommunityUpsertOne) SetLanguage(v string) *RootCommunityUpsertOne {
 func (u *RootCommunityUpsertOne) UpdateLanguage() *RootCommunityUpsertOne {
 	return u.Update(func(s *RootCommunityUpsert) {
 		s.UpdateLanguage()
+	})
+}
+
+// SetLanguageRealName sets the "language_real_name" field.
+func (u *RootCommunityUpsertOne) SetLanguageRealName(v string) *RootCommunityUpsertOne {
+	return u.Update(func(s *RootCommunityUpsert) {
+		s.SetLanguageRealName(v)
+	})
+}
+
+// UpdateLanguageRealName sets the "language_real_name" field to the value that was provided on create.
+func (u *RootCommunityUpsertOne) UpdateLanguageRealName() *RootCommunityUpsertOne {
+	return u.Update(func(s *RootCommunityUpsert) {
+		s.UpdateLanguageRealName()
 	})
 }
 
@@ -374,7 +455,12 @@ func (u *RootCommunityUpsertOne) ExecX(ctx context.Context) {
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *RootCommunityUpsertOne) ID(ctx context.Context) (id int, err error) {
+func (u *RootCommunityUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: RootCommunityUpsertOne.ID is not supported by MySQL driver. Use RootCommunityUpsertOne.Exec instead")
+	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -383,7 +469,7 @@ func (u *RootCommunityUpsertOne) ID(ctx context.Context) (id int, err error) {
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *RootCommunityUpsertOne) IDX(ctx context.Context) int {
+func (u *RootCommunityUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -438,10 +524,6 @@ func (_c *RootCommunityCreateBulk) Save(ctx context.Context) ([]*RootCommunity, 
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
-					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
-				}
 				mutation.done = true
 				return nodes[i], nil
 			})
@@ -528,10 +610,20 @@ type RootCommunityUpsertBulk struct {
 //	client.RootCommunity.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(rootcommunity.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *RootCommunityUpsertBulk) UpdateNewValues() *RootCommunityUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(rootcommunity.FieldID)
+			}
+		}
+	}))
 	return u
 }
 
@@ -573,6 +665,20 @@ func (u *RootCommunityUpsertBulk) SetLanguage(v string) *RootCommunityUpsertBulk
 func (u *RootCommunityUpsertBulk) UpdateLanguage() *RootCommunityUpsertBulk {
 	return u.Update(func(s *RootCommunityUpsert) {
 		s.UpdateLanguage()
+	})
+}
+
+// SetLanguageRealName sets the "language_real_name" field.
+func (u *RootCommunityUpsertBulk) SetLanguageRealName(v string) *RootCommunityUpsertBulk {
+	return u.Update(func(s *RootCommunityUpsert) {
+		s.SetLanguageRealName(v)
+	})
+}
+
+// UpdateLanguageRealName sets the "language_real_name" field to the value that was provided on create.
+func (u *RootCommunityUpsertBulk) UpdateLanguageRealName() *RootCommunityUpsertBulk {
+	return u.Update(func(s *RootCommunityUpsert) {
+		s.UpdateLanguageRealName()
 	})
 }
 

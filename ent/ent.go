@@ -14,10 +14,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
+	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -83,10 +86,13 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			analysis.Table:      analysis.ValidColumn,
 			answer.Table:        answer.ValidColumn,
+			commitfile.Table:    commitfile.ValidColumn,
 			event.Table:         event.ValidColumn,
 			farm.Table:          farm.ValidColumn,
+			feedback.Table:      feedback.ValidColumn,
 			post.Table:          post.ValidColumn,
 			repository.Table:    repository.ValidColumn,
+			rice.Table:          rice.ValidColumn,
 			rootcommunity.Table: rootcommunity.ValidColumn,
 			subcommunity.Table:  subcommunity.ValidColumn,
 			user.Table:          user.ValidColumn,

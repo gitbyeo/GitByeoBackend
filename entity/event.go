@@ -9,14 +9,13 @@ type Event struct {
 	ent.Event
 }
 
-func NewEvent(eventID, eventType string, payload map[string]any, createdAt time.Time, public bool) *Event {
+func NewEvent(eventID string, eventType string, payload map[string]any, public bool, githubCreatedAt time.Time) *Event {
 	return &Event{
-		ent.Event{
-			EventID:   eventID,
-			Type:      eventType,
-			Payload:   payload,
-			CreatedAt: createdAt,
-			Public:    public,
+		Event: ent.Event{
+			EventID: eventID,
+			Type:    eventType,
+			Payload: payload,
+			Public:  public,
 		},
 	}
 }

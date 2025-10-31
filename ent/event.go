@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/repository"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -27,6 +28,8 @@ type Event struct {
 	Type string `json:"type,omitempty"`
 	// Payload holds the value of the "payload" field.
 	Payload map[string]interface{} `json:"payload,omitempty"`
+	// GithubCreatedAt holds the value of the "github_created_at" field.
+	GithubCreatedAt time.Time `json:"github_created_at,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// Public holds the value of the "public" field.
@@ -34,6 +37,7 @@ type Event struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EventQuery when eager-loading is set.
 	Edges             EventEdges `json:"edges"`
+	analysis_event    *uuid.UUID
 	repository_events *uuid.UUID
 	user_events       *uuid.UUID
 	selectValues      sql.SelectValues
@@ -45,9 +49,11 @@ type EventEdges struct {
 	Actor *User `json:"actor,omitempty"`
 	// Repo holds the value of the repo edge.
 	Repo *Repository `json:"repo,omitempty"`
+	// Analysis holds the value of the analysis edge.
+	Analysis *Analysis `json:"analysis,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // ActorOrErr returns the Actor value or an error if the edge
@@ -72,6 +78,17 @@ func (e EventEdges) RepoOrErr() (*Repository, error) {
 	return nil, &NotLoadedError{edge: "repo"}
 }
 
+// AnalysisOrErr returns the Analysis value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e EventEdges) AnalysisOrErr() (*Analysis, error) {
+	if e.Analysis != nil {
+		return e.Analysis, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: analysis.Label}
+	}
+	return nil, &NotLoadedError{edge: "analysis"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Event) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -83,13 +100,15 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case event.FieldEventID, event.FieldType:
 			values[i] = new(sql.NullString)
-		case event.FieldCreatedAt:
+		case event.FieldGithubCreatedAt, event.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case event.FieldID:
 			values[i] = new(uuid.UUID)
-		case event.ForeignKeys[0]: // repository_events
+		case event.ForeignKeys[0]: // analysis_event
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case event.ForeignKeys[1]: // user_events
+		case event.ForeignKeys[1]: // repository_events
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case event.ForeignKeys[2]: // user_events
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -132,6 +151,12 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field payload: %w", err)
 				}
 			}
+		case event.FieldGithubCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field github_created_at", values[i])
+			} else if value.Valid {
+				_m.GithubCreatedAt = value.Time
+			}
 		case event.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -146,12 +171,19 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			}
 		case event.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field analysis_event", values[i])
+			} else if value.Valid {
+				_m.analysis_event = new(uuid.UUID)
+				*_m.analysis_event = *value.S.(*uuid.UUID)
+			}
+		case event.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field repository_events", values[i])
 			} else if value.Valid {
 				_m.repository_events = new(uuid.UUID)
 				*_m.repository_events = *value.S.(*uuid.UUID)
 			}
-		case event.ForeignKeys[1]:
+		case event.ForeignKeys[2]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_events", values[i])
 			} else if value.Valid {
@@ -179,6 +211,11 @@ func (_m *Event) QueryActor() *UserQuery {
 // QueryRepo queries the "repo" edge of the Event entity.
 func (_m *Event) QueryRepo() *RepositoryQuery {
 	return NewEventClient(_m.config).QueryRepo(_m)
+}
+
+// QueryAnalysis queries the "analysis" edge of the Event entity.
+func (_m *Event) QueryAnalysis() *AnalysisQuery {
+	return NewEventClient(_m.config).QueryAnalysis(_m)
 }
 
 // Update returns a builder for updating this Event.
@@ -212,6 +249,9 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("payload=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Payload))
+	builder.WriteString(", ")
+	builder.WriteString("github_created_at=")
+	builder.WriteString(_m.GithubCreatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

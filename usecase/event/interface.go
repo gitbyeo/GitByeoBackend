@@ -24,9 +24,10 @@ type Repository interface {
 }
 
 type UseCase interface {
-	GetEvent(ctx context.Context, id *entity.ID) (*entity.Event, error)
-	GetByEventID(ctx context.Context, eventID string) (*entity.Event, error)
-	ListEvents(ctx context.Context) ([]*entity.Event, error)
+	Get(ctx context.Context, id *entity.ID) (*entity.Event, error)
+	GetByID(ctx context.Context, eventID string) (*entity.Event, error)
+	List(ctx context.Context) ([]*entity.Event, error)
 	ListUserEvents(ctx context.Context, userID *entity.ID) ([]*entity.Event, error)
-	LoadEventsFromGithub(ctx context.Context, user *entity.User) error
+	LoadFromGithub(ctx context.Context, user *entity.User) error
+	SaveCommitDetail(ctx context.Context) error
 }

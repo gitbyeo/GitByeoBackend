@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -25,6 +27,7 @@ type FarmQuery struct {
 	inters     []Interceptor
 	predicates []predicate.Farm
 	withUser   *UserQuery
+	withRices  *RiceQuery
 	withFKs    bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -77,6 +80,28 @@ func (_q *FarmQuery) QueryUser() *UserQuery {
 			sqlgraph.From(farm.Table, farm.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, true, farm.UserTable, farm.UserColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRices chains the current query on the "rices" edge.
+func (_q *FarmQuery) QueryRices() *RiceQuery {
+	query := (&RiceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(farm.Table, farm.FieldID, selector),
+			sqlgraph.To(rice.Table, rice.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, farm.RicesTable, farm.RicesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -277,6 +302,7 @@ func (_q *FarmQuery) Clone() *FarmQuery {
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Farm{}, _q.predicates...),
 		withUser:   _q.withUser.Clone(),
+		withRices:  _q.withRices.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -291,6 +317,17 @@ func (_q *FarmQuery) WithUser(opts ...func(*UserQuery)) *FarmQuery {
 		opt(query)
 	}
 	_q.withUser = query
+	return _q
+}
+
+// WithRices tells the query-builder to eager-load the nodes that are connected to
+// the "rices" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FarmQuery) WithRices(opts ...func(*RiceQuery)) *FarmQuery {
+	query := (&RiceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRices = query
 	return _q
 }
 
@@ -351,8 +388,9 @@ func (_q *FarmQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Farm, e
 		nodes       = []*Farm{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withUser != nil,
+			_q.withRices != nil,
 		}
 	)
 	if _q.withUser != nil {
@@ -382,6 +420,13 @@ func (_q *FarmQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Farm, e
 	if query := _q.withUser; query != nil {
 		if err := _q.loadUser(ctx, query, nodes, nil,
 			func(n *Farm, e *User) { n.Edges.User = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRices; query != nil {
+		if err := _q.loadRices(ctx, query, nodes,
+			func(n *Farm) { n.Edges.Rices = []*Rice{} },
+			func(n *Farm, e *Rice) { n.Edges.Rices = append(n.Edges.Rices, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -417,6 +462,37 @@ func (_q *FarmQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Fa
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *FarmQuery) loadRices(ctx context.Context, query *RiceQuery, nodes []*Farm, init func(*Farm), assign func(*Farm, *Rice)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Farm)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Rice(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(farm.RicesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.farm_rices
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "farm_rices" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "farm_rices" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 )
 
 const (
@@ -16,6 +17,8 @@ const (
 	FieldID = "id"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
+	// FieldSubjectRealName holds the string denoting the subject_real_name field in the database.
+	FieldSubjectRealName = "subject_real_name"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -46,6 +49,7 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldSubject,
+	FieldSubjectRealName,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -74,12 +78,16 @@ func ValidColumn(column string) bool {
 var (
 	// SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
 	SubjectValidator func(string) error
+	// SubjectRealNameValidator is a validator for the "subject_real_name" field. It is called by the builders before save.
+	SubjectRealNameValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
 )
 
 // OrderOption defines the ordering options for the SubCommunity queries.
@@ -93,6 +101,11 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // BySubject orders the results by the subject field.
 func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
+}
+
+// BySubjectRealName orders the results by the subject_real_name field.
+func BySubjectRealName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubjectRealName, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

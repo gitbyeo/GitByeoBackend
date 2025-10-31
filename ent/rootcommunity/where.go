@@ -7,57 +7,63 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int) predicate.RootCommunity {
+func ID(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.RootCommunity {
+func IDEQ(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.RootCommunity {
+func IDNEQ(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.RootCommunity {
+func IDIn(ids ...uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.RootCommunity {
+func IDNotIn(ids ...uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.RootCommunity {
+func IDGT(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.RootCommunity {
+func IDGTE(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.RootCommunity {
+func IDLT(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.RootCommunity {
+func IDLTE(id uuid.UUID) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldLTE(FieldID, id))
 }
 
 // Language applies equality check predicate on the "language" field. It's identical to LanguageEQ.
 func Language(v string) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldEQ(FieldLanguage, v))
+}
+
+// LanguageRealName applies equality check predicate on the "language_real_name" field. It's identical to LanguageRealNameEQ.
+func LanguageRealName(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldEQ(FieldLanguageRealName, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -133,6 +139,71 @@ func LanguageEqualFold(v string) predicate.RootCommunity {
 // LanguageContainsFold applies the ContainsFold predicate on the "language" field.
 func LanguageContainsFold(v string) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldContainsFold(FieldLanguage, v))
+}
+
+// LanguageRealNameEQ applies the EQ predicate on the "language_real_name" field.
+func LanguageRealNameEQ(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldEQ(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameNEQ applies the NEQ predicate on the "language_real_name" field.
+func LanguageRealNameNEQ(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldNEQ(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameIn applies the In predicate on the "language_real_name" field.
+func LanguageRealNameIn(vs ...string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldIn(FieldLanguageRealName, vs...))
+}
+
+// LanguageRealNameNotIn applies the NotIn predicate on the "language_real_name" field.
+func LanguageRealNameNotIn(vs ...string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldNotIn(FieldLanguageRealName, vs...))
+}
+
+// LanguageRealNameGT applies the GT predicate on the "language_real_name" field.
+func LanguageRealNameGT(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldGT(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameGTE applies the GTE predicate on the "language_real_name" field.
+func LanguageRealNameGTE(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldGTE(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameLT applies the LT predicate on the "language_real_name" field.
+func LanguageRealNameLT(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldLT(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameLTE applies the LTE predicate on the "language_real_name" field.
+func LanguageRealNameLTE(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldLTE(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameContains applies the Contains predicate on the "language_real_name" field.
+func LanguageRealNameContains(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldContains(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameHasPrefix applies the HasPrefix predicate on the "language_real_name" field.
+func LanguageRealNameHasPrefix(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldHasPrefix(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameHasSuffix applies the HasSuffix predicate on the "language_real_name" field.
+func LanguageRealNameHasSuffix(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldHasSuffix(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameEqualFold applies the EqualFold predicate on the "language_real_name" field.
+func LanguageRealNameEqualFold(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldEqualFold(FieldLanguageRealName, v))
+}
+
+// LanguageRealNameContainsFold applies the ContainsFold predicate on the "language_real_name" field.
+func LanguageRealNameContainsFold(v string) predicate.RootCommunity {
+	return predicate.RootCommunity(sql.FieldContainsFold(FieldLanguageRealName, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
@@ -44,6 +45,14 @@ func (_c *PostCreate) SetViewCount(v int) *PostCreate {
 	return _c
 }
 
+// SetNillableViewCount sets the "view_count" field if the given value is not nil.
+func (_c *PostCreate) SetNillableViewCount(v *int) *PostCreate {
+	if v != nil {
+		_c.SetViewCount(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *PostCreate) SetCreatedAt(v time.Time) *PostCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -72,6 +81,20 @@ func (_c *PostCreate) SetNillableUpdatedAt(v *time.Time) *PostCreate {
 	return _c
 }
 
+// SetID sets the "id" field.
+func (_c *PostCreate) SetID(v uuid.UUID) *PostCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
+// SetNillableID sets the "id" field if the given value is not nil.
+func (_c *PostCreate) SetNillableID(v *uuid.UUID) *PostCreate {
+	if v != nil {
+		_c.SetID(*v)
+	}
+	return _c
+}
+
 // SetAuthorID sets the "author" edge to the User entity by ID.
 func (_c *PostCreate) SetAuthorID(id uuid.UUID) *PostCreate {
 	_c.mutation.SetAuthorID(id)
@@ -84,7 +107,7 @@ func (_c *PostCreate) SetAuthor(v *User) *PostCreate {
 }
 
 // SetSubjectID sets the "subject" edge to the SubCommunity entity by ID.
-func (_c *PostCreate) SetSubjectID(id int) *PostCreate {
+func (_c *PostCreate) SetSubjectID(id uuid.UUID) *PostCreate {
 	_c.mutation.SetSubjectID(id)
 	return _c
 }
@@ -95,14 +118,14 @@ func (_c *PostCreate) SetSubject(v *SubCommunity) *PostCreate {
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_c *PostCreate) AddAnswerIDs(ids ...int) *PostCreate {
+func (_c *PostCreate) AddAnswerIDs(ids ...uuid.UUID) *PostCreate {
 	_c.mutation.AddAnswerIDs(ids...)
 	return _c
 }
 
 // AddAnswers adds the "answers" edges to the Answer entity.
 func (_c *PostCreate) AddAnswers(v ...*Answer) *PostCreate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -144,6 +167,10 @@ func (_c *PostCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *PostCreate) defaults() {
+	if _, ok := _c.mutation.ViewCount(); !ok {
+		v := post.DefaultViewCount
+		_c.mutation.SetViewCount(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := post.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -151,6 +178,10 @@ func (_c *PostCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := post.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.ID(); !ok {
+		v := post.DefaultID()
+		_c.mutation.SetID(v)
 	}
 }
 
@@ -206,8 +237,13 @@ func (_c *PostCreate) sqlSave(ctx context.Context) (*Post, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	if _spec.ID.Value != nil {
+		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
+			_node.ID = *id
+		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
+			return nil, err
+		}
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -216,9 +252,13 @@ func (_c *PostCreate) sqlSave(ctx context.Context) (*Post, error) {
 func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Post{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(post.Table, sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(post.Table, sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = &id
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(post.FieldName, field.TypeString, value)
 		_node.Name = value
@@ -264,7 +304,7 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 			Columns: []string{post.SubjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -281,7 +321,7 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 			Columns: []string{post.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -407,16 +447,24 @@ func (u *PostUpsert) UpdateUpdatedAt() *PostUpsert {
 	return u
 }
 
-// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
 //	client.Post.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(post.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *PostUpsertOne) UpdateNewValues() *PostUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(post.FieldID)
+		}
+	}))
 	return u
 }
 
@@ -540,7 +588,12 @@ func (u *PostUpsertOne) ExecX(ctx context.Context) {
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *PostUpsertOne) ID(ctx context.Context) (id int, err error) {
+func (u *PostUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: PostUpsertOne.ID is not supported by MySQL driver. Use PostUpsertOne.Exec instead")
+	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -549,7 +602,7 @@ func (u *PostUpsertOne) ID(ctx context.Context) (id int, err error) {
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *PostUpsertOne) IDX(ctx context.Context) int {
+func (u *PostUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -604,10 +657,6 @@ func (_c *PostCreateBulk) Save(ctx context.Context) ([]*Post, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
-					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
-				}
 				mutation.done = true
 				return nodes[i], nil
 			})
@@ -694,10 +743,20 @@ type PostUpsertBulk struct {
 //	client.Post.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(post.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *PostUpsertBulk) UpdateNewValues() *PostUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(post.FieldID)
+			}
+		}
+	}))
 	return u
 }
 

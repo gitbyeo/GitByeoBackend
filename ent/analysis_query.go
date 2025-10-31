@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -11,8 +12,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
+	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
 // AnalysisQuery is the builder for querying Analysis entities.
@@ -22,6 +27,10 @@ type AnalysisQuery struct {
 	order      []analysis.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Analysis
+	withUser   *UserQuery
+	withEvent  *EventQuery
+	withFiles  *CommitFileQuery
+	withFKs    bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -58,6 +67,72 @@ func (_q *AnalysisQuery) Order(o ...analysis.OrderOption) *AnalysisQuery {
 	return _q
 }
 
+// QueryUser chains the current query on the "user" edge.
+func (_q *AnalysisQuery) QueryUser() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, analysis.UserTable, analysis.UserColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEvent chains the current query on the "event" edge.
+func (_q *AnalysisQuery) QueryEvent() *EventQuery {
+	query := (&EventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, selector),
+			sqlgraph.To(event.Table, event.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, analysis.EventTable, analysis.EventColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryFiles chains the current query on the "files" edge.
+func (_q *AnalysisQuery) QueryFiles() *CommitFileQuery {
+	query := (&CommitFileClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, selector),
+			sqlgraph.To(commitfile.Table, commitfile.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, analysis.FilesTable, analysis.FilesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Analysis entity from the query.
 // Returns a *NotFoundError when no Analysis was found.
 func (_q *AnalysisQuery) First(ctx context.Context) (*Analysis, error) {
@@ -82,8 +157,8 @@ func (_q *AnalysisQuery) FirstX(ctx context.Context) *Analysis {
 
 // FirstID returns the first Analysis ID from the query.
 // Returns a *NotFoundError when no Analysis ID was found.
-func (_q *AnalysisQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *AnalysisQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -95,7 +170,7 @@ func (_q *AnalysisQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *AnalysisQuery) FirstIDX(ctx context.Context) int {
+func (_q *AnalysisQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -133,8 +208,8 @@ func (_q *AnalysisQuery) OnlyX(ctx context.Context) *Analysis {
 // OnlyID is like Only, but returns the only Analysis ID in the query.
 // Returns a *NotSingularError when more than one Analysis ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *AnalysisQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *AnalysisQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -150,7 +225,7 @@ func (_q *AnalysisQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *AnalysisQuery) OnlyIDX(ctx context.Context) int {
+func (_q *AnalysisQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -178,7 +253,7 @@ func (_q *AnalysisQuery) AllX(ctx context.Context) []*Analysis {
 }
 
 // IDs executes the query and returns a list of Analysis IDs.
-func (_q *AnalysisQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (_q *AnalysisQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -190,7 +265,7 @@ func (_q *AnalysisQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *AnalysisQuery) IDsX(ctx context.Context) []int {
+func (_q *AnalysisQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -250,14 +325,62 @@ func (_q *AnalysisQuery) Clone() *AnalysisQuery {
 		order:      append([]analysis.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Analysis{}, _q.predicates...),
+		withUser:   _q.withUser.Clone(),
+		withEvent:  _q.withEvent.Clone(),
+		withFiles:  _q.withFiles.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
 }
 
+// WithUser tells the query-builder to eager-load the nodes that are connected to
+// the "user" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AnalysisQuery) WithUser(opts ...func(*UserQuery)) *AnalysisQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withUser = query
+	return _q
+}
+
+// WithEvent tells the query-builder to eager-load the nodes that are connected to
+// the "event" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AnalysisQuery) WithEvent(opts ...func(*EventQuery)) *AnalysisQuery {
+	query := (&EventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEvent = query
+	return _q
+}
+
+// WithFiles tells the query-builder to eager-load the nodes that are connected to
+// the "files" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AnalysisQuery) WithFiles(opts ...func(*CommitFileQuery)) *AnalysisQuery {
+	query := (&CommitFileClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withFiles = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
+//
+// Example:
+//
+//	var v []struct {
+//		Context string `json:"context,omitempty"`
+//		Count int `json:"count,omitempty"`
+//	}
+//
+//	client.Analysis.Query().
+//		GroupBy(analysis.FieldContext).
+//		Aggregate(ent.Count()).
+//		Scan(ctx, &v)
 func (_q *AnalysisQuery) GroupBy(field string, fields ...string) *AnalysisGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &AnalysisGroupBy{build: _q}
@@ -269,6 +392,16 @@ func (_q *AnalysisQuery) GroupBy(field string, fields ...string) *AnalysisGroupB
 
 // Select allows the selection one or more fields/columns for the given query,
 // instead of selecting all fields in the entity.
+//
+// Example:
+//
+//	var v []struct {
+//		Context string `json:"context,omitempty"`
+//	}
+//
+//	client.Analysis.Query().
+//		Select(analysis.FieldContext).
+//		Scan(ctx, &v)
 func (_q *AnalysisQuery) Select(fields ...string) *AnalysisSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &AnalysisSelect{AnalysisQuery: _q}
@@ -310,15 +443,28 @@ func (_q *AnalysisQuery) prepareQuery(ctx context.Context) error {
 
 func (_q *AnalysisQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Analysis, error) {
 	var (
-		nodes = []*Analysis{}
-		_spec = _q.querySpec()
+		nodes       = []*Analysis{}
+		withFKs     = _q.withFKs
+		_spec       = _q.querySpec()
+		loadedTypes = [3]bool{
+			_q.withUser != nil,
+			_q.withEvent != nil,
+			_q.withFiles != nil,
+		}
 	)
+	if _q.withUser != nil {
+		withFKs = true
+	}
+	if withFKs {
+		_spec.Node.Columns = append(_spec.Node.Columns, analysis.ForeignKeys...)
+	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*Analysis).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
 		node := &Analysis{config: _q.config}
 		nodes = append(nodes, node)
+		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	for i := range hooks {
@@ -330,7 +476,118 @@ func (_q *AnalysisQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ana
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := _q.withUser; query != nil {
+		if err := _q.loadUser(ctx, query, nodes, nil,
+			func(n *Analysis, e *User) { n.Edges.User = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEvent; query != nil {
+		if err := _q.loadEvent(ctx, query, nodes, nil,
+			func(n *Analysis, e *Event) { n.Edges.Event = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withFiles; query != nil {
+		if err := _q.loadFiles(ctx, query, nodes,
+			func(n *Analysis) { n.Edges.Files = []*CommitFile{} },
+			func(n *Analysis, e *CommitFile) { n.Edges.Files = append(n.Edges.Files, e) }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
+}
+
+func (_q *AnalysisQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Analysis, init func(*Analysis), assign func(*Analysis, *User)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Analysis)
+	for i := range nodes {
+		if nodes[i].user_analysis == nil {
+			continue
+		}
+		fk := *nodes[i].user_analysis
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "user_analysis" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *AnalysisQuery) loadEvent(ctx context.Context, query *EventQuery, nodes []*Analysis, init func(*Analysis), assign func(*Analysis, *Event)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Analysis)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	query.withFKs = true
+	query.Where(predicate.Event(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(analysis.EventColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.analysis_event
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "analysis_event" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "analysis_event" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AnalysisQuery) loadFiles(ctx context.Context, query *CommitFileQuery, nodes []*Analysis, init func(*Analysis), assign func(*Analysis, *CommitFile)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Analysis)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.CommitFile(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(analysis.FilesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.analysis_files
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "analysis_files" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "analysis_files" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
 }
 
 func (_q *AnalysisQuery) sqlCount(ctx context.Context) (int, error) {
@@ -343,7 +600,7 @@ func (_q *AnalysisQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *AnalysisQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(analysis.Table, analysis.Columns, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(analysis.Table, analysis.Columns, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

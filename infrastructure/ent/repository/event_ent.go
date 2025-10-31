@@ -23,7 +23,7 @@ func NewEventRepoEnt(client *ent.Client) usecase.Repository {
 func (r *eventRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.Event, error) {
 	e, err := r.client.Event.Get(ctx, *id)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 	return &entity.Event{Event: *e}, nil
 }
@@ -34,15 +34,15 @@ func (r *eventRepoEnt) GetByEventID(ctx context.Context, eventID string) (*entit
 		Where(event.EventIDEQ(eventID)).
 		Only(ctx)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 	return &entity.Event{Event: *e}, nil
 }
 
 func (r *eventRepoEnt) List(ctx context.Context) ([]*entity.Event, error) {
-	entEvents, err := r.client.Event.Query().All(ctx)
+	entEvents, err := r.client.Event.Query().WithActor().WithRepo().All(ctx)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 
 	events := make([]*entity.Event, len(entEvents))
@@ -58,7 +58,7 @@ func (r *eventRepoEnt) ListUser(ctx context.Context, userID *entity.ID) ([]*enti
 		Where(event.HasActorWith(user.IDEQ(*userID))).
 		All(ctx)
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 
 	events := make([]*entity.Event, len(entEvents))
@@ -82,7 +82,7 @@ func (r *eventRepoEnt) Create(ctx context.Context, event *entity.Event, repoID *
 		Save(ctx)
 
 	if err != nil {
-		return nil, entity.ErrCannotBeCreated
+		return nil, err
 	}
 
 	return &entity.Event{Event: *e}, nil

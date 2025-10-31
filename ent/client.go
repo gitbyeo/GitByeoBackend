@@ -18,10 +18,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
+	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -36,14 +39,20 @@ type Client struct {
 	Analysis *AnalysisClient
 	// Answer is the client for interacting with the Answer builders.
 	Answer *AnswerClient
+	// CommitFile is the client for interacting with the CommitFile builders.
+	CommitFile *CommitFileClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// Farm is the client for interacting with the Farm builders.
 	Farm *FarmClient
+	// Feedback is the client for interacting with the Feedback builders.
+	Feedback *FeedbackClient
 	// Post is the client for interacting with the Post builders.
 	Post *PostClient
 	// Repository is the client for interacting with the Repository builders.
 	Repository *RepositoryClient
+	// Rice is the client for interacting with the Rice builders.
+	Rice *RiceClient
 	// RootCommunity is the client for interacting with the RootCommunity builders.
 	RootCommunity *RootCommunityClient
 	// SubCommunity is the client for interacting with the SubCommunity builders.
@@ -63,10 +72,13 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Analysis = NewAnalysisClient(c.config)
 	c.Answer = NewAnswerClient(c.config)
+	c.CommitFile = NewCommitFileClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.Farm = NewFarmClient(c.config)
+	c.Feedback = NewFeedbackClient(c.config)
 	c.Post = NewPostClient(c.config)
 	c.Repository = NewRepositoryClient(c.config)
+	c.Rice = NewRiceClient(c.config)
 	c.RootCommunity = NewRootCommunityClient(c.config)
 	c.SubCommunity = NewSubCommunityClient(c.config)
 	c.User = NewUserClient(c.config)
@@ -164,10 +176,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:        cfg,
 		Analysis:      NewAnalysisClient(cfg),
 		Answer:        NewAnswerClient(cfg),
+		CommitFile:    NewCommitFileClient(cfg),
 		Event:         NewEventClient(cfg),
 		Farm:          NewFarmClient(cfg),
+		Feedback:      NewFeedbackClient(cfg),
 		Post:          NewPostClient(cfg),
 		Repository:    NewRepositoryClient(cfg),
+		Rice:          NewRiceClient(cfg),
 		RootCommunity: NewRootCommunityClient(cfg),
 		SubCommunity:  NewSubCommunityClient(cfg),
 		User:          NewUserClient(cfg),
@@ -192,10 +207,13 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:        cfg,
 		Analysis:      NewAnalysisClient(cfg),
 		Answer:        NewAnswerClient(cfg),
+		CommitFile:    NewCommitFileClient(cfg),
 		Event:         NewEventClient(cfg),
 		Farm:          NewFarmClient(cfg),
+		Feedback:      NewFeedbackClient(cfg),
 		Post:          NewPostClient(cfg),
 		Repository:    NewRepositoryClient(cfg),
+		Rice:          NewRiceClient(cfg),
 		RootCommunity: NewRootCommunityClient(cfg),
 		SubCommunity:  NewSubCommunityClient(cfg),
 		User:          NewUserClient(cfg),
@@ -228,8 +246,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Analysis, c.Answer, c.Event, c.Farm, c.Post, c.Repository, c.RootCommunity,
-		c.SubCommunity, c.User,
+		c.Analysis, c.Answer, c.CommitFile, c.Event, c.Farm, c.Feedback, c.Post,
+		c.Repository, c.Rice, c.RootCommunity, c.SubCommunity, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -239,8 +257,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Analysis, c.Answer, c.Event, c.Farm, c.Post, c.Repository, c.RootCommunity,
-		c.SubCommunity, c.User,
+		c.Analysis, c.Answer, c.CommitFile, c.Event, c.Farm, c.Feedback, c.Post,
+		c.Repository, c.Rice, c.RootCommunity, c.SubCommunity, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -253,14 +271,20 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Analysis.mutate(ctx, m)
 	case *AnswerMutation:
 		return c.Answer.mutate(ctx, m)
+	case *CommitFileMutation:
+		return c.CommitFile.mutate(ctx, m)
 	case *EventMutation:
 		return c.Event.mutate(ctx, m)
 	case *FarmMutation:
 		return c.Farm.mutate(ctx, m)
+	case *FeedbackMutation:
+		return c.Feedback.mutate(ctx, m)
 	case *PostMutation:
 		return c.Post.mutate(ctx, m)
 	case *RepositoryMutation:
 		return c.Repository.mutate(ctx, m)
+	case *RiceMutation:
+		return c.Rice.mutate(ctx, m)
 	case *RootCommunityMutation:
 		return c.RootCommunity.mutate(ctx, m)
 	case *SubCommunityMutation:
@@ -333,7 +357,7 @@ func (c *AnalysisClient) UpdateOne(_m *Analysis) *AnalysisUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AnalysisClient) UpdateOneID(id int) *AnalysisUpdateOne {
+func (c *AnalysisClient) UpdateOneID(id uuid.UUID) *AnalysisUpdateOne {
 	mutation := newAnalysisMutation(c.config, OpUpdateOne, withAnalysisID(id))
 	return &AnalysisUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -350,7 +374,7 @@ func (c *AnalysisClient) DeleteOne(_m *Analysis) *AnalysisDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AnalysisClient) DeleteOneID(id int) *AnalysisDeleteOne {
+func (c *AnalysisClient) DeleteOneID(id uuid.UUID) *AnalysisDeleteOne {
 	builder := c.Delete().Where(analysis.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -367,17 +391,65 @@ func (c *AnalysisClient) Query() *AnalysisQuery {
 }
 
 // Get returns a Analysis entity by its id.
-func (c *AnalysisClient) Get(ctx context.Context, id int) (*Analysis, error) {
+func (c *AnalysisClient) Get(ctx context.Context, id uuid.UUID) (*Analysis, error) {
 	return c.Query().Where(analysis.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AnalysisClient) GetX(ctx context.Context, id int) *Analysis {
+func (c *AnalysisClient) GetX(ctx context.Context, id uuid.UUID) *Analysis {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
 	}
 	return obj
+}
+
+// QueryUser queries the user edge of a Analysis.
+func (c *AnalysisClient) QueryUser(_m *Analysis) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, analysis.UserTable, analysis.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEvent queries the event edge of a Analysis.
+func (c *AnalysisClient) QueryEvent(_m *Analysis) *EventQuery {
+	query := (&EventClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, id),
+			sqlgraph.To(event.Table, event.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, analysis.EventTable, analysis.EventColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFiles queries the files edge of a Analysis.
+func (c *AnalysisClient) QueryFiles(_m *Analysis) *CommitFileQuery {
+	query := (&CommitFileClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, id),
+			sqlgraph.To(commitfile.Table, commitfile.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, analysis.FilesTable, analysis.FilesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
 }
 
 // Hooks returns the client hooks.
@@ -466,7 +538,7 @@ func (c *AnswerClient) UpdateOne(_m *Answer) *AnswerUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AnswerClient) UpdateOneID(id int) *AnswerUpdateOne {
+func (c *AnswerClient) UpdateOneID(id uuid.UUID) *AnswerUpdateOne {
 	mutation := newAnswerMutation(c.config, OpUpdateOne, withAnswerID(id))
 	return &AnswerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -483,7 +555,7 @@ func (c *AnswerClient) DeleteOne(_m *Answer) *AnswerDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AnswerClient) DeleteOneID(id int) *AnswerDeleteOne {
+func (c *AnswerClient) DeleteOneID(id uuid.UUID) *AnswerDeleteOne {
 	builder := c.Delete().Where(answer.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -500,12 +572,12 @@ func (c *AnswerClient) Query() *AnswerQuery {
 }
 
 // Get returns a Answer entity by its id.
-func (c *AnswerClient) Get(ctx context.Context, id int) (*Answer, error) {
+func (c *AnswerClient) Get(ctx context.Context, id uuid.UUID) (*Answer, error) {
 	return c.Query().Where(answer.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AnswerClient) GetX(ctx context.Context, id int) *Answer {
+func (c *AnswerClient) GetX(ctx context.Context, id uuid.UUID) *Answer {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -567,6 +639,155 @@ func (c *AnswerClient) mutate(ctx context.Context, m *AnswerMutation) (Value, er
 		return (&AnswerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Answer mutation op: %q", m.Op())
+	}
+}
+
+// CommitFileClient is a client for the CommitFile schema.
+type CommitFileClient struct {
+	config
+}
+
+// NewCommitFileClient returns a client for the CommitFile from the given config.
+func NewCommitFileClient(c config) *CommitFileClient {
+	return &CommitFileClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `commitfile.Hooks(f(g(h())))`.
+func (c *CommitFileClient) Use(hooks ...Hook) {
+	c.hooks.CommitFile = append(c.hooks.CommitFile, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `commitfile.Intercept(f(g(h())))`.
+func (c *CommitFileClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CommitFile = append(c.inters.CommitFile, interceptors...)
+}
+
+// Create returns a builder for creating a CommitFile entity.
+func (c *CommitFileClient) Create() *CommitFileCreate {
+	mutation := newCommitFileMutation(c.config, OpCreate)
+	return &CommitFileCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CommitFile entities.
+func (c *CommitFileClient) CreateBulk(builders ...*CommitFileCreate) *CommitFileCreateBulk {
+	return &CommitFileCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CommitFileClient) MapCreateBulk(slice any, setFunc func(*CommitFileCreate, int)) *CommitFileCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CommitFileCreateBulk{err: fmt.Errorf("calling to CommitFileClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CommitFileCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CommitFileCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CommitFile.
+func (c *CommitFileClient) Update() *CommitFileUpdate {
+	mutation := newCommitFileMutation(c.config, OpUpdate)
+	return &CommitFileUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CommitFileClient) UpdateOne(_m *CommitFile) *CommitFileUpdateOne {
+	mutation := newCommitFileMutation(c.config, OpUpdateOne, withCommitFile(_m))
+	return &CommitFileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CommitFileClient) UpdateOneID(id uuid.UUID) *CommitFileUpdateOne {
+	mutation := newCommitFileMutation(c.config, OpUpdateOne, withCommitFileID(id))
+	return &CommitFileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CommitFile.
+func (c *CommitFileClient) Delete() *CommitFileDelete {
+	mutation := newCommitFileMutation(c.config, OpDelete)
+	return &CommitFileDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CommitFileClient) DeleteOne(_m *CommitFile) *CommitFileDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CommitFileClient) DeleteOneID(id uuid.UUID) *CommitFileDeleteOne {
+	builder := c.Delete().Where(commitfile.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CommitFileDeleteOne{builder}
+}
+
+// Query returns a query builder for CommitFile.
+func (c *CommitFileClient) Query() *CommitFileQuery {
+	return &CommitFileQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCommitFile},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CommitFile entity by its id.
+func (c *CommitFileClient) Get(ctx context.Context, id uuid.UUID) (*CommitFile, error) {
+	return c.Query().Where(commitfile.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CommitFileClient) GetX(ctx context.Context, id uuid.UUID) *CommitFile {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAnalysis queries the analysis edge of a CommitFile.
+func (c *CommitFileClient) QueryAnalysis(_m *CommitFile) *AnalysisQuery {
+	query := (&AnalysisClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(commitfile.Table, commitfile.FieldID, id),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, commitfile.AnalysisTable, commitfile.AnalysisColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CommitFileClient) Hooks() []Hook {
+	return c.hooks.CommitFile
+}
+
+// Interceptors returns the client interceptors.
+func (c *CommitFileClient) Interceptors() []Interceptor {
+	return c.inters.CommitFile
+}
+
+func (c *CommitFileClient) mutate(ctx context.Context, m *CommitFileMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CommitFileCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CommitFileUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CommitFileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CommitFileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CommitFile mutation op: %q", m.Op())
 	}
 }
 
@@ -703,6 +924,22 @@ func (c *EventClient) QueryRepo(_m *Event) *RepositoryQuery {
 			sqlgraph.From(event.Table, event.FieldID, id),
 			sqlgraph.To(repository.Table, repository.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, event.RepoTable, event.RepoColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAnalysis queries the analysis edge of a Event.
+func (c *EventClient) QueryAnalysis(_m *Event) *AnalysisQuery {
+	query := (&AnalysisClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, id),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, event.AnalysisTable, event.AnalysisColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -859,6 +1096,22 @@ func (c *FarmClient) QueryUser(_m *Farm) *UserQuery {
 	return query
 }
 
+// QueryRices queries the rices edge of a Farm.
+func (c *FarmClient) QueryRices(_m *Farm) *RiceQuery {
+	query := (&RiceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(farm.Table, farm.FieldID, id),
+			sqlgraph.To(rice.Table, rice.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, farm.RicesTable, farm.RicesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *FarmClient) Hooks() []Hook {
 	return c.hooks.Farm
@@ -881,6 +1134,187 @@ func (c *FarmClient) mutate(ctx context.Context, m *FarmMutation) (Value, error)
 		return (&FarmDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Farm mutation op: %q", m.Op())
+	}
+}
+
+// FeedbackClient is a client for the Feedback schema.
+type FeedbackClient struct {
+	config
+}
+
+// NewFeedbackClient returns a client for the Feedback from the given config.
+func NewFeedbackClient(c config) *FeedbackClient {
+	return &FeedbackClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `feedback.Hooks(f(g(h())))`.
+func (c *FeedbackClient) Use(hooks ...Hook) {
+	c.hooks.Feedback = append(c.hooks.Feedback, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `feedback.Intercept(f(g(h())))`.
+func (c *FeedbackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Feedback = append(c.inters.Feedback, interceptors...)
+}
+
+// Create returns a builder for creating a Feedback entity.
+func (c *FeedbackClient) Create() *FeedbackCreate {
+	mutation := newFeedbackMutation(c.config, OpCreate)
+	return &FeedbackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Feedback entities.
+func (c *FeedbackClient) CreateBulk(builders ...*FeedbackCreate) *FeedbackCreateBulk {
+	return &FeedbackCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FeedbackClient) MapCreateBulk(slice any, setFunc func(*FeedbackCreate, int)) *FeedbackCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FeedbackCreateBulk{err: fmt.Errorf("calling to FeedbackClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FeedbackCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FeedbackCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Feedback.
+func (c *FeedbackClient) Update() *FeedbackUpdate {
+	mutation := newFeedbackMutation(c.config, OpUpdate)
+	return &FeedbackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FeedbackClient) UpdateOne(_m *Feedback) *FeedbackUpdateOne {
+	mutation := newFeedbackMutation(c.config, OpUpdateOne, withFeedback(_m))
+	return &FeedbackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FeedbackClient) UpdateOneID(id uuid.UUID) *FeedbackUpdateOne {
+	mutation := newFeedbackMutation(c.config, OpUpdateOne, withFeedbackID(id))
+	return &FeedbackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Feedback.
+func (c *FeedbackClient) Delete() *FeedbackDelete {
+	mutation := newFeedbackMutation(c.config, OpDelete)
+	return &FeedbackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FeedbackClient) DeleteOne(_m *Feedback) *FeedbackDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FeedbackClient) DeleteOneID(id uuid.UUID) *FeedbackDeleteOne {
+	builder := c.Delete().Where(feedback.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FeedbackDeleteOne{builder}
+}
+
+// Query returns a query builder for Feedback.
+func (c *FeedbackClient) Query() *FeedbackQuery {
+	return &FeedbackQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFeedback},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Feedback entity by its id.
+func (c *FeedbackClient) Get(ctx context.Context, id uuid.UUID) (*Feedback, error) {
+	return c.Query().Where(feedback.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FeedbackClient) GetX(ctx context.Context, id uuid.UUID) *Feedback {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAuthor queries the author edge of a Feedback.
+func (c *FeedbackClient) QueryAuthor(_m *Feedback) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(feedback.Table, feedback.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, feedback.AuthorTable, feedback.AuthorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRef queries the ref edge of a Feedback.
+func (c *FeedbackClient) QueryRef(_m *Feedback) *FeedbackQuery {
+	query := (&FeedbackClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(feedback.Table, feedback.FieldID, id),
+			sqlgraph.To(feedback.Table, feedback.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, feedback.RefTable, feedback.RefColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRecomment queries the recomment edge of a Feedback.
+func (c *FeedbackClient) QueryRecomment(_m *Feedback) *FeedbackQuery {
+	query := (&FeedbackClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(feedback.Table, feedback.FieldID, id),
+			sqlgraph.To(feedback.Table, feedback.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, feedback.RecommentTable, feedback.RecommentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *FeedbackClient) Hooks() []Hook {
+	return c.hooks.Feedback
+}
+
+// Interceptors returns the client interceptors.
+func (c *FeedbackClient) Interceptors() []Interceptor {
+	return c.inters.Feedback
+}
+
+func (c *FeedbackClient) mutate(ctx context.Context, m *FeedbackMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FeedbackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FeedbackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FeedbackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FeedbackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Feedback mutation op: %q", m.Op())
 	}
 }
 
@@ -945,7 +1379,7 @@ func (c *PostClient) UpdateOne(_m *Post) *PostUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *PostClient) UpdateOneID(id int) *PostUpdateOne {
+func (c *PostClient) UpdateOneID(id uuid.UUID) *PostUpdateOne {
 	mutation := newPostMutation(c.config, OpUpdateOne, withPostID(id))
 	return &PostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -962,7 +1396,7 @@ func (c *PostClient) DeleteOne(_m *Post) *PostDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PostClient) DeleteOneID(id int) *PostDeleteOne {
+func (c *PostClient) DeleteOneID(id uuid.UUID) *PostDeleteOne {
 	builder := c.Delete().Where(post.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -979,12 +1413,12 @@ func (c *PostClient) Query() *PostQuery {
 }
 
 // Get returns a Post entity by its id.
-func (c *PostClient) Get(ctx context.Context, id int) (*Post, error) {
+func (c *PostClient) Get(ctx context.Context, id uuid.UUID) (*Post, error) {
 	return c.Query().Where(post.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *PostClient) GetX(ctx context.Context, id int) *Post {
+func (c *PostClient) GetX(ctx context.Context, id uuid.UUID) *Post {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1214,6 +1648,155 @@ func (c *RepositoryClient) mutate(ctx context.Context, m *RepositoryMutation) (V
 	}
 }
 
+// RiceClient is a client for the Rice schema.
+type RiceClient struct {
+	config
+}
+
+// NewRiceClient returns a client for the Rice from the given config.
+func NewRiceClient(c config) *RiceClient {
+	return &RiceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `rice.Hooks(f(g(h())))`.
+func (c *RiceClient) Use(hooks ...Hook) {
+	c.hooks.Rice = append(c.hooks.Rice, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `rice.Intercept(f(g(h())))`.
+func (c *RiceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Rice = append(c.inters.Rice, interceptors...)
+}
+
+// Create returns a builder for creating a Rice entity.
+func (c *RiceClient) Create() *RiceCreate {
+	mutation := newRiceMutation(c.config, OpCreate)
+	return &RiceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Rice entities.
+func (c *RiceClient) CreateBulk(builders ...*RiceCreate) *RiceCreateBulk {
+	return &RiceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RiceClient) MapCreateBulk(slice any, setFunc func(*RiceCreate, int)) *RiceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RiceCreateBulk{err: fmt.Errorf("calling to RiceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RiceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RiceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Rice.
+func (c *RiceClient) Update() *RiceUpdate {
+	mutation := newRiceMutation(c.config, OpUpdate)
+	return &RiceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RiceClient) UpdateOne(_m *Rice) *RiceUpdateOne {
+	mutation := newRiceMutation(c.config, OpUpdateOne, withRice(_m))
+	return &RiceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RiceClient) UpdateOneID(id uuid.UUID) *RiceUpdateOne {
+	mutation := newRiceMutation(c.config, OpUpdateOne, withRiceID(id))
+	return &RiceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Rice.
+func (c *RiceClient) Delete() *RiceDelete {
+	mutation := newRiceMutation(c.config, OpDelete)
+	return &RiceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RiceClient) DeleteOne(_m *Rice) *RiceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RiceClient) DeleteOneID(id uuid.UUID) *RiceDeleteOne {
+	builder := c.Delete().Where(rice.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RiceDeleteOne{builder}
+}
+
+// Query returns a query builder for Rice.
+func (c *RiceClient) Query() *RiceQuery {
+	return &RiceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRice},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Rice entity by its id.
+func (c *RiceClient) Get(ctx context.Context, id uuid.UUID) (*Rice, error) {
+	return c.Query().Where(rice.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RiceClient) GetX(ctx context.Context, id uuid.UUID) *Rice {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryFarm queries the farm edge of a Rice.
+func (c *RiceClient) QueryFarm(_m *Rice) *FarmQuery {
+	query := (&FarmClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(rice.Table, rice.FieldID, id),
+			sqlgraph.To(farm.Table, farm.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, rice.FarmTable, rice.FarmColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *RiceClient) Hooks() []Hook {
+	return c.hooks.Rice
+}
+
+// Interceptors returns the client interceptors.
+func (c *RiceClient) Interceptors() []Interceptor {
+	return c.inters.Rice
+}
+
+func (c *RiceClient) mutate(ctx context.Context, m *RiceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RiceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RiceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RiceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RiceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Rice mutation op: %q", m.Op())
+	}
+}
+
 // RootCommunityClient is a client for the RootCommunity schema.
 type RootCommunityClient struct {
 	config
@@ -1275,7 +1858,7 @@ func (c *RootCommunityClient) UpdateOne(_m *RootCommunity) *RootCommunityUpdateO
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *RootCommunityClient) UpdateOneID(id int) *RootCommunityUpdateOne {
+func (c *RootCommunityClient) UpdateOneID(id uuid.UUID) *RootCommunityUpdateOne {
 	mutation := newRootCommunityMutation(c.config, OpUpdateOne, withRootCommunityID(id))
 	return &RootCommunityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1292,7 +1875,7 @@ func (c *RootCommunityClient) DeleteOne(_m *RootCommunity) *RootCommunityDeleteO
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *RootCommunityClient) DeleteOneID(id int) *RootCommunityDeleteOne {
+func (c *RootCommunityClient) DeleteOneID(id uuid.UUID) *RootCommunityDeleteOne {
 	builder := c.Delete().Where(rootcommunity.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1309,12 +1892,12 @@ func (c *RootCommunityClient) Query() *RootCommunityQuery {
 }
 
 // Get returns a RootCommunity entity by its id.
-func (c *RootCommunityClient) Get(ctx context.Context, id int) (*RootCommunity, error) {
+func (c *RootCommunityClient) Get(ctx context.Context, id uuid.UUID) (*RootCommunity, error) {
 	return c.Query().Where(rootcommunity.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *RootCommunityClient) GetX(ctx context.Context, id int) *RootCommunity {
+func (c *RootCommunityClient) GetX(ctx context.Context, id uuid.UUID) *RootCommunity {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1424,7 +2007,7 @@ func (c *SubCommunityClient) UpdateOne(_m *SubCommunity) *SubCommunityUpdateOne 
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *SubCommunityClient) UpdateOneID(id int) *SubCommunityUpdateOne {
+func (c *SubCommunityClient) UpdateOneID(id uuid.UUID) *SubCommunityUpdateOne {
 	mutation := newSubCommunityMutation(c.config, OpUpdateOne, withSubCommunityID(id))
 	return &SubCommunityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1441,7 +2024,7 @@ func (c *SubCommunityClient) DeleteOne(_m *SubCommunity) *SubCommunityDeleteOne 
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *SubCommunityClient) DeleteOneID(id int) *SubCommunityDeleteOne {
+func (c *SubCommunityClient) DeleteOneID(id uuid.UUID) *SubCommunityDeleteOne {
 	builder := c.Delete().Where(subcommunity.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1458,12 +2041,12 @@ func (c *SubCommunityClient) Query() *SubCommunityQuery {
 }
 
 // Get returns a SubCommunity entity by its id.
-func (c *SubCommunityClient) Get(ctx context.Context, id int) (*SubCommunity, error) {
+func (c *SubCommunityClient) Get(ctx context.Context, id uuid.UUID) (*SubCommunity, error) {
 	return c.Query().Where(subcommunity.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *SubCommunityClient) GetX(ctx context.Context, id int) *SubCommunity {
+func (c *SubCommunityClient) GetX(ctx context.Context, id uuid.UUID) *SubCommunity {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1700,6 +2283,38 @@ func (c *UserClient) QueryAnswers(_m *User) *AnswerQuery {
 	return query
 }
 
+// QueryAnalysis queries the analysis edge of a User.
+func (c *UserClient) QueryAnalysis(_m *User) *AnalysisQuery {
+	query := (&AnalysisClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.AnalysisTable, user.AnalysisColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFeedback queries the feedback edge of a User.
+func (c *UserClient) QueryFeedback(_m *User) *FeedbackQuery {
+	query := (&FeedbackClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(feedback.Table, feedback.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.FeedbackTable, user.FeedbackColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *UserClient) Hooks() []Hook {
 	return c.hooks.User
@@ -1728,11 +2343,11 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Analysis, Answer, Event, Farm, Post, Repository, RootCommunity, SubCommunity,
-		User []ent.Hook
+		Analysis, Answer, CommitFile, Event, Farm, Feedback, Post, Repository, Rice,
+		RootCommunity, SubCommunity, User []ent.Hook
 	}
 	inters struct {
-		Analysis, Answer, Event, Farm, Post, Repository, RootCommunity, SubCommunity,
-		User []ent.Interceptor
+		Analysis, Answer, CommitFile, Event, Farm, Feedback, Post, Repository, Rice,
+		RootCommunity, SubCommunity, User []ent.Interceptor
 	}
 )

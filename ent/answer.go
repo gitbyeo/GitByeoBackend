@@ -19,7 +19,7 @@ import (
 type Answer struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
+	ID uuid.UUID `json:"id,omitempty"`
 	// Context holds the value of the "context" field.
 	Context string `json:"context,omitempty"`
 	// IsSelected holds the value of the "is_selected" field.
@@ -31,7 +31,7 @@ type Answer struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AnswerQuery when eager-loading is set.
 	Edges        AnswerEdges `json:"edges"`
-	post_answers *int
+	post_answers *uuid.UUID
 	user_answers *uuid.UUID
 	selectValues sql.SelectValues
 }
@@ -76,14 +76,14 @@ func (*Answer) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case answer.FieldIsSelected:
 			values[i] = new(sql.NullBool)
-		case answer.FieldID:
-			values[i] = new(sql.NullInt64)
 		case answer.FieldContext:
 			values[i] = new(sql.NullString)
 		case answer.FieldCreatedAt, answer.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
+		case answer.FieldID:
+			values[i] = new(uuid.UUID)
 		case answer.ForeignKeys[0]: // post_answers
-			values[i] = new(sql.NullInt64)
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case answer.ForeignKeys[1]: // user_answers
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
@@ -102,11 +102,11 @@ func (_m *Answer) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case answer.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field id", values[i])
+			} else if value != nil {
+				_m.ID = *value
 			}
-			_m.ID = int(value.Int64)
 		case answer.FieldContext:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field context", values[i])
@@ -132,11 +132,11 @@ func (_m *Answer) assignValues(columns []string, values []any) error {
 				_m.UpdatedAt = value.Time
 			}
 		case answer.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field post_answers", value)
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field post_answers", values[i])
 			} else if value.Valid {
-				_m.post_answers = new(int)
-				*_m.post_answers = int(value.Int64)
+				_m.post_answers = new(uuid.UUID)
+				*_m.post_answers = *value.S.(*uuid.UUID)
 			}
 		case answer.ForeignKeys[1]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {

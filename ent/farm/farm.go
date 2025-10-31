@@ -14,6 +14,8 @@ const (
 	FieldID = "id"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
+	// EdgeRices holds the string denoting the rices edge name in mutations.
+	EdgeRices = "rices"
 	// Table holds the table name of the farm in the database.
 	Table = "farms"
 	// UserTable is the table that holds the user relation/edge.
@@ -23,6 +25,13 @@ const (
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_farm"
+	// RicesTable is the table that holds the rices relation/edge.
+	RicesTable = "rice"
+	// RicesInverseTable is the table name for the Rice entity.
+	// It exists in this package in order to avoid circular dependency with the "rice" package.
+	RicesInverseTable = "rice"
+	// RicesColumn is the table column denoting the rices relation/edge.
+	RicesColumn = "farm_rices"
 )
 
 // Columns holds all SQL columns for farm fields.
@@ -65,10 +74,31 @@ func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByRicesCount orders the results by rices count.
+func ByRicesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRicesStep(), opts...)
+	}
+}
+
+// ByRices orders the results by rices terms.
+func ByRices(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRicesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newUserStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(UserInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, true, UserTable, UserColumn),
+	)
+}
+func newRicesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RicesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RicesTable, RicesColumn),
 	)
 }

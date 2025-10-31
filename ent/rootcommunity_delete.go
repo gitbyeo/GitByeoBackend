@@ -40,7 +40,7 @@ func (_d *RootCommunityDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *RootCommunityDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(rootcommunity.Table, sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewDeleteSpec(rootcommunity.Table, sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

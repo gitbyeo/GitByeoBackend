@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
@@ -132,8 +133,8 @@ func (_q *SubCommunityQuery) FirstX(ctx context.Context) *SubCommunity {
 
 // FirstID returns the first SubCommunity ID from the query.
 // Returns a *NotFoundError when no SubCommunity ID was found.
-func (_q *SubCommunityQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *SubCommunityQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -145,7 +146,7 @@ func (_q *SubCommunityQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *SubCommunityQuery) FirstIDX(ctx context.Context) int {
+func (_q *SubCommunityQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -183,8 +184,8 @@ func (_q *SubCommunityQuery) OnlyX(ctx context.Context) *SubCommunity {
 // OnlyID is like Only, but returns the only SubCommunity ID in the query.
 // Returns a *NotSingularError when more than one SubCommunity ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *SubCommunityQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *SubCommunityQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -200,7 +201,7 @@ func (_q *SubCommunityQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *SubCommunityQuery) OnlyIDX(ctx context.Context) int {
+func (_q *SubCommunityQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -228,7 +229,7 @@ func (_q *SubCommunityQuery) AllX(ctx context.Context) []*SubCommunity {
 }
 
 // IDs executes the query and returns a list of SubCommunity IDs.
-func (_q *SubCommunityQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (_q *SubCommunityQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -240,7 +241,7 @@ func (_q *SubCommunityQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *SubCommunityQuery) IDsX(ctx context.Context) []int {
+func (_q *SubCommunityQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -455,8 +456,8 @@ func (_q *SubCommunityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 }
 
 func (_q *SubCommunityQuery) loadRootCommunity(ctx context.Context, query *RootCommunityQuery, nodes []*SubCommunity, init func(*SubCommunity), assign func(*SubCommunity, *RootCommunity)) error {
-	ids := make([]int, 0, len(nodes))
-	nodeids := make(map[int][]*SubCommunity)
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*SubCommunity)
 	for i := range nodes {
 		if nodes[i].root_community_sub_community == nil {
 			continue
@@ -488,7 +489,7 @@ func (_q *SubCommunityQuery) loadRootCommunity(ctx context.Context, query *RootC
 }
 func (_q *SubCommunityQuery) loadPosts(ctx context.Context, query *PostQuery, nodes []*SubCommunity, init func(*SubCommunity), assign func(*SubCommunity, *Post)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int]*SubCommunity)
+	nodeids := make(map[uuid.UUID]*SubCommunity)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -528,7 +529,7 @@ func (_q *SubCommunityQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *SubCommunityQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(subcommunity.Table, subcommunity.Columns, sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(subcommunity.Table, subcommunity.Columns, sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 )
 
 const (
@@ -16,6 +17,8 @@ const (
 	FieldID = "id"
 	// FieldLanguage holds the string denoting the language field in the database.
 	FieldLanguage = "language"
+	// FieldLanguageRealName holds the string denoting the language_real_name field in the database.
+	FieldLanguageRealName = "language_real_name"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -37,6 +40,7 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldLanguage,
+	FieldLanguageRealName,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -54,12 +58,16 @@ func ValidColumn(column string) bool {
 var (
 	// LanguageValidator is a validator for the "language" field. It is called by the builders before save.
 	LanguageValidator func(string) error
+	// LanguageRealNameValidator is a validator for the "language_real_name" field. It is called by the builders before save.
+	LanguageRealNameValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
 )
 
 // OrderOption defines the ordering options for the RootCommunity queries.
@@ -73,6 +81,11 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // ByLanguage orders the results by the language field.
 func ByLanguage(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLanguage, opts...).ToFunc()
+}
+
+// ByLanguageRealName orders the results by the language_real_name field.
+func ByLanguageRealName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLanguageRealName, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

@@ -3,7 +3,11 @@
 package analysis
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 )
 
 const (
@@ -11,13 +15,61 @@ const (
 	Label = "analysis"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldContext holds the string denoting the context field in the database.
+	FieldContext = "context"
+	// FieldAdditions holds the string denoting the additions field in the database.
+	FieldAdditions = "additions"
+	// FieldDeletions holds the string denoting the deletions field in the database.
+	FieldDeletions = "deletions"
+	// FieldIsPublic holds the string denoting the is_public field in the database.
+	FieldIsPublic = "is_public"
+	// FieldCreatedAt holds the string denoting the created_at field in the database.
+	FieldCreatedAt = "created_at"
+	// EdgeUser holds the string denoting the user edge name in mutations.
+	EdgeUser = "user"
+	// EdgeEvent holds the string denoting the event edge name in mutations.
+	EdgeEvent = "event"
+	// EdgeFiles holds the string denoting the files edge name in mutations.
+	EdgeFiles = "files"
 	// Table holds the table name of the analysis in the database.
 	Table = "analyses"
+	// UserTable is the table that holds the user relation/edge.
+	UserTable = "analyses"
+	// UserInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	UserInverseTable = "users"
+	// UserColumn is the table column denoting the user relation/edge.
+	UserColumn = "user_analysis"
+	// EventTable is the table that holds the event relation/edge.
+	EventTable = "events"
+	// EventInverseTable is the table name for the Event entity.
+	// It exists in this package in order to avoid circular dependency with the "event" package.
+	EventInverseTable = "events"
+	// EventColumn is the table column denoting the event relation/edge.
+	EventColumn = "analysis_event"
+	// FilesTable is the table that holds the files relation/edge.
+	FilesTable = "commit_files"
+	// FilesInverseTable is the table name for the CommitFile entity.
+	// It exists in this package in order to avoid circular dependency with the "commitfile" package.
+	FilesInverseTable = "commit_files"
+	// FilesColumn is the table column denoting the files relation/edge.
+	FilesColumn = "analysis_files"
 )
 
 // Columns holds all SQL columns for analysis fields.
 var Columns = []string{
 	FieldID,
+	FieldContext,
+	FieldAdditions,
+	FieldDeletions,
+	FieldIsPublic,
+	FieldCreatedAt,
+}
+
+// ForeignKeys holds the SQL foreign-keys that are owned by the "analyses"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"user_analysis",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -27,8 +79,28 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
+			return true
+		}
+	}
 	return false
 }
+
+var (
+	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
+	ContextValidator func(string) error
+	// AdditionsValidator is a validator for the "additions" field. It is called by the builders before save.
+	AdditionsValidator func(int) error
+	// DeletionsValidator is a validator for the "deletions" field. It is called by the builders before save.
+	DeletionsValidator func(int) error
+	// DefaultIsPublic holds the default value on creation for the "is_public" field.
+	DefaultIsPublic bool
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt func() time.Time
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
+)
 
 // OrderOption defines the ordering options for the Analysis queries.
 type OrderOption func(*sql.Selector)
@@ -36,4 +108,78 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByContext orders the results by the context field.
+func ByContext(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContext, opts...).ToFunc()
+}
+
+// ByAdditions orders the results by the additions field.
+func ByAdditions(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAdditions, opts...).ToFunc()
+}
+
+// ByDeletions orders the results by the deletions field.
+func ByDeletions(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeletions, opts...).ToFunc()
+}
+
+// ByIsPublic orders the results by the is_public field.
+func ByIsPublic(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsPublic, opts...).ToFunc()
+}
+
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUserField orders the results by user field.
+func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByEventField orders the results by event field.
+func ByEventField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByFilesCount orders the results by files count.
+func ByFilesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newFilesStep(), opts...)
+	}
+}
+
+// ByFiles orders the results by files terms.
+func ByFiles(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFilesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+func newUserStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(UserInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
+	)
+}
+func newEventStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, EventTable, EventColumn),
+	)
+}
+func newFilesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FilesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, FilesTable, FilesColumn),
+	)
 }

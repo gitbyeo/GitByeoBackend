@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 )
 
@@ -16,9 +17,11 @@ import (
 type RootCommunity struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
+	ID uuid.UUID `json:"id,omitempty"`
 	// Language holds the value of the "language" field.
 	Language string `json:"language,omitempty"`
+	// LanguageRealName holds the value of the "language_real_name" field.
+	LanguageRealName string `json:"language_real_name,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -52,12 +55,12 @@ func (*RootCommunity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case rootcommunity.FieldID:
-			values[i] = new(sql.NullInt64)
-		case rootcommunity.FieldLanguage:
+		case rootcommunity.FieldLanguage, rootcommunity.FieldLanguageRealName:
 			values[i] = new(sql.NullString)
 		case rootcommunity.FieldCreatedAt, rootcommunity.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
+		case rootcommunity.FieldID:
+			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -74,16 +77,22 @@ func (_m *RootCommunity) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case rootcommunity.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field id", values[i])
+			} else if value != nil {
+				_m.ID = *value
 			}
-			_m.ID = int(value.Int64)
 		case rootcommunity.FieldLanguage:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field language", values[i])
 			} else if value.Valid {
 				_m.Language = value.String
+			}
+		case rootcommunity.FieldLanguageRealName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field language_real_name", values[i])
+			} else if value.Valid {
+				_m.LanguageRealName = value.String
 			}
 		case rootcommunity.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -140,6 +149,9 @@ func (_m *RootCommunity) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("language=")
 	builder.WriteString(_m.Language)
+	builder.WriteString(", ")
+	builder.WriteString("language_real_name=")
+	builder.WriteString(_m.LanguageRealName)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

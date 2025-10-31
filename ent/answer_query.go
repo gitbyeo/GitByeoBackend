@@ -132,8 +132,8 @@ func (_q *AnswerQuery) FirstX(ctx context.Context) *Answer {
 
 // FirstID returns the first Answer ID from the query.
 // Returns a *NotFoundError when no Answer ID was found.
-func (_q *AnswerQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *AnswerQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -145,7 +145,7 @@ func (_q *AnswerQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *AnswerQuery) FirstIDX(ctx context.Context) int {
+func (_q *AnswerQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -183,8 +183,8 @@ func (_q *AnswerQuery) OnlyX(ctx context.Context) *Answer {
 // OnlyID is like Only, but returns the only Answer ID in the query.
 // Returns a *NotSingularError when more than one Answer ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *AnswerQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *AnswerQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -200,7 +200,7 @@ func (_q *AnswerQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *AnswerQuery) OnlyIDX(ctx context.Context) int {
+func (_q *AnswerQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -228,7 +228,7 @@ func (_q *AnswerQuery) AllX(ctx context.Context) []*Answer {
 }
 
 // IDs executes the query and returns a list of Answer IDs.
-func (_q *AnswerQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (_q *AnswerQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -240,7 +240,7 @@ func (_q *AnswerQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *AnswerQuery) IDsX(ctx context.Context) []int {
+func (_q *AnswerQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -486,8 +486,8 @@ func (_q *AnswerQuery) loadAuthor(ctx context.Context, query *UserQuery, nodes [
 	return nil
 }
 func (_q *AnswerQuery) loadPost(ctx context.Context, query *PostQuery, nodes []*Answer, init func(*Answer), assign func(*Answer, *Post)) error {
-	ids := make([]int, 0, len(nodes))
-	nodeids := make(map[int][]*Answer)
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Answer)
 	for i := range nodes {
 		if nodes[i].post_answers == nil {
 			continue
@@ -528,7 +528,7 @@ func (_q *AnswerQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *AnswerQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(answer.Table, answer.Columns, sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(answer.Table, answer.Columns, sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

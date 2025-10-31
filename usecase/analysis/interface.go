@@ -1,0 +1,22 @@
+package analysis
+
+import (
+	"context"
+	"github.com/janghanul090801/GitByeo/entity"
+)
+
+type Reader interface {
+	Get(ctx context.Context, ID *entity.ID) (*entity.Analysis, error)
+	List(ctx context.Context) ([]*entity.Analysis, error)
+	GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
+}
+
+type Writer interface {
+	Create(ctx context.Context, anal *entity.Analysis, eventID *entity.ID, fileIDs []entity.ID) (*entity.Analysis, error)
+	Delete(ctx context.Context, ID entity.ID) error
+}
+
+type Repository interface {
+	Reader
+	Writer
+}

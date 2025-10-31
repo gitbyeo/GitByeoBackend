@@ -13,9 +13,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -106,6 +108,34 @@ func (_c *UserCreate) SetGithubCreatedAt(v time.Time) *UserCreate {
 	return _c
 }
 
+// SetBadge sets the "badge" field.
+func (_c *UserCreate) SetBadge(v int) *UserCreate {
+	_c.mutation.SetBadge(v)
+	return _c
+}
+
+// SetNillableBadge sets the "badge" field if the given value is not nil.
+func (_c *UserCreate) SetNillableBadge(v *int) *UserCreate {
+	if v != nil {
+		_c.SetBadge(*v)
+	}
+	return _c
+}
+
+// SetRice sets the "rice" field.
+func (_c *UserCreate) SetRice(v int) *UserCreate {
+	_c.mutation.SetRice(v)
+	return _c
+}
+
+// SetNillableRice sets the "rice" field if the given value is not nil.
+func (_c *UserCreate) SetNillableRice(v *int) *UserCreate {
+	if v != nil {
+		_c.SetRice(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *UserCreate) SetCreatedAt(v time.Time) *UserCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -183,14 +213,14 @@ func (_c *UserCreate) AddEvents(v ...*Event) *UserCreate {
 }
 
 // AddPostIDs adds the "posts" edge to the Post entity by IDs.
-func (_c *UserCreate) AddPostIDs(ids ...int) *UserCreate {
+func (_c *UserCreate) AddPostIDs(ids ...uuid.UUID) *UserCreate {
 	_c.mutation.AddPostIDs(ids...)
 	return _c
 }
 
 // AddPosts adds the "posts" edges to the Post entity.
 func (_c *UserCreate) AddPosts(v ...*Post) *UserCreate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -198,18 +228,48 @@ func (_c *UserCreate) AddPosts(v ...*Post) *UserCreate {
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_c *UserCreate) AddAnswerIDs(ids ...int) *UserCreate {
+func (_c *UserCreate) AddAnswerIDs(ids ...uuid.UUID) *UserCreate {
 	_c.mutation.AddAnswerIDs(ids...)
 	return _c
 }
 
 // AddAnswers adds the "answers" edges to the Answer entity.
 func (_c *UserCreate) AddAnswers(v ...*Answer) *UserCreate {
-	ids := make([]int, len(v))
+	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAnswerIDs(ids...)
+}
+
+// AddAnalysiIDs adds the "analysis" edge to the Analysis entity by IDs.
+func (_c *UserCreate) AddAnalysiIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddAnalysiIDs(ids...)
+	return _c
+}
+
+// AddAnalysis adds the "analysis" edges to the Analysis entity.
+func (_c *UserCreate) AddAnalysis(v ...*Analysis) *UserCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAnalysiIDs(ids...)
+}
+
+// AddFeedbackIDs adds the "feedback" edge to the Feedback entity by IDs.
+func (_c *UserCreate) AddFeedbackIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddFeedbackIDs(ids...)
+	return _c
+}
+
+// AddFeedback adds the "feedback" edges to the Feedback entity.
+func (_c *UserCreate) AddFeedback(v ...*Feedback) *UserCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddFeedbackIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -247,6 +307,14 @@ func (_c *UserCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *UserCreate) defaults() {
+	if _, ok := _c.mutation.Badge(); !ok {
+		v := user.DefaultBadge
+		_c.mutation.SetBadge(v)
+	}
+	if _, ok := _c.mutation.Rice(); !ok {
+		v := user.DefaultRice
+		_c.mutation.SetRice(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := user.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -300,6 +368,22 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
 		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "User.github_created_at"`)}
+	}
+	if _, ok := _c.mutation.Badge(); !ok {
+		return &ValidationError{Name: "badge", err: errors.New(`ent: missing required field "User.badge"`)}
+	}
+	if v, ok := _c.mutation.Badge(); ok {
+		if err := user.BadgeValidator(v); err != nil {
+			return &ValidationError{Name: "badge", err: fmt.Errorf(`ent: validator failed for field "User.badge": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Rice(); !ok {
+		return &ValidationError{Name: "rice", err: errors.New(`ent: missing required field "User.rice"`)}
+	}
+	if v, ok := _c.mutation.Rice(); ok {
+		if err := user.RiceValidator(v); err != nil {
+			return &ValidationError{Name: "rice", err: fmt.Errorf(`ent: validator failed for field "User.rice": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "User.created_at"`)}
@@ -379,6 +463,14 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldGithubCreatedAt, field.TypeTime, value)
 		_node.GithubCreatedAt = value
 	}
+	if value, ok := _c.mutation.Badge(); ok {
+		_spec.SetField(user.FieldBadge, field.TypeInt, value)
+		_node.Badge = value
+	}
+	if value, ok := _c.mutation.Rice(); ok {
+		_spec.SetField(user.FieldRice, field.TypeInt, value)
+		_node.Rice = value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -427,7 +519,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Columns: []string{user.PostsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -443,7 +535,39 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Columns: []string{user.AnswersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AnalysisTable,
+			Columns: []string{user.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.FeedbackIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FeedbackTable,
+			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -632,6 +756,42 @@ func (u *UserUpsert) SetGithubCreatedAt(v time.Time) *UserUpsert {
 // UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
 func (u *UserUpsert) UpdateGithubCreatedAt() *UserUpsert {
 	u.SetExcluded(user.FieldGithubCreatedAt)
+	return u
+}
+
+// SetBadge sets the "badge" field.
+func (u *UserUpsert) SetBadge(v int) *UserUpsert {
+	u.Set(user.FieldBadge, v)
+	return u
+}
+
+// UpdateBadge sets the "badge" field to the value that was provided on create.
+func (u *UserUpsert) UpdateBadge() *UserUpsert {
+	u.SetExcluded(user.FieldBadge)
+	return u
+}
+
+// AddBadge adds v to the "badge" field.
+func (u *UserUpsert) AddBadge(v int) *UserUpsert {
+	u.Add(user.FieldBadge, v)
+	return u
+}
+
+// SetRice sets the "rice" field.
+func (u *UserUpsert) SetRice(v int) *UserUpsert {
+	u.Set(user.FieldRice, v)
+	return u
+}
+
+// UpdateRice sets the "rice" field to the value that was provided on create.
+func (u *UserUpsert) UpdateRice() *UserUpsert {
+	u.SetExcluded(user.FieldRice)
+	return u
+}
+
+// AddRice adds v to the "rice" field.
+func (u *UserUpsert) AddRice(v int) *UserUpsert {
+	u.Add(user.FieldRice, v)
 	return u
 }
 
@@ -858,6 +1018,48 @@ func (u *UserUpsertOne) SetGithubCreatedAt(v time.Time) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateGithubCreatedAt() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateGithubCreatedAt()
+	})
+}
+
+// SetBadge sets the "badge" field.
+func (u *UserUpsertOne) SetBadge(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetBadge(v)
+	})
+}
+
+// AddBadge adds v to the "badge" field.
+func (u *UserUpsertOne) AddBadge(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddBadge(v)
+	})
+}
+
+// UpdateBadge sets the "badge" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateBadge() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateBadge()
+	})
+}
+
+// SetRice sets the "rice" field.
+func (u *UserUpsertOne) SetRice(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetRice(v)
+	})
+}
+
+// AddRice adds v to the "rice" field.
+func (u *UserUpsertOne) AddRice(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddRice(v)
+	})
+}
+
+// UpdateRice sets the "rice" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateRice() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateRice()
 	})
 }
 
@@ -1255,6 +1457,48 @@ func (u *UserUpsertBulk) SetGithubCreatedAt(v time.Time) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateGithubCreatedAt() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateGithubCreatedAt()
+	})
+}
+
+// SetBadge sets the "badge" field.
+func (u *UserUpsertBulk) SetBadge(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetBadge(v)
+	})
+}
+
+// AddBadge adds v to the "badge" field.
+func (u *UserUpsertBulk) AddBadge(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddBadge(v)
+	})
+}
+
+// UpdateBadge sets the "badge" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateBadge() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateBadge()
+	})
+}
+
+// SetRice sets the "rice" field.
+func (u *UserUpsertBulk) SetRice(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetRice(v)
+	})
+}
+
+// AddRice adds v to the "rice" field.
+func (u *UserUpsertBulk) AddRice(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddRice(v)
+	})
+}
+
+// UpdateRice sets the "rice" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateRice() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateRice()
 	})
 }
 

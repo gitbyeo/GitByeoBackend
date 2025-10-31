@@ -91,7 +91,7 @@ func (_u *AnswerUpdate) SetAuthor(v *User) *AnswerUpdate {
 }
 
 // SetPostID sets the "post" edge to the Post entity by ID.
-func (_u *AnswerUpdate) SetPostID(id int) *AnswerUpdate {
+func (_u *AnswerUpdate) SetPostID(id uuid.UUID) *AnswerUpdate {
 	_u.mutation.SetPostID(id)
 	return _u
 }
@@ -174,7 +174,7 @@ func (_u *AnswerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(answer.Table, answer.Columns, sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(answer.Table, answer.Columns, sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -231,7 +231,7 @@ func (_u *AnswerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{answer.PostColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -244,7 +244,7 @@ func (_u *AnswerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{answer.PostColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -332,7 +332,7 @@ func (_u *AnswerUpdateOne) SetAuthor(v *User) *AnswerUpdateOne {
 }
 
 // SetPostID sets the "post" edge to the Post entity by ID.
-func (_u *AnswerUpdateOne) SetPostID(id int) *AnswerUpdateOne {
+func (_u *AnswerUpdateOne) SetPostID(id uuid.UUID) *AnswerUpdateOne {
 	_u.mutation.SetPostID(id)
 	return _u
 }
@@ -428,7 +428,7 @@ func (_u *AnswerUpdateOne) sqlSave(ctx context.Context) (_node *Answer, err erro
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(answer.Table, answer.Columns, sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(answer.Table, answer.Columns, sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Answer.id" for update`)}
@@ -502,7 +502,7 @@ func (_u *AnswerUpdateOne) sqlSave(ctx context.Context) (_node *Answer, err erro
 			Columns: []string{answer.PostColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -515,7 +515,7 @@ func (_u *AnswerUpdateOne) sqlSave(ctx context.Context) (_node *Answer, err erro
 			Columns: []string{answer.PostColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

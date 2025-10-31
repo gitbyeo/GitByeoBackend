@@ -66,6 +66,11 @@ func Type(v string) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldType, v))
 }
 
+// GithubCreatedAt applies equality check predicate on the "github_created_at" field. It's identical to GithubCreatedAtEQ.
+func GithubCreatedAt(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldGithubCreatedAt, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCreatedAt, v))
@@ -206,6 +211,46 @@ func TypeContainsFold(v string) predicate.Event {
 	return predicate.Event(sql.FieldContainsFold(FieldType, v))
 }
 
+// GithubCreatedAtEQ applies the EQ predicate on the "github_created_at" field.
+func GithubCreatedAtEQ(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtNEQ applies the NEQ predicate on the "github_created_at" field.
+func GithubCreatedAtNEQ(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtIn applies the In predicate on the "github_created_at" field.
+func GithubCreatedAtIn(vs ...time.Time) predicate.Event {
+	return predicate.Event(sql.FieldIn(FieldGithubCreatedAt, vs...))
+}
+
+// GithubCreatedAtNotIn applies the NotIn predicate on the "github_created_at" field.
+func GithubCreatedAtNotIn(vs ...time.Time) predicate.Event {
+	return predicate.Event(sql.FieldNotIn(FieldGithubCreatedAt, vs...))
+}
+
+// GithubCreatedAtGT applies the GT predicate on the "github_created_at" field.
+func GithubCreatedAtGT(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldGT(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtGTE applies the GTE predicate on the "github_created_at" field.
+func GithubCreatedAtGTE(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldGTE(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtLT applies the LT predicate on the "github_created_at" field.
+func GithubCreatedAtLT(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldLT(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtLTE applies the LTE predicate on the "github_created_at" field.
+func GithubCreatedAtLTE(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldLTE(FieldGithubCreatedAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCreatedAt, v))
@@ -294,6 +339,29 @@ func HasRepo() predicate.Event {
 func HasRepoWith(preds ...predicate.Repository) predicate.Event {
 	return predicate.Event(func(s *sql.Selector) {
 		step := newRepoStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAnalysis applies the HasEdge predicate on the "analysis" edge.
+func HasAnalysis() predicate.Event {
+	return predicate.Event(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, AnalysisTable, AnalysisColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAnalysisWith applies the HasEdge predicate on the "analysis" edge with a given conditions (other predicates).
+func HasAnalysisWith(preds ...predicate.Analysis) predicate.Event {
+	return predicate.Event(func(s *sql.Selector) {
+		step := newAnalysisStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

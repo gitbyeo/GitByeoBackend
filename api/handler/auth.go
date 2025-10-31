@@ -99,8 +99,8 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 		}
 
 		githubCreatedAt, _ := time.Parse(time.RFC3339, ghUser["created_at"].(string))
-		u, err := userService.CreateUser(ctx, int(ghUser["id"].(float64)), ghUser["login"].(string), ghUser["avatar_url"].(string), accessToken, ghUser["html_url"].(string), util.ToStringPtr(ghUser["name"]), util.ToStringPtr(ghUser["email"]), util.ToStringPtr(ghUser["bio"]), githubCreatedAt)
-		fmt.Println("im a live")
+		u, err := userService.Create(ctx, int(ghUser["id"].(float64)), ghUser["login"].(string), ghUser["avatar_url"].(string), accessToken, ghUser["html_url"].(string), util.ToStringPtr(ghUser["name"]), util.ToStringPtr(ghUser["email"]), util.ToStringPtr(ghUser["bio"]), githubCreatedAt)
+
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
 				"status": "error",
@@ -108,7 +108,7 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			})
 		}
 
-		response := presenter.ToResponse(u)
+		response := presenter.ToUserResponse(u)
 
 		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
 			"status": "success",

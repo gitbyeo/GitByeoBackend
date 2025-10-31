@@ -10,22 +10,36 @@ import (
 var (
 	// AnalysesColumns holds the columns for the "analyses" table.
 	AnalysesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "context", Type: field.TypeString},
+		{Name: "additions", Type: field.TypeInt},
+		{Name: "deletions", Type: field.TypeInt},
+		{Name: "is_public", Type: field.TypeBool, Default: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "user_analysis", Type: field.TypeUUID},
 	}
 	// AnalysesTable holds the schema information for the "analyses" table.
 	AnalysesTable = &schema.Table{
 		Name:       "analyses",
 		Columns:    AnalysesColumns,
 		PrimaryKey: []*schema.Column{AnalysesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "analyses_users_analysis",
+				Columns:    []*schema.Column{AnalysesColumns[6]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
 	}
 	// AnswersColumns holds the columns for the "answers" table.
 	AnswersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "context", Type: field.TypeString},
 		{Name: "is_selected", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "post_answers", Type: field.TypeInt},
+		{Name: "post_answers", Type: field.TypeUUID},
 		{Name: "user_answers", Type: field.TypeUUID},
 	}
 	// AnswersTable holds the schema information for the "answers" table.
@@ -48,14 +62,40 @@ var (
 			},
 		},
 	}
+	// CommitFilesColumns holds the columns for the "commit_files" table.
+	CommitFilesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString},
+		{Name: "addition", Type: field.TypeInt},
+		{Name: "deletion", Type: field.TypeInt},
+		{Name: "patch", Type: field.TypeString},
+		{Name: "analysis_files", Type: field.TypeUUID},
+	}
+	// CommitFilesTable holds the schema information for the "commit_files" table.
+	CommitFilesTable = &schema.Table{
+		Name:       "commit_files",
+		Columns:    CommitFilesColumns,
+		PrimaryKey: []*schema.Column{CommitFilesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "commit_files_analyses_files",
+				Columns:    []*schema.Column{CommitFilesColumns[6]},
+				RefColumns: []*schema.Column{AnalysesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "event_id", Type: field.TypeString, Unique: true},
 		{Name: "type", Type: field.TypeString},
 		{Name: "payload", Type: field.TypeJSON},
+		{Name: "github_created_at", Type: field.TypeTime},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "public", Type: field.TypeBool},
+		{Name: "analysis_event", Type: field.TypeUUID, Unique: true, Nullable: true},
 		{Name: "repository_events", Type: field.TypeUUID, Nullable: true},
 		{Name: "user_events", Type: field.TypeUUID, Nullable: true},
 	}
@@ -66,14 +106,20 @@ var (
 		PrimaryKey: []*schema.Column{EventsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
+				Symbol:     "events_analyses_event",
+				Columns:    []*schema.Column{EventsColumns[7]},
+				RefColumns: []*schema.Column{AnalysesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "events_repositories_events",
-				Columns:    []*schema.Column{EventsColumns[6]},
+				Columns:    []*schema.Column{EventsColumns[8]},
 				RefColumns: []*schema.Column{RepositoriesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_users_events",
-				Columns:    []*schema.Column{EventsColumns[7]},
+				Columns:    []*schema.Column{EventsColumns[9]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -98,15 +144,42 @@ var (
 			},
 		},
 	}
+	// FeedbacksColumns holds the columns for the "feedbacks" table.
+	FeedbacksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "context", Type: field.TypeString},
+		{Name: "feedback_recomment", Type: field.TypeUUID, Nullable: true},
+		{Name: "user_feedback", Type: field.TypeUUID},
+	}
+	// FeedbacksTable holds the schema information for the "feedbacks" table.
+	FeedbacksTable = &schema.Table{
+		Name:       "feedbacks",
+		Columns:    FeedbacksColumns,
+		PrimaryKey: []*schema.Column{FeedbacksColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "feedbacks_feedbacks_recomment",
+				Columns:    []*schema.Column{FeedbacksColumns[2]},
+				RefColumns: []*schema.Column{FeedbacksColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "feedbacks_users_feedback",
+				Columns:    []*schema.Column{FeedbacksColumns[3]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// PostsColumns holds the columns for the "posts" table.
 	PostsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "name", Type: field.TypeString},
 		{Name: "context", Type: field.TypeString},
-		{Name: "view_count", Type: field.TypeInt},
+		{Name: "view_count", Type: field.TypeInt, Default: 0},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "sub_community_posts", Type: field.TypeInt},
+		{Name: "sub_community_posts", Type: field.TypeUUID},
 		{Name: "user_posts", Type: field.TypeUUID},
 	}
 	// PostsTable holds the schema information for the "posts" table.
@@ -142,10 +215,32 @@ var (
 		Columns:    RepositoriesColumns,
 		PrimaryKey: []*schema.Column{RepositoriesColumns[0]},
 	}
+	// RiceColumns holds the columns for the "rice" table.
+	RiceColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "grade", Type: field.TypeInt},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "farm_rices", Type: field.TypeInt},
+	}
+	// RiceTable holds the schema information for the "rice" table.
+	RiceTable = &schema.Table{
+		Name:       "rice",
+		Columns:    RiceColumns,
+		PrimaryKey: []*schema.Column{RiceColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "rice_farms_rices",
+				Columns:    []*schema.Column{RiceColumns[3]},
+				RefColumns: []*schema.Column{FarmsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// RootCommunitiesColumns holds the columns for the "root_communities" table.
 	RootCommunitiesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "language", Type: field.TypeString},
+		{Name: "language_real_name", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
@@ -157,11 +252,12 @@ var (
 	}
 	// SubCommunitiesColumns holds the columns for the "sub_communities" table.
 	SubCommunitiesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "subject", Type: field.TypeString},
+		{Name: "subject_real_name", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "root_community_sub_community", Type: field.TypeInt},
+		{Name: "root_community_sub_community", Type: field.TypeUUID},
 	}
 	// SubCommunitiesTable holds the schema information for the "sub_communities" table.
 	SubCommunitiesTable = &schema.Table{
@@ -171,7 +267,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "sub_communities_root_communities_sub_community",
-				Columns:    []*schema.Column{SubCommunitiesColumns[4]},
+				Columns:    []*schema.Column{SubCommunitiesColumns[5]},
 				RefColumns: []*schema.Column{RootCommunitiesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -189,6 +285,8 @@ var (
 		{Name: "github_bio", Type: field.TypeString, Nullable: true},
 		{Name: "github_html_url", Type: field.TypeString},
 		{Name: "github_created_at", Type: field.TypeTime},
+		{Name: "badge", Type: field.TypeInt, Default: 1},
+		{Name: "rice", Type: field.TypeInt, Default: 0},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
@@ -202,10 +300,13 @@ var (
 	Tables = []*schema.Table{
 		AnalysesTable,
 		AnswersTable,
+		CommitFilesTable,
 		EventsTable,
 		FarmsTable,
+		FeedbacksTable,
 		PostsTable,
 		RepositoriesTable,
+		RiceTable,
 		RootCommunitiesTable,
 		SubCommunitiesTable,
 		UsersTable,
@@ -213,12 +314,18 @@ var (
 )
 
 func init() {
+	AnalysesTable.ForeignKeys[0].RefTable = UsersTable
 	AnswersTable.ForeignKeys[0].RefTable = PostsTable
 	AnswersTable.ForeignKeys[1].RefTable = UsersTable
-	EventsTable.ForeignKeys[0].RefTable = RepositoriesTable
-	EventsTable.ForeignKeys[1].RefTable = UsersTable
+	CommitFilesTable.ForeignKeys[0].RefTable = AnalysesTable
+	EventsTable.ForeignKeys[0].RefTable = AnalysesTable
+	EventsTable.ForeignKeys[1].RefTable = RepositoriesTable
+	EventsTable.ForeignKeys[2].RefTable = UsersTable
 	FarmsTable.ForeignKeys[0].RefTable = UsersTable
+	FeedbacksTable.ForeignKeys[0].RefTable = FeedbacksTable
+	FeedbacksTable.ForeignKeys[1].RefTable = UsersTable
 	PostsTable.ForeignKeys[0].RefTable = SubCommunitiesTable
 	PostsTable.ForeignKeys[1].RefTable = UsersTable
+	RiceTable.ForeignKeys[0].RefTable = FarmsTable
 	SubCommunitiesTable.ForeignKeys[0].RefTable = RootCommunitiesTable
 }

@@ -33,6 +33,10 @@ const (
 	FieldGithubHTMLURL = "github_html_url"
 	// FieldGithubCreatedAt holds the string denoting the github_created_at field in the database.
 	FieldGithubCreatedAt = "github_created_at"
+	// FieldBadge holds the string denoting the badge field in the database.
+	FieldBadge = "badge"
+	// FieldRice holds the string denoting the rice field in the database.
+	FieldRice = "rice"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -45,6 +49,10 @@ const (
 	EdgePosts = "posts"
 	// EdgeAnswers holds the string denoting the answers edge name in mutations.
 	EdgeAnswers = "answers"
+	// EdgeAnalysis holds the string denoting the analysis edge name in mutations.
+	EdgeAnalysis = "analysis"
+	// EdgeFeedback holds the string denoting the feedback edge name in mutations.
+	EdgeFeedback = "feedback"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// FarmTable is the table that holds the farm relation/edge.
@@ -75,6 +83,20 @@ const (
 	AnswersInverseTable = "answers"
 	// AnswersColumn is the table column denoting the answers relation/edge.
 	AnswersColumn = "user_answers"
+	// AnalysisTable is the table that holds the analysis relation/edge.
+	AnalysisTable = "analyses"
+	// AnalysisInverseTable is the table name for the Analysis entity.
+	// It exists in this package in order to avoid circular dependency with the "analysis" package.
+	AnalysisInverseTable = "analyses"
+	// AnalysisColumn is the table column denoting the analysis relation/edge.
+	AnalysisColumn = "user_analysis"
+	// FeedbackTable is the table that holds the feedback relation/edge.
+	FeedbackTable = "feedbacks"
+	// FeedbackInverseTable is the table name for the Feedback entity.
+	// It exists in this package in order to avoid circular dependency with the "feedback" package.
+	FeedbackInverseTable = "feedbacks"
+	// FeedbackColumn is the table column denoting the feedback relation/edge.
+	FeedbackColumn = "user_feedback"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -89,6 +111,8 @@ var Columns = []string{
 	FieldGithubBio,
 	FieldGithubHTMLURL,
 	FieldGithubCreatedAt,
+	FieldBadge,
+	FieldRice,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -112,6 +136,14 @@ var (
 	GithubAccessTokenValidator func(string) error
 	// GithubHTMLURLValidator is a validator for the "github_html_url" field. It is called by the builders before save.
 	GithubHTMLURLValidator func(string) error
+	// DefaultBadge holds the default value on creation for the "badge" field.
+	DefaultBadge int
+	// BadgeValidator is a validator for the "badge" field. It is called by the builders before save.
+	BadgeValidator func(int) error
+	// DefaultRice holds the default value on creation for the "rice" field.
+	DefaultRice int
+	// RiceValidator is a validator for the "rice" field. It is called by the builders before save.
+	RiceValidator func(int) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -175,6 +207,16 @@ func ByGithubCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGithubCreatedAt, opts...).ToFunc()
 }
 
+// ByBadge orders the results by the badge field.
+func ByBadge(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBadge, opts...).ToFunc()
+}
+
+// ByRice orders the results by the rice field.
+func ByRice(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRice, opts...).ToFunc()
+}
+
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -233,6 +275,34 @@ func ByAnswers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAnswersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByAnalysisCount orders the results by analysis count.
+func ByAnalysisCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAnalysisStep(), opts...)
+	}
+}
+
+// ByAnalysis orders the results by analysis terms.
+func ByAnalysis(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAnalysisStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByFeedbackCount orders the results by feedback count.
+func ByFeedbackCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newFeedbackStep(), opts...)
+	}
+}
+
+// ByFeedback orders the results by feedback terms.
+func ByFeedback(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFeedbackStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newFarmStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -259,5 +329,19 @@ func newAnswersStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AnswersInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AnswersTable, AnswersColumn),
+	)
+}
+func newAnalysisStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AnalysisInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AnalysisTable, AnalysisColumn),
+	)
+}
+func newFeedbackStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FeedbackInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, FeedbackTable, FeedbackColumn),
 	)
 }

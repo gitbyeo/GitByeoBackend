@@ -6,10 +6,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
+	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/schema"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
@@ -20,56 +24,136 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	analysisFields := schema.Analysis{}.Fields()
+	_ = analysisFields
+	// analysisDescContext is the schema descriptor for context field.
+	analysisDescContext := analysisFields[1].Descriptor()
+	// analysis.ContextValidator is a validator for the "context" field. It is called by the builders before save.
+	analysis.ContextValidator = analysisDescContext.Validators[0].(func(string) error)
+	// analysisDescAdditions is the schema descriptor for additions field.
+	analysisDescAdditions := analysisFields[2].Descriptor()
+	// analysis.AdditionsValidator is a validator for the "additions" field. It is called by the builders before save.
+	analysis.AdditionsValidator = analysisDescAdditions.Validators[0].(func(int) error)
+	// analysisDescDeletions is the schema descriptor for deletions field.
+	analysisDescDeletions := analysisFields[3].Descriptor()
+	// analysis.DeletionsValidator is a validator for the "deletions" field. It is called by the builders before save.
+	analysis.DeletionsValidator = analysisDescDeletions.Validators[0].(func(int) error)
+	// analysisDescIsPublic is the schema descriptor for is_public field.
+	analysisDescIsPublic := analysisFields[4].Descriptor()
+	// analysis.DefaultIsPublic holds the default value on creation for the is_public field.
+	analysis.DefaultIsPublic = analysisDescIsPublic.Default.(bool)
+	// analysisDescCreatedAt is the schema descriptor for created_at field.
+	analysisDescCreatedAt := analysisFields[5].Descriptor()
+	// analysis.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analysis.DefaultCreatedAt = analysisDescCreatedAt.Default.(func() time.Time)
+	// analysisDescID is the schema descriptor for id field.
+	analysisDescID := analysisFields[0].Descriptor()
+	// analysis.DefaultID holds the default value on creation for the id field.
+	analysis.DefaultID = analysisDescID.Default.(func() uuid.UUID)
 	answerFields := schema.Answer{}.Fields()
 	_ = answerFields
 	// answerDescContext is the schema descriptor for context field.
-	answerDescContext := answerFields[0].Descriptor()
+	answerDescContext := answerFields[1].Descriptor()
 	// answer.ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	answer.ContextValidator = answerDescContext.Validators[0].(func(string) error)
 	// answerDescIsSelected is the schema descriptor for is_selected field.
-	answerDescIsSelected := answerFields[1].Descriptor()
+	answerDescIsSelected := answerFields[2].Descriptor()
 	// answer.DefaultIsSelected holds the default value on creation for the is_selected field.
 	answer.DefaultIsSelected = answerDescIsSelected.Default.(bool)
 	// answerDescCreatedAt is the schema descriptor for created_at field.
-	answerDescCreatedAt := answerFields[2].Descriptor()
+	answerDescCreatedAt := answerFields[3].Descriptor()
 	// answer.DefaultCreatedAt holds the default value on creation for the created_at field.
 	answer.DefaultCreatedAt = answerDescCreatedAt.Default.(func() time.Time)
 	// answerDescUpdatedAt is the schema descriptor for updated_at field.
-	answerDescUpdatedAt := answerFields[3].Descriptor()
+	answerDescUpdatedAt := answerFields[4].Descriptor()
 	// answer.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	answer.DefaultUpdatedAt = answerDescUpdatedAt.Default.(func() time.Time)
 	// answer.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	answer.UpdateDefaultUpdatedAt = answerDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// answerDescID is the schema descriptor for id field.
+	answerDescID := answerFields[0].Descriptor()
+	// answer.DefaultID holds the default value on creation for the id field.
+	answer.DefaultID = answerDescID.Default.(func() uuid.UUID)
+	commitfileFields := schema.CommitFile{}.Fields()
+	_ = commitfileFields
+	// commitfileDescFilename is the schema descriptor for filename field.
+	commitfileDescFilename := commitfileFields[1].Descriptor()
+	// commitfile.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
+	commitfile.FilenameValidator = commitfileDescFilename.Validators[0].(func(string) error)
+	// commitfileDescStatus is the schema descriptor for status field.
+	commitfileDescStatus := commitfileFields[2].Descriptor()
+	// commitfile.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	commitfile.StatusValidator = commitfileDescStatus.Validators[0].(func(string) error)
+	// commitfileDescAddition is the schema descriptor for addition field.
+	commitfileDescAddition := commitfileFields[3].Descriptor()
+	// commitfile.AdditionValidator is a validator for the "addition" field. It is called by the builders before save.
+	commitfile.AdditionValidator = commitfileDescAddition.Validators[0].(func(int) error)
+	// commitfileDescDeletion is the schema descriptor for deletion field.
+	commitfileDescDeletion := commitfileFields[4].Descriptor()
+	// commitfile.DeletionValidator is a validator for the "deletion" field. It is called by the builders before save.
+	commitfile.DeletionValidator = commitfileDescDeletion.Validators[0].(func(int) error)
+	// commitfileDescPatch is the schema descriptor for patch field.
+	commitfileDescPatch := commitfileFields[5].Descriptor()
+	// commitfile.PatchValidator is a validator for the "patch" field. It is called by the builders before save.
+	commitfile.PatchValidator = commitfileDescPatch.Validators[0].(func(string) error)
+	// commitfileDescID is the schema descriptor for id field.
+	commitfileDescID := commitfileFields[0].Descriptor()
+	// commitfile.DefaultID holds the default value on creation for the id field.
+	commitfile.DefaultID = commitfileDescID.Default.(func() uuid.UUID)
 	eventFields := schema.Event{}.Fields()
 	_ = eventFields
+	// eventDescType is the schema descriptor for type field.
+	eventDescType := eventFields[2].Descriptor()
+	// event.TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	event.TypeValidator = eventDescType.Validators[0].(func(string) error)
+	// eventDescCreatedAt is the schema descriptor for created_at field.
+	eventDescCreatedAt := eventFields[5].Descriptor()
+	// event.DefaultCreatedAt holds the default value on creation for the created_at field.
+	event.DefaultCreatedAt = eventDescCreatedAt.Default.(func() time.Time)
 	// eventDescID is the schema descriptor for id field.
 	eventDescID := eventFields[0].Descriptor()
 	// event.DefaultID holds the default value on creation for the id field.
 	event.DefaultID = eventDescID.Default.(func() uuid.UUID)
+	feedbackFields := schema.Feedback{}.Fields()
+	_ = feedbackFields
+	// feedbackDescContext is the schema descriptor for context field.
+	feedbackDescContext := feedbackFields[1].Descriptor()
+	// feedback.ContextValidator is a validator for the "context" field. It is called by the builders before save.
+	feedback.ContextValidator = feedbackDescContext.Validators[0].(func(string) error)
+	// feedbackDescID is the schema descriptor for id field.
+	feedbackDescID := feedbackFields[0].Descriptor()
+	// feedback.DefaultID holds the default value on creation for the id field.
+	feedback.DefaultID = feedbackDescID.Default.(func() uuid.UUID)
 	postFields := schema.Post{}.Fields()
 	_ = postFields
 	// postDescName is the schema descriptor for name field.
-	postDescName := postFields[0].Descriptor()
+	postDescName := postFields[1].Descriptor()
 	// post.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	post.NameValidator = postDescName.Validators[0].(func(string) error)
 	// postDescContext is the schema descriptor for context field.
-	postDescContext := postFields[1].Descriptor()
+	postDescContext := postFields[2].Descriptor()
 	// post.ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	post.ContextValidator = postDescContext.Validators[0].(func(string) error)
 	// postDescViewCount is the schema descriptor for view_count field.
-	postDescViewCount := postFields[2].Descriptor()
+	postDescViewCount := postFields[3].Descriptor()
+	// post.DefaultViewCount holds the default value on creation for the view_count field.
+	post.DefaultViewCount = postDescViewCount.Default.(int)
 	// post.ViewCountValidator is a validator for the "view_count" field. It is called by the builders before save.
 	post.ViewCountValidator = postDescViewCount.Validators[0].(func(int) error)
 	// postDescCreatedAt is the schema descriptor for created_at field.
-	postDescCreatedAt := postFields[3].Descriptor()
+	postDescCreatedAt := postFields[4].Descriptor()
 	// post.DefaultCreatedAt holds the default value on creation for the created_at field.
 	post.DefaultCreatedAt = postDescCreatedAt.Default.(func() time.Time)
 	// postDescUpdatedAt is the schema descriptor for updated_at field.
-	postDescUpdatedAt := postFields[4].Descriptor()
+	postDescUpdatedAt := postFields[5].Descriptor()
 	// post.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	post.DefaultUpdatedAt = postDescUpdatedAt.Default.(func() time.Time)
 	// post.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	post.UpdateDefaultUpdatedAt = postDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// postDescID is the schema descriptor for id field.
+	postDescID := postFields[0].Descriptor()
+	// post.DefaultID holds the default value on creation for the id field.
+	post.DefaultID = postDescID.Default.(func() uuid.UUID)
 	repositoryFields := schema.Repository{}.Fields()
 	_ = repositoryFields
 	// repositoryDescName is the schema descriptor for name field.
@@ -80,38 +164,82 @@ func init() {
 	repositoryDescID := repositoryFields[0].Descriptor()
 	// repository.DefaultID holds the default value on creation for the id field.
 	repository.DefaultID = repositoryDescID.Default.(func() uuid.UUID)
+	riceFields := schema.Rice{}.Fields()
+	_ = riceFields
+	// riceDescGrade is the schema descriptor for grade field.
+	riceDescGrade := riceFields[1].Descriptor()
+	// rice.GradeValidator is a validator for the "grade" field. It is called by the builders before save.
+	rice.GradeValidator = func() func(int) error {
+		validators := riceDescGrade.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(grade int) error {
+			for _, fn := range fns {
+				if err := fn(grade); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// riceDescCreatedAt is the schema descriptor for created_at field.
+	riceDescCreatedAt := riceFields[2].Descriptor()
+	// rice.DefaultCreatedAt holds the default value on creation for the created_at field.
+	rice.DefaultCreatedAt = riceDescCreatedAt.Default.(func() time.Time)
+	// riceDescID is the schema descriptor for id field.
+	riceDescID := riceFields[0].Descriptor()
+	// rice.DefaultID holds the default value on creation for the id field.
+	rice.DefaultID = riceDescID.Default.(func() uuid.UUID)
 	rootcommunityFields := schema.RootCommunity{}.Fields()
 	_ = rootcommunityFields
 	// rootcommunityDescLanguage is the schema descriptor for language field.
-	rootcommunityDescLanguage := rootcommunityFields[0].Descriptor()
+	rootcommunityDescLanguage := rootcommunityFields[1].Descriptor()
 	// rootcommunity.LanguageValidator is a validator for the "language" field. It is called by the builders before save.
 	rootcommunity.LanguageValidator = rootcommunityDescLanguage.Validators[0].(func(string) error)
+	// rootcommunityDescLanguageRealName is the schema descriptor for language_real_name field.
+	rootcommunityDescLanguageRealName := rootcommunityFields[2].Descriptor()
+	// rootcommunity.LanguageRealNameValidator is a validator for the "language_real_name" field. It is called by the builders before save.
+	rootcommunity.LanguageRealNameValidator = rootcommunityDescLanguageRealName.Validators[0].(func(string) error)
 	// rootcommunityDescCreatedAt is the schema descriptor for created_at field.
-	rootcommunityDescCreatedAt := rootcommunityFields[1].Descriptor()
+	rootcommunityDescCreatedAt := rootcommunityFields[3].Descriptor()
 	// rootcommunity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	rootcommunity.DefaultCreatedAt = rootcommunityDescCreatedAt.Default.(func() time.Time)
 	// rootcommunityDescUpdatedAt is the schema descriptor for updated_at field.
-	rootcommunityDescUpdatedAt := rootcommunityFields[2].Descriptor()
+	rootcommunityDescUpdatedAt := rootcommunityFields[4].Descriptor()
 	// rootcommunity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	rootcommunity.DefaultUpdatedAt = rootcommunityDescUpdatedAt.Default.(func() time.Time)
 	// rootcommunity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	rootcommunity.UpdateDefaultUpdatedAt = rootcommunityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// rootcommunityDescID is the schema descriptor for id field.
+	rootcommunityDescID := rootcommunityFields[0].Descriptor()
+	// rootcommunity.DefaultID holds the default value on creation for the id field.
+	rootcommunity.DefaultID = rootcommunityDescID.Default.(func() uuid.UUID)
 	subcommunityFields := schema.SubCommunity{}.Fields()
 	_ = subcommunityFields
 	// subcommunityDescSubject is the schema descriptor for subject field.
-	subcommunityDescSubject := subcommunityFields[0].Descriptor()
+	subcommunityDescSubject := subcommunityFields[1].Descriptor()
 	// subcommunity.SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
 	subcommunity.SubjectValidator = subcommunityDescSubject.Validators[0].(func(string) error)
+	// subcommunityDescSubjectRealName is the schema descriptor for subject_real_name field.
+	subcommunityDescSubjectRealName := subcommunityFields[2].Descriptor()
+	// subcommunity.SubjectRealNameValidator is a validator for the "subject_real_name" field. It is called by the builders before save.
+	subcommunity.SubjectRealNameValidator = subcommunityDescSubjectRealName.Validators[0].(func(string) error)
 	// subcommunityDescCreatedAt is the schema descriptor for created_at field.
-	subcommunityDescCreatedAt := subcommunityFields[1].Descriptor()
+	subcommunityDescCreatedAt := subcommunityFields[3].Descriptor()
 	// subcommunity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	subcommunity.DefaultCreatedAt = subcommunityDescCreatedAt.Default.(func() time.Time)
 	// subcommunityDescUpdatedAt is the schema descriptor for updated_at field.
-	subcommunityDescUpdatedAt := subcommunityFields[2].Descriptor()
+	subcommunityDescUpdatedAt := subcommunityFields[4].Descriptor()
 	// subcommunity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	subcommunity.DefaultUpdatedAt = subcommunityDescUpdatedAt.Default.(func() time.Time)
 	// subcommunity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	subcommunity.UpdateDefaultUpdatedAt = subcommunityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// subcommunityDescID is the schema descriptor for id field.
+	subcommunityDescID := subcommunityFields[0].Descriptor()
+	// subcommunity.DefaultID holds the default value on creation for the id field.
+	subcommunity.DefaultID = subcommunityDescID.Default.(func() uuid.UUID)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescGithubLogin is the schema descriptor for github_login field.
@@ -130,12 +258,24 @@ func init() {
 	userDescGithubHTMLURL := userFields[8].Descriptor()
 	// user.GithubHTMLURLValidator is a validator for the "github_html_url" field. It is called by the builders before save.
 	user.GithubHTMLURLValidator = userDescGithubHTMLURL.Validators[0].(func(string) error)
+	// userDescBadge is the schema descriptor for badge field.
+	userDescBadge := userFields[10].Descriptor()
+	// user.DefaultBadge holds the default value on creation for the badge field.
+	user.DefaultBadge = userDescBadge.Default.(int)
+	// user.BadgeValidator is a validator for the "badge" field. It is called by the builders before save.
+	user.BadgeValidator = userDescBadge.Validators[0].(func(int) error)
+	// userDescRice is the schema descriptor for rice field.
+	userDescRice := userFields[11].Descriptor()
+	// user.DefaultRice holds the default value on creation for the rice field.
+	user.DefaultRice = userDescRice.Default.(int)
+	// user.RiceValidator is a validator for the "rice" field. It is called by the builders before save.
+	user.RiceValidator = userDescRice.Validators[0].(func(int) error)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[10].Descriptor()
+	userDescCreatedAt := userFields[12].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[11].Descriptor()
+	userDescUpdatedAt := userFields[13].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

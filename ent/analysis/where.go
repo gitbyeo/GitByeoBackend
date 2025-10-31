@@ -3,53 +3,346 @@
 package analysis
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int) predicate.Analysis {
+func ID(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.Analysis {
+func IDEQ(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.Analysis {
+func IDNEQ(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.Analysis {
+func IDIn(ids ...uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.Analysis {
+func IDNotIn(ids ...uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.Analysis {
+func IDGT(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.Analysis {
+func IDGTE(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.Analysis {
+func IDLT(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.Analysis {
+func IDLTE(id uuid.UUID) predicate.Analysis {
 	return predicate.Analysis(sql.FieldLTE(FieldID, id))
+}
+
+// Context applies equality check predicate on the "context" field. It's identical to ContextEQ.
+func Context(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldContext, v))
+}
+
+// Additions applies equality check predicate on the "additions" field. It's identical to AdditionsEQ.
+func Additions(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldAdditions, v))
+}
+
+// Deletions applies equality check predicate on the "deletions" field. It's identical to DeletionsEQ.
+func Deletions(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldDeletions, v))
+}
+
+// IsPublic applies equality check predicate on the "is_public" field. It's identical to IsPublicEQ.
+func IsPublic(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldIsPublic, v))
+}
+
+// CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
+func CreatedAt(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// ContextEQ applies the EQ predicate on the "context" field.
+func ContextEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldContext, v))
+}
+
+// ContextNEQ applies the NEQ predicate on the "context" field.
+func ContextNEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldContext, v))
+}
+
+// ContextIn applies the In predicate on the "context" field.
+func ContextIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldContext, vs...))
+}
+
+// ContextNotIn applies the NotIn predicate on the "context" field.
+func ContextNotIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldContext, vs...))
+}
+
+// ContextGT applies the GT predicate on the "context" field.
+func ContextGT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldContext, v))
+}
+
+// ContextGTE applies the GTE predicate on the "context" field.
+func ContextGTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldContext, v))
+}
+
+// ContextLT applies the LT predicate on the "context" field.
+func ContextLT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldContext, v))
+}
+
+// ContextLTE applies the LTE predicate on the "context" field.
+func ContextLTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldContext, v))
+}
+
+// ContextContains applies the Contains predicate on the "context" field.
+func ContextContains(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContains(FieldContext, v))
+}
+
+// ContextHasPrefix applies the HasPrefix predicate on the "context" field.
+func ContextHasPrefix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasPrefix(FieldContext, v))
+}
+
+// ContextHasSuffix applies the HasSuffix predicate on the "context" field.
+func ContextHasSuffix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasSuffix(FieldContext, v))
+}
+
+// ContextEqualFold applies the EqualFold predicate on the "context" field.
+func ContextEqualFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEqualFold(FieldContext, v))
+}
+
+// ContextContainsFold applies the ContainsFold predicate on the "context" field.
+func ContextContainsFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContainsFold(FieldContext, v))
+}
+
+// AdditionsEQ applies the EQ predicate on the "additions" field.
+func AdditionsEQ(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldAdditions, v))
+}
+
+// AdditionsNEQ applies the NEQ predicate on the "additions" field.
+func AdditionsNEQ(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldAdditions, v))
+}
+
+// AdditionsIn applies the In predicate on the "additions" field.
+func AdditionsIn(vs ...int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldAdditions, vs...))
+}
+
+// AdditionsNotIn applies the NotIn predicate on the "additions" field.
+func AdditionsNotIn(vs ...int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldAdditions, vs...))
+}
+
+// AdditionsGT applies the GT predicate on the "additions" field.
+func AdditionsGT(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldAdditions, v))
+}
+
+// AdditionsGTE applies the GTE predicate on the "additions" field.
+func AdditionsGTE(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldAdditions, v))
+}
+
+// AdditionsLT applies the LT predicate on the "additions" field.
+func AdditionsLT(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldAdditions, v))
+}
+
+// AdditionsLTE applies the LTE predicate on the "additions" field.
+func AdditionsLTE(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldAdditions, v))
+}
+
+// DeletionsEQ applies the EQ predicate on the "deletions" field.
+func DeletionsEQ(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldDeletions, v))
+}
+
+// DeletionsNEQ applies the NEQ predicate on the "deletions" field.
+func DeletionsNEQ(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldDeletions, v))
+}
+
+// DeletionsIn applies the In predicate on the "deletions" field.
+func DeletionsIn(vs ...int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldDeletions, vs...))
+}
+
+// DeletionsNotIn applies the NotIn predicate on the "deletions" field.
+func DeletionsNotIn(vs ...int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldDeletions, vs...))
+}
+
+// DeletionsGT applies the GT predicate on the "deletions" field.
+func DeletionsGT(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldDeletions, v))
+}
+
+// DeletionsGTE applies the GTE predicate on the "deletions" field.
+func DeletionsGTE(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldDeletions, v))
+}
+
+// DeletionsLT applies the LT predicate on the "deletions" field.
+func DeletionsLT(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldDeletions, v))
+}
+
+// DeletionsLTE applies the LTE predicate on the "deletions" field.
+func DeletionsLTE(v int) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldDeletions, v))
+}
+
+// IsPublicEQ applies the EQ predicate on the "is_public" field.
+func IsPublicEQ(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldIsPublic, v))
+}
+
+// IsPublicNEQ applies the NEQ predicate on the "is_public" field.
+func IsPublicNEQ(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldIsPublic, v))
+}
+
+// CreatedAtEQ applies the EQ predicate on the "created_at" field.
+func CreatedAtEQ(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
+func CreatedAtNEQ(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtIn applies the In predicate on the "created_at" field.
+func CreatedAtIn(vs ...time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
+func CreatedAtNotIn(vs ...time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtGT applies the GT predicate on the "created_at" field.
+func CreatedAtGT(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldCreatedAt, v))
+}
+
+// CreatedAtGTE applies the GTE predicate on the "created_at" field.
+func CreatedAtGTE(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldCreatedAt, v))
+}
+
+// CreatedAtLT applies the LT predicate on the "created_at" field.
+func CreatedAtLT(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldCreatedAt, v))
+}
+
+// CreatedAtLTE applies the LTE predicate on the "created_at" field.
+func CreatedAtLTE(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldCreatedAt, v))
+}
+
+// HasUser applies the HasEdge predicate on the "user" edge.
+func HasUser() predicate.Analysis {
+	return predicate.Analysis(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
+func HasUserWith(preds ...predicate.User) predicate.Analysis {
+	return predicate.Analysis(func(s *sql.Selector) {
+		step := newUserStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEvent applies the HasEdge predicate on the "event" edge.
+func HasEvent() predicate.Analysis {
+	return predicate.Analysis(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, EventTable, EventColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventWith applies the HasEdge predicate on the "event" edge with a given conditions (other predicates).
+func HasEventWith(preds ...predicate.Event) predicate.Analysis {
+	return predicate.Analysis(func(s *sql.Selector) {
+		step := newEventStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasFiles applies the HasEdge predicate on the "files" edge.
+func HasFiles() predicate.Analysis {
+	return predicate.Analysis(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, FilesTable, FilesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasFilesWith applies the HasEdge predicate on the "files" edge with a given conditions (other predicates).
+func HasFilesWith(preds ...predicate.CommitFile) predicate.Analysis {
+	return predicate.Analysis(func(s *sql.Selector) {
+		step := newFilesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // And groups predicates with the AND operator between them.
