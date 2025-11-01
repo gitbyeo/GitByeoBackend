@@ -71,10 +71,12 @@ func main() {
 	userRepository := repository.NewUserRepoEnt(client)
 	eventRepository := repository.NewEventRepoEnt(client)
 	repositoryRepository := repository.NewRepoRepositoryEnt(client)
+	analysisRepository := repository.NewAnalysisRepoEnt(client)
+	commitFileRepository := repository.NewCommitFileRepoEnt(client)
 
 	// Create all of our services.
 	userService := user.NewService(userRepository)
-	eventService := event.NewService(eventRepository, repositoryRepository, userRepository)
+	eventService := event.NewService(eventRepository, repositoryRepository, userRepository, analysisRepository, commitFileRepository)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), eventService, userService)

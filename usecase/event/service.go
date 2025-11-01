@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/pkg/util"
+	"github.com/janghanul090801/GitByeo/usecase/analysis"
+	"github.com/janghanul090801/GitByeo/usecase/commitfile"
 	"github.com/janghanul090801/GitByeo/usecase/repository"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
@@ -13,16 +15,26 @@ import (
 )
 
 type Service struct {
-	repo     Repository
-	repoRepo repository.Repository
-	userRepo user.Repository
+	repo           Repository
+	repoRepo       repository.Repository
+	userRepo       user.Repository
+	analysisRepo   analysis.Repository
+	commitFileRepo commitfile.Repository
 }
 
-func NewService(repo Repository, repoRepo repository.Repository, userRepo user.Repository) UseCase {
+func NewService(
+	repo Repository,
+	repoRepo repository.Repository,
+	userRepo user.Repository,
+	analysisRepo analysis.Repository,
+	commitFileRepo commitfile.Repository,
+) UseCase {
 	return &Service{
-		repo:     repo,
-		repoRepo: repoRepo,
-		userRepo: userRepo,
+		repo:           repo,
+		repoRepo:       repoRepo,
+		userRepo:       userRepo,
+		analysisRepo:   analysisRepo,
+		commitFileRepo: commitFileRepo,
 	}
 }
 
@@ -134,6 +146,20 @@ func (s *Service) SaveCommitDetail(ctx context.Context) error {
 			}
 			json.NewDecoder(resp.Body).Decode(&commitDetail)
 
+			anal := entity.NewAnalysis("test AI Description", commitDetail.Stats.Additions, commitDetail.Stats.Deletions)
+			anal, err = s.analysisRepo.Create(ctx, anal, &event.ID, &event.Edges.Actor.ID)
+			if err != nil {
+				return err
+			}
+
+			for _, f := range commitDetail.Files {
+
+				_, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
+				if err != nil {
+					return err
+				}
+
+			}
 		}
 	}
 	return nil

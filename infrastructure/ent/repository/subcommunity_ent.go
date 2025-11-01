@@ -11,7 +11,7 @@ type SubCommunityRepo struct {
 	client *ent.Client
 }
 
-func NewSubCommunityRepo(client *ent.Client) *SubCommunityRepo {
+func NewSubCommunityRepoEnt(client *ent.Client) *SubCommunityRepo {
 	return &SubCommunityRepo{
 		client: client,
 	}

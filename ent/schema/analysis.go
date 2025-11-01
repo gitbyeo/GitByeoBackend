@@ -17,7 +17,7 @@ type Analysis struct {
 func (Analysis) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
-		field.String("context").NotEmpty(),
+		field.String("context").NotEmpty(), // ai 설명
 		field.Int("additions").NonNegative(),
 		field.Int("deletions").NonNegative(),
 		field.Bool("is_public").Default(true),

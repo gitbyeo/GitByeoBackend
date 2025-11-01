@@ -3,9 +3,11 @@ package handler
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/gofiber/fiber/v2"
 	"github.com/janghanul090801/GitByeo/api/presenter"
+	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
 	"github.com/janghanul090801/GitByeo/pkg/util"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"io"
@@ -46,10 +48,7 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 		// github 에 요청
 		code := c.Query("code")
 		if code == "" {
-			return c.Status(fiber.StatusBadRequest).JSON(&fiber.Map{
-				"status": "error",
-				"error":  "Code not provided",
-			})
+			return infra_util.NewError(c, fiber.StatusBadRequest, errors.New("code not generated"))
 		}
 
 		tokenUrl := "https://github.com/login/oauth/access_token"
@@ -66,20 +65,14 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 
 		res, err := http.DefaultClient.Do(req)
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
-				"status": "error",
-				"error":  err.Error(),
-			})
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 		defer res.Body.Close()
 
 		var tokenResp map[string]interface{}
 		err = json.NewDecoder(res.Body).Decode(&tokenResp)
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
-				"status": "error",
-				"error":  err.Error(),
-			})
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 		accessToken := tokenResp["access_token"].(string)
 		userReq, _ := http.NewRequest("GET", "https://api.github.com/user", nil)
@@ -92,20 +85,14 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 		var ghUser map[string]interface{}
 		err = json.Unmarshal(userBody, &ghUser)
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
-				"status": "error",
-				"error":  err.Error(),
-			})
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
 		githubCreatedAt, _ := time.Parse(time.RFC3339, ghUser["created_at"].(string))
 		u, err := userService.Create(ctx, int(ghUser["id"].(float64)), ghUser["login"].(string), ghUser["avatar_url"].(string), accessToken, ghUser["html_url"].(string), util.ToStringPtr(ghUser["name"]), util.ToStringPtr(ghUser["email"]), util.ToStringPtr(ghUser["bio"]), githubCreatedAt)
 
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
-				"status": "error",
-				"error":  err.Error(),
-			})
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
 		response := presenter.ToUserResponse(u)

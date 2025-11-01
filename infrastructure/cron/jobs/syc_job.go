@@ -16,4 +16,8 @@ func LoadEventsFromGithub(ctx context.Context, eventService event.UseCase, userS
 		}
 	}
 
+	err := eventService.SaveCommitDetail(ctx)
+	if err != nil {
+		log.Printf("Failed to save commit: %v", err)
+	}
 }

@@ -77,6 +77,7 @@ func (r *eventRepoEnt) Create(ctx context.Context, event *entity.Event, repoID *
 		SetPayload(event.Payload).
 		SetCreatedAt(event.CreatedAt).
 		SetPublic(event.Public).
+		SetGithubCreatedAt(event.GithubCreatedAt).
 		SetRepoID(*repoID).
 		SetActorID(*actorID).
 		Save(ctx)

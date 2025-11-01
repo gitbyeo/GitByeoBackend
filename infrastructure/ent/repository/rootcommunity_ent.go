@@ -104,7 +104,7 @@ func (r *RootCommunityRepo) AddSubCommunity(ctx context.Context, ID *entity.ID, 
 	return &entity.RootCommunity{RootCommunity: *rc}, nil
 }
 
-func NewRootCommunityRepo(client *ent.Client) *RootCommunityRepo {
+func NewRootCommunityRepoEnt(client *ent.Client) *RootCommunityRepo {
 	return &RootCommunityRepo{
 		client: client,
 	}
