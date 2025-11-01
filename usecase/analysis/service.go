@@ -23,6 +23,10 @@ func (s *Service) GetListByUserID(ctx context.Context, userID *entity.ID) ([]*en
 	return s.analysisRepo.GetListByUserID(ctx, userID)
 }
 
+func (s *Service) SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error {
+	return s.analysisRepo.SetIsPublic(ctx, ID, isPublic)
+}
+
 func NewService(analysisRepo Repository, commitFileRepo commitfile.Repository) *Service {
 	return &Service{
 		analysisRepo:   analysisRepo,

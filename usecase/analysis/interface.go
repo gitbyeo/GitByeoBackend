@@ -27,4 +27,5 @@ type UseCase interface {
 	Get(ctx context.Context, ID *entity.ID) (*entity.Analysis, error)
 	GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
 	GetFilesByID(ctx context.Context, ID *entity.ID) ([]*entity.CommitFile, error)
+	SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error
 }

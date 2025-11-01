@@ -3,6 +3,7 @@ package handler
 import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/api/dto"
 	"github.com/janghanul090801/GitByeo/api/middleware"
 	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
@@ -16,6 +17,7 @@ func NewCommitHandler(app fiber.Router, analysisService analysis.UseCase, userSe
 
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Get("/", getMyCommits(analysisService))
+	private.Patch("/:id", setIsPublic(analysisService))
 }
 
 func getMyCommits(analysisService analysis.UseCase) fiber.Handler {
@@ -97,6 +99,31 @@ func getCommitAnalysis(analysisService analysis.UseCase) fiber.Handler {
 		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
 			"status": "success",
 			"data":   analysisResponse,
+			"error":  nil,
+		})
+	}
+}
+func setIsPublic(analysisService analysis.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+
+		id := c.Params("id")
+		uuidID, err := uuid.Parse(id)
+
+		input := dto.SetIsPublicRequest{}
+		err = c.BodyParser(&input)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusBadRequest, err)
+		}
+
+		err = analysisService.SetIsPublic(ctx, &uuidID, input.IsPublic)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   nil,
 			"error":  nil,
 		})
 	}
