@@ -15,7 +15,7 @@ func NewUserHandler(app fiber.Router, service user.UseCase, eventService event.U
 	app.Get("/", listUser(service))
 	app.Get("/commit", commitLoad(service, eventService))
 
-	private := app.Use(middleware.JwtMiddleware)
+	private := app.Group("/private").Use(middleware.JwtMiddleware)
 
 	private.Get("/:id", getUser(service))
 	private.Delete("/:id", deleteUser(service))
