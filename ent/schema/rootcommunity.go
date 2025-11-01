@@ -17,7 +17,7 @@ type RootCommunity struct {
 func (RootCommunity) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
-		field.String("language").NotEmpty(),
+		field.String("language").NotEmpty().Unique(),
 		field.String("language_real_name").NotEmpty(),
 		field.Time("created_at").Default(time.Now),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),

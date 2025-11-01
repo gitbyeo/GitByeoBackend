@@ -12,6 +12,7 @@ import (
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
 	"net/http"
+	"time"
 )
 
 type Service struct {
@@ -44,6 +45,10 @@ func (s *Service) Get(ctx context.Context, id *entity.ID) (*entity.Event, error)
 
 func (s *Service) GetByID(ctx context.Context, eventID string) (*entity.Event, error) {
 	return s.repo.GetByEventID(ctx, eventID)
+}
+
+func (s *Service) GetCommitsByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Event, error) {
+	return s.repo.GetPushEventListByUserID(ctx, userID)
 }
 
 func (s *Service) List(ctx context.Context) ([]*entity.Event, error) {
@@ -98,68 +103,70 @@ func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.G
 
 func (s *Service) SaveCommitDetail(ctx context.Context) error {
 
-	events, err := s.repo.List(ctx)
+	events, err := s.repo.GetPushEventList(ctx)
 	if err != nil {
 		return err
 	}
 
 	for _, event := range events {
-		if event.Type == "PushEvent" {
-			// /repos/{owner}/{repo}/commits/{commit_sha}
-			log.Println(fmt.Sprintf("https://api.github.com/repos/%s/commits/%s",
-				event.Edges.Repo.Name,
-				event.Payload["head"].(string),
-			))
-			url := fmt.Sprintf(
-				"https://api.github.com/repos/%s/commits/%s",
-				event.Edges.Repo.Name,
-				event.Payload["head"].(string),
-			)
+		// /repos/{owner}/{repo}/commits/{commit_sha}
 
-			req, err := http.NewRequest("GET", url, nil)
-			if err != nil {
-				log.Fatal(err)
-			}
+		url := fmt.Sprintf(
+			"https://api.github.com/repos/%s/commits/%s",
+			event.Edges.Repo.Name,
+			event.Payload["head"].(string),
+		)
 
-			req.Header.Set("Authorization", "token "+event.Edges.Actor.GithubAccessToken)
-			req.Header.Set("Accept", "application/vnd.github+json")
+		req, err := http.NewRequest("GET", url, nil)
+		if err != nil {
+			log.Fatal(err)
+		}
 
-			client := &http.Client{}
-			resp, err := client.Do(req)
-			if err != nil {
-				log.Fatal(err)
-			}
-			defer resp.Body.Close()
-			var commitDetail struct {
-				Sha   string `json:"sha"`
-				Stats struct {
-					Additions int `json:"additions"`
-					Deletions int `json:"deletions"`
-				} `json:"stats"`
-				Files []struct {
-					Filename  string `json:"filename"`
-					Status    string `json:"status"`
-					Additions int    `json:"additions"`
-					Deletions int    `json:"deletions"`
-					Patch     string `json:"patch"`
-				} `json:"files"`
-			}
-			json.NewDecoder(resp.Body).Decode(&commitDetail)
+		req.Header.Set("Authorization", "token "+event.Edges.Actor.GithubAccessToken)
+		req.Header.Set("Accept", "application/vnd.github+json")
 
-			anal := entity.NewAnalysis("test AI Description", commitDetail.Stats.Additions, commitDetail.Stats.Deletions)
-			anal, err = s.analysisRepo.Create(ctx, anal, &event.ID, &event.Edges.Actor.ID)
+		client := &http.Client{}
+		resp, err := client.Do(req)
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var commitDetail struct {
+			Sha   string `json:"sha"`
+			Stats struct {
+				Additions int `json:"additions"`
+				Deletions int `json:"deletions"`
+			} `json:"stats"`
+			Files []struct {
+				Filename  string `json:"filename"`
+				Status    string `json:"status"`
+				Additions int    `json:"additions"`
+				Deletions int    `json:"deletions"`
+				Patch     string `json:"patch"`
+			} `json:"files"`
+			Commit struct {
+				Message   string `json:"message"`
+				Committer struct {
+					Date time.Time `json:"date"`
+				} `json:"committer"`
+			} `json:"commit"`
+		}
+		json.NewDecoder(resp.Body).Decode(&commitDetail)
+
+		anal := entity.NewAnalysis("test AI Description", commitDetail.Commit.Message, event.Edges.Repo.Name, event.Payload["ref"].(string), commitDetail.Stats.Additions, commitDetail.Stats.Deletions, commitDetail.Commit.Committer.Date)
+
+		anal, err = s.analysisRepo.Create(ctx, anal, &event.ID, &event.Edges.Actor.ID)
+		if err != nil {
+			return err
+		}
+
+		for _, f := range commitDetail.Files {
+
+			_, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
 			if err != nil {
 				return err
 			}
 
-			for _, f := range commitDetail.Files {
-
-				_, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
-				if err != nil {
-					return err
-				}
-
-			}
 		}
 	}
 	return nil

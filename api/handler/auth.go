@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/infrastructure/jwt"
 	"github.com/janghanul090801/GitByeo/pkg/util"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"io"
@@ -42,7 +43,7 @@ func githubLogin() fiber.Handler {
 // @Router /github/oauth/callback [get]
 func githubOauthCallback(userService user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		// TODO: 아래 요청 로직 서비스로 빼기 + session or jwt 로 인증 로직 구현하기
+		// TODO: 아래 요청 로직 서비스로 빼기
 		ctx := c.Context()
 
 		// github 에 요청
@@ -96,6 +97,21 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 		}
 
 		response := presenter.ToUserResponse(u)
+
+		t, err := jwt.GenerateJWT(u.ID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		c.Cookie(&fiber.Cookie{
+			Name:     "access_token",
+			Value:    t,
+			Expires:  time.Now().Add(24 * time.Hour),
+			HTTPOnly: true,
+			Secure:   true,
+			SameSite: "None",
+			Path:     "/",
+		})
 
 		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
 			"status": "success",

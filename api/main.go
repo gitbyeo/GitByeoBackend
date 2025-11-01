@@ -5,6 +5,7 @@ import (
 	"fmt"
 	_ "github.com/janghanul090801/GitByeo/api/docs"
 	"github.com/janghanul090801/GitByeo/infrastructure/cron"
+	"github.com/janghanul090801/GitByeo/usecase/analysis"
 	"github.com/janghanul090801/GitByeo/usecase/event"
 	"log"
 
@@ -48,7 +49,13 @@ func main() {
 	})
 
 	// Use global middlewares.
-	app.Use(cors.New())
+	cors.New(cors.Config{
+		AllowOriginsFunc: func(origin string) bool {
+			return true
+		},
+		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
+		AllowCredentials: true,
+	})
 	app.Use(compress.New())
 	app.Use(etag.New())
 	app.Use(favicon.New())
@@ -77,6 +84,7 @@ func main() {
 	// Create all of our services.
 	userService := user.NewService(userRepository)
 	eventService := event.NewService(eventRepository, repositoryRepository, userRepository, analysisRepository, commitFileRepository)
+	analysisService := analysis.NewService(analysisRepository, commitFileRepository)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), eventService, userService)
@@ -88,6 +96,7 @@ func main() {
 	// Prepare our endpoints for the API.
 	handler.NewUserHandler(api.Group("/users"), userService, eventService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
+	handler.NewCommitHandler(api.Group("/commit"), analysisService, userService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

@@ -17,6 +17,8 @@ const (
 	FieldID = "id"
 	// FieldContext holds the string denoting the context field in the database.
 	FieldContext = "context"
+	// FieldDepth holds the string denoting the depth field in the database.
+	FieldDepth = "depth"
 	// FieldIsSelected holds the string denoting the is_selected field in the database.
 	FieldIsSelected = "is_selected"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -27,6 +29,10 @@ const (
 	EdgeAuthor = "author"
 	// EdgePost holds the string denoting the post edge name in mutations.
 	EdgePost = "post"
+	// EdgeParent holds the string denoting the parent edge name in mutations.
+	EdgeParent = "parent"
+	// EdgeReplies holds the string denoting the replies edge name in mutations.
+	EdgeReplies = "replies"
 	// Table holds the table name of the answer in the database.
 	Table = "answers"
 	// AuthorTable is the table that holds the author relation/edge.
@@ -43,12 +49,21 @@ const (
 	PostInverseTable = "posts"
 	// PostColumn is the table column denoting the post relation/edge.
 	PostColumn = "post_answers"
+	// ParentTable is the table that holds the parent relation/edge.
+	ParentTable = "answers"
+	// ParentColumn is the table column denoting the parent relation/edge.
+	ParentColumn = "answer_replies"
+	// RepliesTable is the table that holds the replies relation/edge.
+	RepliesTable = "answers"
+	// RepliesColumn is the table column denoting the replies relation/edge.
+	RepliesColumn = "answer_replies"
 )
 
 // Columns holds all SQL columns for answer fields.
 var Columns = []string{
 	FieldID,
 	FieldContext,
+	FieldDepth,
 	FieldIsSelected,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -57,6 +72,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "answers"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
+	"answer_replies",
 	"post_answers",
 	"user_answers",
 }
@@ -79,6 +95,8 @@ func ValidColumn(column string) bool {
 var (
 	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	ContextValidator func(string) error
+	// DefaultDepth holds the default value on creation for the "depth" field.
+	DefaultDepth int
 	// DefaultIsSelected holds the default value on creation for the "is_selected" field.
 	DefaultIsSelected bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -102,6 +120,11 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // ByContext orders the results by the context field.
 func ByContext(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContext, opts...).ToFunc()
+}
+
+// ByDepth orders the results by the depth field.
+func ByDepth(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDepth, opts...).ToFunc()
 }
 
 // ByIsSelected orders the results by the is_selected field.
@@ -132,6 +155,27 @@ func ByPostField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newPostStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByParentField orders the results by parent field.
+func ByParentField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newParentStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByRepliesCount orders the results by replies count.
+func ByRepliesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRepliesStep(), opts...)
+	}
+}
+
+// ByReplies orders the results by replies terms.
+func ByReplies(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRepliesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newAuthorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -144,5 +188,19 @@ func newPostStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PostInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, PostTable, PostColumn),
+	)
+}
+func newParentStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Table, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ParentTable, ParentColumn),
+	)
+}
+func newRepliesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Table, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RepliesTable, RepliesColumn),
 	)
 }

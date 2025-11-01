@@ -12,9 +12,13 @@ var (
 	AnalysesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "context", Type: field.TypeString},
+		{Name: "commit_message", Type: field.TypeString},
+		{Name: "repository_name", Type: field.TypeString},
+		{Name: "branch_name", Type: field.TypeString},
 		{Name: "additions", Type: field.TypeInt},
 		{Name: "deletions", Type: field.TypeInt},
 		{Name: "is_public", Type: field.TypeBool, Default: true},
+		{Name: "github_created_at", Type: field.TypeTime},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "user_analysis", Type: field.TypeUUID},
 	}
@@ -26,7 +30,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "analyses_users_analysis",
-				Columns:    []*schema.Column{AnalysesColumns[6]},
+				Columns:    []*schema.Column{AnalysesColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -36,9 +40,11 @@ var (
 	AnswersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "context", Type: field.TypeString},
+		{Name: "depth", Type: field.TypeInt, Default: 0},
 		{Name: "is_selected", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "answer_replies", Type: field.TypeUUID, Nullable: true},
 		{Name: "post_answers", Type: field.TypeUUID},
 		{Name: "user_answers", Type: field.TypeUUID},
 	}
@@ -49,14 +55,20 @@ var (
 		PrimaryKey: []*schema.Column{AnswersColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
+				Symbol:     "answers_answers_replies",
+				Columns:    []*schema.Column{AnswersColumns[6]},
+				RefColumns: []*schema.Column{AnswersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "answers_posts_answers",
-				Columns:    []*schema.Column{AnswersColumns[5]},
+				Columns:    []*schema.Column{AnswersColumns[7]},
 				RefColumns: []*schema.Column{PostsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "answers_users_answers",
-				Columns:    []*schema.Column{AnswersColumns[6]},
+				Columns:    []*schema.Column{AnswersColumns[8]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -239,7 +251,7 @@ var (
 	// RootCommunitiesColumns holds the columns for the "root_communities" table.
 	RootCommunitiesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "language", Type: field.TypeString},
+		{Name: "language", Type: field.TypeString, Unique: true},
 		{Name: "language_real_name", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -253,7 +265,7 @@ var (
 	// SubCommunitiesColumns holds the columns for the "sub_communities" table.
 	SubCommunitiesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "subject", Type: field.TypeString},
+		{Name: "subject", Type: field.TypeString, Unique: true},
 		{Name: "subject_real_name", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -315,8 +327,9 @@ var (
 
 func init() {
 	AnalysesTable.ForeignKeys[0].RefTable = UsersTable
-	AnswersTable.ForeignKeys[0].RefTable = PostsTable
-	AnswersTable.ForeignKeys[1].RefTable = UsersTable
+	AnswersTable.ForeignKeys[0].RefTable = AnswersTable
+	AnswersTable.ForeignKeys[1].RefTable = PostsTable
+	AnswersTable.ForeignKeys[2].RefTable = UsersTable
 	CommitFilesTable.ForeignKeys[0].RefTable = AnalysesTable
 	EventsTable.ForeignKeys[0].RefTable = AnalysesTable
 	EventsTable.ForeignKeys[1].RefTable = RepositoriesTable

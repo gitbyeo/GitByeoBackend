@@ -61,6 +61,11 @@ func Context(v string) predicate.Answer {
 	return predicate.Answer(sql.FieldEQ(FieldContext, v))
 }
 
+// Depth applies equality check predicate on the "depth" field. It's identical to DepthEQ.
+func Depth(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldEQ(FieldDepth, v))
+}
+
 // IsSelected applies equality check predicate on the "is_selected" field. It's identical to IsSelectedEQ.
 func IsSelected(v bool) predicate.Answer {
 	return predicate.Answer(sql.FieldEQ(FieldIsSelected, v))
@@ -139,6 +144,46 @@ func ContextEqualFold(v string) predicate.Answer {
 // ContextContainsFold applies the ContainsFold predicate on the "context" field.
 func ContextContainsFold(v string) predicate.Answer {
 	return predicate.Answer(sql.FieldContainsFold(FieldContext, v))
+}
+
+// DepthEQ applies the EQ predicate on the "depth" field.
+func DepthEQ(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldEQ(FieldDepth, v))
+}
+
+// DepthNEQ applies the NEQ predicate on the "depth" field.
+func DepthNEQ(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldNEQ(FieldDepth, v))
+}
+
+// DepthIn applies the In predicate on the "depth" field.
+func DepthIn(vs ...int) predicate.Answer {
+	return predicate.Answer(sql.FieldIn(FieldDepth, vs...))
+}
+
+// DepthNotIn applies the NotIn predicate on the "depth" field.
+func DepthNotIn(vs ...int) predicate.Answer {
+	return predicate.Answer(sql.FieldNotIn(FieldDepth, vs...))
+}
+
+// DepthGT applies the GT predicate on the "depth" field.
+func DepthGT(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldGT(FieldDepth, v))
+}
+
+// DepthGTE applies the GTE predicate on the "depth" field.
+func DepthGTE(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldGTE(FieldDepth, v))
+}
+
+// DepthLT applies the LT predicate on the "depth" field.
+func DepthLT(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldLT(FieldDepth, v))
+}
+
+// DepthLTE applies the LTE predicate on the "depth" field.
+func DepthLTE(v int) predicate.Answer {
+	return predicate.Answer(sql.FieldLTE(FieldDepth, v))
 }
 
 // IsSelectedEQ applies the EQ predicate on the "is_selected" field.
@@ -269,6 +314,52 @@ func HasPost() predicate.Answer {
 func HasPostWith(preds ...predicate.Post) predicate.Answer {
 	return predicate.Answer(func(s *sql.Selector) {
 		step := newPostStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasParent applies the HasEdge predicate on the "parent" edge.
+func HasParent() predicate.Answer {
+	return predicate.Answer(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ParentTable, ParentColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasParentWith applies the HasEdge predicate on the "parent" edge with a given conditions (other predicates).
+func HasParentWith(preds ...predicate.Answer) predicate.Answer {
+	return predicate.Answer(func(s *sql.Selector) {
+		step := newParentStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasReplies applies the HasEdge predicate on the "replies" edge.
+func HasReplies() predicate.Answer {
+	return predicate.Answer(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RepliesTable, RepliesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRepliesWith applies the HasEdge predicate on the "replies" edge with a given conditions (other predicates).
+func HasRepliesWith(preds ...predicate.Answer) predicate.Answer {
+	return predicate.Answer(func(s *sql.Selector) {
+		step := newRepliesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

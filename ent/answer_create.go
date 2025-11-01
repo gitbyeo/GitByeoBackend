@@ -32,6 +32,20 @@ func (_c *AnswerCreate) SetContext(v string) *AnswerCreate {
 	return _c
 }
 
+// SetDepth sets the "depth" field.
+func (_c *AnswerCreate) SetDepth(v int) *AnswerCreate {
+	_c.mutation.SetDepth(v)
+	return _c
+}
+
+// SetNillableDepth sets the "depth" field if the given value is not nil.
+func (_c *AnswerCreate) SetNillableDepth(v *int) *AnswerCreate {
+	if v != nil {
+		_c.SetDepth(*v)
+	}
+	return _c
+}
+
 // SetIsSelected sets the "is_selected" field.
 func (_c *AnswerCreate) SetIsSelected(v bool) *AnswerCreate {
 	_c.mutation.SetIsSelected(v)
@@ -110,6 +124,40 @@ func (_c *AnswerCreate) SetPost(v *Post) *AnswerCreate {
 	return _c.SetPostID(v.ID)
 }
 
+// SetParentID sets the "parent" edge to the Answer entity by ID.
+func (_c *AnswerCreate) SetParentID(id uuid.UUID) *AnswerCreate {
+	_c.mutation.SetParentID(id)
+	return _c
+}
+
+// SetNillableParentID sets the "parent" edge to the Answer entity by ID if the given value is not nil.
+func (_c *AnswerCreate) SetNillableParentID(id *uuid.UUID) *AnswerCreate {
+	if id != nil {
+		_c = _c.SetParentID(*id)
+	}
+	return _c
+}
+
+// SetParent sets the "parent" edge to the Answer entity.
+func (_c *AnswerCreate) SetParent(v *Answer) *AnswerCreate {
+	return _c.SetParentID(v.ID)
+}
+
+// AddReplyIDs adds the "replies" edge to the Answer entity by IDs.
+func (_c *AnswerCreate) AddReplyIDs(ids ...uuid.UUID) *AnswerCreate {
+	_c.mutation.AddReplyIDs(ids...)
+	return _c
+}
+
+// AddReplies adds the "replies" edges to the Answer entity.
+func (_c *AnswerCreate) AddReplies(v ...*Answer) *AnswerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddReplyIDs(ids...)
+}
+
 // Mutation returns the AnswerMutation object of the builder.
 func (_c *AnswerCreate) Mutation() *AnswerMutation {
 	return _c.mutation
@@ -145,6 +193,10 @@ func (_c *AnswerCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *AnswerCreate) defaults() {
+	if _, ok := _c.mutation.Depth(); !ok {
+		v := answer.DefaultDepth
+		_c.mutation.SetDepth(v)
+	}
 	if _, ok := _c.mutation.IsSelected(); !ok {
 		v := answer.DefaultIsSelected
 		_c.mutation.SetIsSelected(v)
@@ -172,6 +224,9 @@ func (_c *AnswerCreate) check() error {
 		if err := answer.ContextValidator(v); err != nil {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Answer.context": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Depth(); !ok {
+		return &ValidationError{Name: "depth", err: errors.New(`ent: missing required field "Answer.depth"`)}
 	}
 	if _, ok := _c.mutation.IsSelected(); !ok {
 		return &ValidationError{Name: "is_selected", err: errors.New(`ent: missing required field "Answer.is_selected"`)}
@@ -228,6 +283,10 @@ func (_c *AnswerCreate) createSpec() (*Answer, *sqlgraph.CreateSpec) {
 		_spec.SetField(answer.FieldContext, field.TypeString, value)
 		_node.Context = value
 	}
+	if value, ok := _c.mutation.Depth(); ok {
+		_spec.SetField(answer.FieldDepth, field.TypeInt, value)
+		_node.Depth = value
+	}
 	if value, ok := _c.mutation.IsSelected(); ok {
 		_spec.SetField(answer.FieldIsSelected, field.TypeBool, value)
 		_node.IsSelected = value
@@ -272,6 +331,39 @@ func (_c *AnswerCreate) createSpec() (*Answer, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.post_answers = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ParentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   answer.ParentTable,
+			Columns: []string{answer.ParentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.answer_replies = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RepliesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -335,6 +427,24 @@ func (u *AnswerUpsert) SetContext(v string) *AnswerUpsert {
 // UpdateContext sets the "context" field to the value that was provided on create.
 func (u *AnswerUpsert) UpdateContext() *AnswerUpsert {
 	u.SetExcluded(answer.FieldContext)
+	return u
+}
+
+// SetDepth sets the "depth" field.
+func (u *AnswerUpsert) SetDepth(v int) *AnswerUpsert {
+	u.Set(answer.FieldDepth, v)
+	return u
+}
+
+// UpdateDepth sets the "depth" field to the value that was provided on create.
+func (u *AnswerUpsert) UpdateDepth() *AnswerUpsert {
+	u.SetExcluded(answer.FieldDepth)
+	return u
+}
+
+// AddDepth adds v to the "depth" field.
+func (u *AnswerUpsert) AddDepth(v int) *AnswerUpsert {
+	u.Add(answer.FieldDepth, v)
 	return u
 }
 
@@ -433,6 +543,27 @@ func (u *AnswerUpsertOne) SetContext(v string) *AnswerUpsertOne {
 func (u *AnswerUpsertOne) UpdateContext() *AnswerUpsertOne {
 	return u.Update(func(s *AnswerUpsert) {
 		s.UpdateContext()
+	})
+}
+
+// SetDepth sets the "depth" field.
+func (u *AnswerUpsertOne) SetDepth(v int) *AnswerUpsertOne {
+	return u.Update(func(s *AnswerUpsert) {
+		s.SetDepth(v)
+	})
+}
+
+// AddDepth adds v to the "depth" field.
+func (u *AnswerUpsertOne) AddDepth(v int) *AnswerUpsertOne {
+	return u.Update(func(s *AnswerUpsert) {
+		s.AddDepth(v)
+	})
+}
+
+// UpdateDepth sets the "depth" field to the value that was provided on create.
+func (u *AnswerUpsertOne) UpdateDepth() *AnswerUpsertOne {
+	return u.Update(func(s *AnswerUpsert) {
+		s.UpdateDepth()
 	})
 }
 
@@ -704,6 +835,27 @@ func (u *AnswerUpsertBulk) SetContext(v string) *AnswerUpsertBulk {
 func (u *AnswerUpsertBulk) UpdateContext() *AnswerUpsertBulk {
 	return u.Update(func(s *AnswerUpsert) {
 		s.UpdateContext()
+	})
+}
+
+// SetDepth sets the "depth" field.
+func (u *AnswerUpsertBulk) SetDepth(v int) *AnswerUpsertBulk {
+	return u.Update(func(s *AnswerUpsert) {
+		s.SetDepth(v)
+	})
+}
+
+// AddDepth adds v to the "depth" field.
+func (u *AnswerUpsertBulk) AddDepth(v int) *AnswerUpsertBulk {
+	return u.Update(func(s *AnswerUpsert) {
+		s.AddDepth(v)
+	})
+}
+
+// UpdateDepth sets the "depth" field to the value that was provided on create.
+func (u *AnswerUpsertBulk) UpdateDepth() *AnswerUpsertBulk {
+	return u.Update(func(s *AnswerUpsert) {
+		s.UpdateDepth()
 	})
 }
 

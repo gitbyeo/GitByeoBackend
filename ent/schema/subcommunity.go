@@ -17,7 +17,7 @@ type SubCommunity struct {
 func (SubCommunity) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
-		field.String("subject").NotEmpty(),
+		field.String("subject").NotEmpty().Unique(),
 		field.String("subject_real_name").NotEmpty(),
 		field.Time("created_at").Default(time.Now),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),

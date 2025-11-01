@@ -33,6 +33,24 @@ func (_c *AnalysisCreate) SetContext(v string) *AnalysisCreate {
 	return _c
 }
 
+// SetCommitMessage sets the "commit_message" field.
+func (_c *AnalysisCreate) SetCommitMessage(v string) *AnalysisCreate {
+	_c.mutation.SetCommitMessage(v)
+	return _c
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (_c *AnalysisCreate) SetRepositoryName(v string) *AnalysisCreate {
+	_c.mutation.SetRepositoryName(v)
+	return _c
+}
+
+// SetBranchName sets the "branch_name" field.
+func (_c *AnalysisCreate) SetBranchName(v string) *AnalysisCreate {
+	_c.mutation.SetBranchName(v)
+	return _c
+}
+
 // SetAdditions sets the "additions" field.
 func (_c *AnalysisCreate) SetAdditions(v int) *AnalysisCreate {
 	_c.mutation.SetAdditions(v)
@@ -56,6 +74,12 @@ func (_c *AnalysisCreate) SetNillableIsPublic(v *bool) *AnalysisCreate {
 	if v != nil {
 		_c.SetIsPublic(*v)
 	}
+	return _c
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_c *AnalysisCreate) SetGithubCreatedAt(v time.Time) *AnalysisCreate {
+	_c.mutation.SetGithubCreatedAt(v)
 	return _c
 }
 
@@ -183,6 +207,25 @@ func (_c *AnalysisCreate) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Analysis.context": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.CommitMessage(); !ok {
+		return &ValidationError{Name: "commit_message", err: errors.New(`ent: missing required field "Analysis.commit_message"`)}
+	}
+	if _, ok := _c.mutation.RepositoryName(); !ok {
+		return &ValidationError{Name: "repository_name", err: errors.New(`ent: missing required field "Analysis.repository_name"`)}
+	}
+	if v, ok := _c.mutation.RepositoryName(); ok {
+		if err := analysis.RepositoryNameValidator(v); err != nil {
+			return &ValidationError{Name: "repository_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.repository_name": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.BranchName(); !ok {
+		return &ValidationError{Name: "branch_name", err: errors.New(`ent: missing required field "Analysis.branch_name"`)}
+	}
+	if v, ok := _c.mutation.BranchName(); ok {
+		if err := analysis.BranchNameValidator(v); err != nil {
+			return &ValidationError{Name: "branch_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.branch_name": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Additions(); !ok {
 		return &ValidationError{Name: "additions", err: errors.New(`ent: missing required field "Analysis.additions"`)}
 	}
@@ -201,6 +244,9 @@ func (_c *AnalysisCreate) check() error {
 	}
 	if _, ok := _c.mutation.IsPublic(); !ok {
 		return &ValidationError{Name: "is_public", err: errors.New(`ent: missing required field "Analysis.is_public"`)}
+	}
+	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
+		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "Analysis.github_created_at"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Analysis.created_at"`)}
@@ -251,6 +297,18 @@ func (_c *AnalysisCreate) createSpec() (*Analysis, *sqlgraph.CreateSpec) {
 		_spec.SetField(analysis.FieldContext, field.TypeString, value)
 		_node.Context = value
 	}
+	if value, ok := _c.mutation.CommitMessage(); ok {
+		_spec.SetField(analysis.FieldCommitMessage, field.TypeString, value)
+		_node.CommitMessage = value
+	}
+	if value, ok := _c.mutation.RepositoryName(); ok {
+		_spec.SetField(analysis.FieldRepositoryName, field.TypeString, value)
+		_node.RepositoryName = value
+	}
+	if value, ok := _c.mutation.BranchName(); ok {
+		_spec.SetField(analysis.FieldBranchName, field.TypeString, value)
+		_node.BranchName = value
+	}
 	if value, ok := _c.mutation.Additions(); ok {
 		_spec.SetField(analysis.FieldAdditions, field.TypeInt, value)
 		_node.Additions = value
@@ -262,6 +320,10 @@ func (_c *AnalysisCreate) createSpec() (*Analysis, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.IsPublic(); ok {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
 		_node.IsPublic = value
+	}
+	if value, ok := _c.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
+		_node.GithubCreatedAt = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(analysis.FieldCreatedAt, field.TypeTime, value)
@@ -380,6 +442,42 @@ func (u *AnalysisUpsert) UpdateContext() *AnalysisUpsert {
 	return u
 }
 
+// SetCommitMessage sets the "commit_message" field.
+func (u *AnalysisUpsert) SetCommitMessage(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldCommitMessage, v)
+	return u
+}
+
+// UpdateCommitMessage sets the "commit_message" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateCommitMessage() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldCommitMessage)
+	return u
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (u *AnalysisUpsert) SetRepositoryName(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldRepositoryName, v)
+	return u
+}
+
+// UpdateRepositoryName sets the "repository_name" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateRepositoryName() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldRepositoryName)
+	return u
+}
+
+// SetBranchName sets the "branch_name" field.
+func (u *AnalysisUpsert) SetBranchName(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldBranchName, v)
+	return u
+}
+
+// UpdateBranchName sets the "branch_name" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateBranchName() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldBranchName)
+	return u
+}
+
 // SetAdditions sets the "additions" field.
 func (u *AnalysisUpsert) SetAdditions(v int) *AnalysisUpsert {
 	u.Set(analysis.FieldAdditions, v)
@@ -425,6 +523,18 @@ func (u *AnalysisUpsert) SetIsPublic(v bool) *AnalysisUpsert {
 // UpdateIsPublic sets the "is_public" field to the value that was provided on create.
 func (u *AnalysisUpsert) UpdateIsPublic() *AnalysisUpsert {
 	u.SetExcluded(analysis.FieldIsPublic)
+	return u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *AnalysisUpsert) SetGithubCreatedAt(v time.Time) *AnalysisUpsert {
+	u.Set(analysis.FieldGithubCreatedAt, v)
+	return u
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateGithubCreatedAt() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldGithubCreatedAt)
 	return u
 }
 
@@ -502,6 +612,48 @@ func (u *AnalysisUpsertOne) UpdateContext() *AnalysisUpsertOne {
 	})
 }
 
+// SetCommitMessage sets the "commit_message" field.
+func (u *AnalysisUpsertOne) SetCommitMessage(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetCommitMessage(v)
+	})
+}
+
+// UpdateCommitMessage sets the "commit_message" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateCommitMessage() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateCommitMessage()
+	})
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (u *AnalysisUpsertOne) SetRepositoryName(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetRepositoryName(v)
+	})
+}
+
+// UpdateRepositoryName sets the "repository_name" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateRepositoryName() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateRepositoryName()
+	})
+}
+
+// SetBranchName sets the "branch_name" field.
+func (u *AnalysisUpsertOne) SetBranchName(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetBranchName(v)
+	})
+}
+
+// UpdateBranchName sets the "branch_name" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateBranchName() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateBranchName()
+	})
+}
+
 // SetAdditions sets the "additions" field.
 func (u *AnalysisUpsertOne) SetAdditions(v int) *AnalysisUpsertOne {
 	return u.Update(func(s *AnalysisUpsert) {
@@ -555,6 +707,20 @@ func (u *AnalysisUpsertOne) SetIsPublic(v bool) *AnalysisUpsertOne {
 func (u *AnalysisUpsertOne) UpdateIsPublic() *AnalysisUpsertOne {
 	return u.Update(func(s *AnalysisUpsert) {
 		s.UpdateIsPublic()
+	})
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *AnalysisUpsertOne) SetGithubCreatedAt(v time.Time) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetGithubCreatedAt(v)
+	})
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateGithubCreatedAt() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateGithubCreatedAt()
 	})
 }
 
@@ -801,6 +967,48 @@ func (u *AnalysisUpsertBulk) UpdateContext() *AnalysisUpsertBulk {
 	})
 }
 
+// SetCommitMessage sets the "commit_message" field.
+func (u *AnalysisUpsertBulk) SetCommitMessage(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetCommitMessage(v)
+	})
+}
+
+// UpdateCommitMessage sets the "commit_message" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateCommitMessage() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateCommitMessage()
+	})
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (u *AnalysisUpsertBulk) SetRepositoryName(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetRepositoryName(v)
+	})
+}
+
+// UpdateRepositoryName sets the "repository_name" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateRepositoryName() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateRepositoryName()
+	})
+}
+
+// SetBranchName sets the "branch_name" field.
+func (u *AnalysisUpsertBulk) SetBranchName(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetBranchName(v)
+	})
+}
+
+// UpdateBranchName sets the "branch_name" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateBranchName() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateBranchName()
+	})
+}
+
 // SetAdditions sets the "additions" field.
 func (u *AnalysisUpsertBulk) SetAdditions(v int) *AnalysisUpsertBulk {
 	return u.Update(func(s *AnalysisUpsert) {
@@ -854,6 +1062,20 @@ func (u *AnalysisUpsertBulk) SetIsPublic(v bool) *AnalysisUpsertBulk {
 func (u *AnalysisUpsertBulk) UpdateIsPublic() *AnalysisUpsertBulk {
 	return u.Update(func(s *AnalysisUpsert) {
 		s.UpdateIsPublic()
+	})
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *AnalysisUpsertBulk) SetGithubCreatedAt(v time.Time) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetGithubCreatedAt(v)
+	})
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateGithubCreatedAt() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateGithubCreatedAt()
 	})
 }
 

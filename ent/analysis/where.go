@@ -61,6 +61,21 @@ func Context(v string) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldContext, v))
 }
 
+// CommitMessage applies equality check predicate on the "commit_message" field. It's identical to CommitMessageEQ.
+func CommitMessage(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldCommitMessage, v))
+}
+
+// RepositoryName applies equality check predicate on the "repository_name" field. It's identical to RepositoryNameEQ.
+func RepositoryName(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldRepositoryName, v))
+}
+
+// BranchName applies equality check predicate on the "branch_name" field. It's identical to BranchNameEQ.
+func BranchName(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldBranchName, v))
+}
+
 // Additions applies equality check predicate on the "additions" field. It's identical to AdditionsEQ.
 func Additions(v int) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldAdditions, v))
@@ -74,6 +89,11 @@ func Deletions(v int) predicate.Analysis {
 // IsPublic applies equality check predicate on the "is_public" field. It's identical to IsPublicEQ.
 func IsPublic(v bool) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldIsPublic, v))
+}
+
+// GithubCreatedAt applies equality check predicate on the "github_created_at" field. It's identical to GithubCreatedAtEQ.
+func GithubCreatedAt(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldGithubCreatedAt, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -144,6 +164,201 @@ func ContextEqualFold(v string) predicate.Analysis {
 // ContextContainsFold applies the ContainsFold predicate on the "context" field.
 func ContextContainsFold(v string) predicate.Analysis {
 	return predicate.Analysis(sql.FieldContainsFold(FieldContext, v))
+}
+
+// CommitMessageEQ applies the EQ predicate on the "commit_message" field.
+func CommitMessageEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldCommitMessage, v))
+}
+
+// CommitMessageNEQ applies the NEQ predicate on the "commit_message" field.
+func CommitMessageNEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldCommitMessage, v))
+}
+
+// CommitMessageIn applies the In predicate on the "commit_message" field.
+func CommitMessageIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldCommitMessage, vs...))
+}
+
+// CommitMessageNotIn applies the NotIn predicate on the "commit_message" field.
+func CommitMessageNotIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldCommitMessage, vs...))
+}
+
+// CommitMessageGT applies the GT predicate on the "commit_message" field.
+func CommitMessageGT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldCommitMessage, v))
+}
+
+// CommitMessageGTE applies the GTE predicate on the "commit_message" field.
+func CommitMessageGTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldCommitMessage, v))
+}
+
+// CommitMessageLT applies the LT predicate on the "commit_message" field.
+func CommitMessageLT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldCommitMessage, v))
+}
+
+// CommitMessageLTE applies the LTE predicate on the "commit_message" field.
+func CommitMessageLTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldCommitMessage, v))
+}
+
+// CommitMessageContains applies the Contains predicate on the "commit_message" field.
+func CommitMessageContains(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContains(FieldCommitMessage, v))
+}
+
+// CommitMessageHasPrefix applies the HasPrefix predicate on the "commit_message" field.
+func CommitMessageHasPrefix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasPrefix(FieldCommitMessage, v))
+}
+
+// CommitMessageHasSuffix applies the HasSuffix predicate on the "commit_message" field.
+func CommitMessageHasSuffix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasSuffix(FieldCommitMessage, v))
+}
+
+// CommitMessageEqualFold applies the EqualFold predicate on the "commit_message" field.
+func CommitMessageEqualFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEqualFold(FieldCommitMessage, v))
+}
+
+// CommitMessageContainsFold applies the ContainsFold predicate on the "commit_message" field.
+func CommitMessageContainsFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContainsFold(FieldCommitMessage, v))
+}
+
+// RepositoryNameEQ applies the EQ predicate on the "repository_name" field.
+func RepositoryNameEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldRepositoryName, v))
+}
+
+// RepositoryNameNEQ applies the NEQ predicate on the "repository_name" field.
+func RepositoryNameNEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldRepositoryName, v))
+}
+
+// RepositoryNameIn applies the In predicate on the "repository_name" field.
+func RepositoryNameIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldRepositoryName, vs...))
+}
+
+// RepositoryNameNotIn applies the NotIn predicate on the "repository_name" field.
+func RepositoryNameNotIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldRepositoryName, vs...))
+}
+
+// RepositoryNameGT applies the GT predicate on the "repository_name" field.
+func RepositoryNameGT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldRepositoryName, v))
+}
+
+// RepositoryNameGTE applies the GTE predicate on the "repository_name" field.
+func RepositoryNameGTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldRepositoryName, v))
+}
+
+// RepositoryNameLT applies the LT predicate on the "repository_name" field.
+func RepositoryNameLT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldRepositoryName, v))
+}
+
+// RepositoryNameLTE applies the LTE predicate on the "repository_name" field.
+func RepositoryNameLTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldRepositoryName, v))
+}
+
+// RepositoryNameContains applies the Contains predicate on the "repository_name" field.
+func RepositoryNameContains(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContains(FieldRepositoryName, v))
+}
+
+// RepositoryNameHasPrefix applies the HasPrefix predicate on the "repository_name" field.
+func RepositoryNameHasPrefix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasPrefix(FieldRepositoryName, v))
+}
+
+// RepositoryNameHasSuffix applies the HasSuffix predicate on the "repository_name" field.
+func RepositoryNameHasSuffix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasSuffix(FieldRepositoryName, v))
+}
+
+// RepositoryNameEqualFold applies the EqualFold predicate on the "repository_name" field.
+func RepositoryNameEqualFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEqualFold(FieldRepositoryName, v))
+}
+
+// RepositoryNameContainsFold applies the ContainsFold predicate on the "repository_name" field.
+func RepositoryNameContainsFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContainsFold(FieldRepositoryName, v))
+}
+
+// BranchNameEQ applies the EQ predicate on the "branch_name" field.
+func BranchNameEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldBranchName, v))
+}
+
+// BranchNameNEQ applies the NEQ predicate on the "branch_name" field.
+func BranchNameNEQ(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldBranchName, v))
+}
+
+// BranchNameIn applies the In predicate on the "branch_name" field.
+func BranchNameIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldBranchName, vs...))
+}
+
+// BranchNameNotIn applies the NotIn predicate on the "branch_name" field.
+func BranchNameNotIn(vs ...string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldBranchName, vs...))
+}
+
+// BranchNameGT applies the GT predicate on the "branch_name" field.
+func BranchNameGT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldBranchName, v))
+}
+
+// BranchNameGTE applies the GTE predicate on the "branch_name" field.
+func BranchNameGTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldBranchName, v))
+}
+
+// BranchNameLT applies the LT predicate on the "branch_name" field.
+func BranchNameLT(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldBranchName, v))
+}
+
+// BranchNameLTE applies the LTE predicate on the "branch_name" field.
+func BranchNameLTE(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldBranchName, v))
+}
+
+// BranchNameContains applies the Contains predicate on the "branch_name" field.
+func BranchNameContains(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContains(FieldBranchName, v))
+}
+
+// BranchNameHasPrefix applies the HasPrefix predicate on the "branch_name" field.
+func BranchNameHasPrefix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasPrefix(FieldBranchName, v))
+}
+
+// BranchNameHasSuffix applies the HasSuffix predicate on the "branch_name" field.
+func BranchNameHasSuffix(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldHasSuffix(FieldBranchName, v))
+}
+
+// BranchNameEqualFold applies the EqualFold predicate on the "branch_name" field.
+func BranchNameEqualFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEqualFold(FieldBranchName, v))
+}
+
+// BranchNameContainsFold applies the ContainsFold predicate on the "branch_name" field.
+func BranchNameContainsFold(v string) predicate.Analysis {
+	return predicate.Analysis(sql.FieldContainsFold(FieldBranchName, v))
 }
 
 // AdditionsEQ applies the EQ predicate on the "additions" field.
@@ -234,6 +449,46 @@ func IsPublicEQ(v bool) predicate.Analysis {
 // IsPublicNEQ applies the NEQ predicate on the "is_public" field.
 func IsPublicNEQ(v bool) predicate.Analysis {
 	return predicate.Analysis(sql.FieldNEQ(FieldIsPublic, v))
+}
+
+// GithubCreatedAtEQ applies the EQ predicate on the "github_created_at" field.
+func GithubCreatedAtEQ(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtNEQ applies the NEQ predicate on the "github_created_at" field.
+func GithubCreatedAtNEQ(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtIn applies the In predicate on the "github_created_at" field.
+func GithubCreatedAtIn(vs ...time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldIn(FieldGithubCreatedAt, vs...))
+}
+
+// GithubCreatedAtNotIn applies the NotIn predicate on the "github_created_at" field.
+func GithubCreatedAtNotIn(vs ...time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNotIn(FieldGithubCreatedAt, vs...))
+}
+
+// GithubCreatedAtGT applies the GT predicate on the "github_created_at" field.
+func GithubCreatedAtGT(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGT(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtGTE applies the GTE predicate on the "github_created_at" field.
+func GithubCreatedAtGTE(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldGTE(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtLT applies the LT predicate on the "github_created_at" field.
+func GithubCreatedAtLT(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLT(FieldGithubCreatedAt, v))
+}
+
+// GithubCreatedAtLTE applies the LTE predicate on the "github_created_at" field.
+func GithubCreatedAtLTE(v time.Time) predicate.Analysis {
+	return predicate.Analysis(sql.FieldLTE(FieldGithubCreatedAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

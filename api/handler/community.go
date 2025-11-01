@@ -7,7 +7,7 @@ import (
 	"github.com/janghanul090801/GitByeo/usecase/rootcommunity"
 )
 
-func NewHandler(app fiber.Router, service rootcommunity.UseCase) {
+func NewCommunityHandler(app fiber.Router, service rootcommunity.UseCase) {
 	app.Get("/")
 }
 

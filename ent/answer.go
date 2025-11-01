@@ -22,6 +22,8 @@ type Answer struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// Context holds the value of the "context" field.
 	Context string `json:"context,omitempty"`
+	// Depth holds the value of the "depth" field.
+	Depth int `json:"depth,omitempty"`
 	// IsSelected holds the value of the "is_selected" field.
 	IsSelected bool `json:"is_selected,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -30,10 +32,11 @@ type Answer struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AnswerQuery when eager-loading is set.
-	Edges        AnswerEdges `json:"edges"`
-	post_answers *uuid.UUID
-	user_answers *uuid.UUID
-	selectValues sql.SelectValues
+	Edges          AnswerEdges `json:"edges"`
+	answer_replies *uuid.UUID
+	post_answers   *uuid.UUID
+	user_answers   *uuid.UUID
+	selectValues   sql.SelectValues
 }
 
 // AnswerEdges holds the relations/edges for other nodes in the graph.
@@ -42,9 +45,13 @@ type AnswerEdges struct {
 	Author *User `json:"author,omitempty"`
 	// Post holds the value of the post edge.
 	Post *Post `json:"post,omitempty"`
+	// Parent holds the value of the parent edge.
+	Parent *Answer `json:"parent,omitempty"`
+	// Replies holds the value of the replies edge.
+	Replies []*Answer `json:"replies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [4]bool
 }
 
 // AuthorOrErr returns the Author value or an error if the edge
@@ -69,6 +76,26 @@ func (e AnswerEdges) PostOrErr() (*Post, error) {
 	return nil, &NotLoadedError{edge: "post"}
 }
 
+// ParentOrErr returns the Parent value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AnswerEdges) ParentOrErr() (*Answer, error) {
+	if e.Parent != nil {
+		return e.Parent, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: answer.Label}
+	}
+	return nil, &NotLoadedError{edge: "parent"}
+}
+
+// RepliesOrErr returns the Replies value or an error if the edge
+// was not loaded in eager-loading.
+func (e AnswerEdges) RepliesOrErr() ([]*Answer, error) {
+	if e.loadedTypes[3] {
+		return e.Replies, nil
+	}
+	return nil, &NotLoadedError{edge: "replies"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Answer) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -76,15 +103,19 @@ func (*Answer) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case answer.FieldIsSelected:
 			values[i] = new(sql.NullBool)
+		case answer.FieldDepth:
+			values[i] = new(sql.NullInt64)
 		case answer.FieldContext:
 			values[i] = new(sql.NullString)
 		case answer.FieldCreatedAt, answer.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case answer.FieldID:
 			values[i] = new(uuid.UUID)
-		case answer.ForeignKeys[0]: // post_answers
+		case answer.ForeignKeys[0]: // answer_replies
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case answer.ForeignKeys[1]: // user_answers
+		case answer.ForeignKeys[1]: // post_answers
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case answer.ForeignKeys[2]: // user_answers
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -113,6 +144,12 @@ func (_m *Answer) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Context = value.String
 			}
+		case answer.FieldDepth:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field depth", values[i])
+			} else if value.Valid {
+				_m.Depth = int(value.Int64)
+			}
 		case answer.FieldIsSelected:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field is_selected", values[i])
@@ -133,12 +170,19 @@ func (_m *Answer) assignValues(columns []string, values []any) error {
 			}
 		case answer.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field answer_replies", values[i])
+			} else if value.Valid {
+				_m.answer_replies = new(uuid.UUID)
+				*_m.answer_replies = *value.S.(*uuid.UUID)
+			}
+		case answer.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field post_answers", values[i])
 			} else if value.Valid {
 				_m.post_answers = new(uuid.UUID)
 				*_m.post_answers = *value.S.(*uuid.UUID)
 			}
-		case answer.ForeignKeys[1]:
+		case answer.ForeignKeys[2]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_answers", values[i])
 			} else if value.Valid {
@@ -168,6 +212,16 @@ func (_m *Answer) QueryPost() *PostQuery {
 	return NewAnswerClient(_m.config).QueryPost(_m)
 }
 
+// QueryParent queries the "parent" edge of the Answer entity.
+func (_m *Answer) QueryParent() *AnswerQuery {
+	return NewAnswerClient(_m.config).QueryParent(_m)
+}
+
+// QueryReplies queries the "replies" edge of the Answer entity.
+func (_m *Answer) QueryReplies() *AnswerQuery {
+	return NewAnswerClient(_m.config).QueryReplies(_m)
+}
+
 // Update returns a builder for updating this Answer.
 // Note that you need to call Answer.Unwrap() before calling this method if this Answer
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -193,6 +247,9 @@ func (_m *Answer) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("context=")
 	builder.WriteString(_m.Context)
+	builder.WriteString(", ")
+	builder.WriteString("depth=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Depth))
 	builder.WriteString(", ")
 	builder.WriteString("is_selected=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsSelected))

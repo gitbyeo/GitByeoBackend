@@ -45,6 +45,27 @@ func (_u *AnswerUpdate) SetNillableContext(v *string) *AnswerUpdate {
 	return _u
 }
 
+// SetDepth sets the "depth" field.
+func (_u *AnswerUpdate) SetDepth(v int) *AnswerUpdate {
+	_u.mutation.ResetDepth()
+	_u.mutation.SetDepth(v)
+	return _u
+}
+
+// SetNillableDepth sets the "depth" field if the given value is not nil.
+func (_u *AnswerUpdate) SetNillableDepth(v *int) *AnswerUpdate {
+	if v != nil {
+		_u.SetDepth(*v)
+	}
+	return _u
+}
+
+// AddDepth adds value to the "depth" field.
+func (_u *AnswerUpdate) AddDepth(v int) *AnswerUpdate {
+	_u.mutation.AddDepth(v)
+	return _u
+}
+
 // SetIsSelected sets the "is_selected" field.
 func (_u *AnswerUpdate) SetIsSelected(v bool) *AnswerUpdate {
 	_u.mutation.SetIsSelected(v)
@@ -101,6 +122,40 @@ func (_u *AnswerUpdate) SetPost(v *Post) *AnswerUpdate {
 	return _u.SetPostID(v.ID)
 }
 
+// SetParentID sets the "parent" edge to the Answer entity by ID.
+func (_u *AnswerUpdate) SetParentID(id uuid.UUID) *AnswerUpdate {
+	_u.mutation.SetParentID(id)
+	return _u
+}
+
+// SetNillableParentID sets the "parent" edge to the Answer entity by ID if the given value is not nil.
+func (_u *AnswerUpdate) SetNillableParentID(id *uuid.UUID) *AnswerUpdate {
+	if id != nil {
+		_u = _u.SetParentID(*id)
+	}
+	return _u
+}
+
+// SetParent sets the "parent" edge to the Answer entity.
+func (_u *AnswerUpdate) SetParent(v *Answer) *AnswerUpdate {
+	return _u.SetParentID(v.ID)
+}
+
+// AddReplyIDs adds the "replies" edge to the Answer entity by IDs.
+func (_u *AnswerUpdate) AddReplyIDs(ids ...uuid.UUID) *AnswerUpdate {
+	_u.mutation.AddReplyIDs(ids...)
+	return _u
+}
+
+// AddReplies adds the "replies" edges to the Answer entity.
+func (_u *AnswerUpdate) AddReplies(v ...*Answer) *AnswerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddReplyIDs(ids...)
+}
+
 // Mutation returns the AnswerMutation object of the builder.
 func (_u *AnswerUpdate) Mutation() *AnswerMutation {
 	return _u.mutation
@@ -116,6 +171,33 @@ func (_u *AnswerUpdate) ClearAuthor() *AnswerUpdate {
 func (_u *AnswerUpdate) ClearPost() *AnswerUpdate {
 	_u.mutation.ClearPost()
 	return _u
+}
+
+// ClearParent clears the "parent" edge to the Answer entity.
+func (_u *AnswerUpdate) ClearParent() *AnswerUpdate {
+	_u.mutation.ClearParent()
+	return _u
+}
+
+// ClearReplies clears all "replies" edges to the Answer entity.
+func (_u *AnswerUpdate) ClearReplies() *AnswerUpdate {
+	_u.mutation.ClearReplies()
+	return _u
+}
+
+// RemoveReplyIDs removes the "replies" edge to Answer entities by IDs.
+func (_u *AnswerUpdate) RemoveReplyIDs(ids ...uuid.UUID) *AnswerUpdate {
+	_u.mutation.RemoveReplyIDs(ids...)
+	return _u
+}
+
+// RemoveReplies removes "replies" edges to Answer entities.
+func (_u *AnswerUpdate) RemoveReplies(v ...*Answer) *AnswerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveReplyIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -185,6 +267,12 @@ func (_u *AnswerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Context(); ok {
 		_spec.SetField(answer.FieldContext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Depth(); ok {
+		_spec.SetField(answer.FieldDepth, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDepth(); ok {
+		_spec.AddField(answer.FieldDepth, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.IsSelected(); ok {
 		_spec.SetField(answer.FieldIsSelected, field.TypeBool, value)
 	}
@@ -252,6 +340,80 @@ func (_u *AnswerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ParentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   answer.ParentTable,
+			Columns: []string{answer.ParentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ParentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   answer.ParentTable,
+			Columns: []string{answer.ParentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RepliesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRepliesIDs(); len(nodes) > 0 && !_u.mutation.RepliesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RepliesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{answer.Label}
@@ -283,6 +445,27 @@ func (_u *AnswerUpdateOne) SetNillableContext(v *string) *AnswerUpdateOne {
 	if v != nil {
 		_u.SetContext(*v)
 	}
+	return _u
+}
+
+// SetDepth sets the "depth" field.
+func (_u *AnswerUpdateOne) SetDepth(v int) *AnswerUpdateOne {
+	_u.mutation.ResetDepth()
+	_u.mutation.SetDepth(v)
+	return _u
+}
+
+// SetNillableDepth sets the "depth" field if the given value is not nil.
+func (_u *AnswerUpdateOne) SetNillableDepth(v *int) *AnswerUpdateOne {
+	if v != nil {
+		_u.SetDepth(*v)
+	}
+	return _u
+}
+
+// AddDepth adds value to the "depth" field.
+func (_u *AnswerUpdateOne) AddDepth(v int) *AnswerUpdateOne {
+	_u.mutation.AddDepth(v)
 	return _u
 }
 
@@ -342,6 +525,40 @@ func (_u *AnswerUpdateOne) SetPost(v *Post) *AnswerUpdateOne {
 	return _u.SetPostID(v.ID)
 }
 
+// SetParentID sets the "parent" edge to the Answer entity by ID.
+func (_u *AnswerUpdateOne) SetParentID(id uuid.UUID) *AnswerUpdateOne {
+	_u.mutation.SetParentID(id)
+	return _u
+}
+
+// SetNillableParentID sets the "parent" edge to the Answer entity by ID if the given value is not nil.
+func (_u *AnswerUpdateOne) SetNillableParentID(id *uuid.UUID) *AnswerUpdateOne {
+	if id != nil {
+		_u = _u.SetParentID(*id)
+	}
+	return _u
+}
+
+// SetParent sets the "parent" edge to the Answer entity.
+func (_u *AnswerUpdateOne) SetParent(v *Answer) *AnswerUpdateOne {
+	return _u.SetParentID(v.ID)
+}
+
+// AddReplyIDs adds the "replies" edge to the Answer entity by IDs.
+func (_u *AnswerUpdateOne) AddReplyIDs(ids ...uuid.UUID) *AnswerUpdateOne {
+	_u.mutation.AddReplyIDs(ids...)
+	return _u
+}
+
+// AddReplies adds the "replies" edges to the Answer entity.
+func (_u *AnswerUpdateOne) AddReplies(v ...*Answer) *AnswerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddReplyIDs(ids...)
+}
+
 // Mutation returns the AnswerMutation object of the builder.
 func (_u *AnswerUpdateOne) Mutation() *AnswerMutation {
 	return _u.mutation
@@ -357,6 +574,33 @@ func (_u *AnswerUpdateOne) ClearAuthor() *AnswerUpdateOne {
 func (_u *AnswerUpdateOne) ClearPost() *AnswerUpdateOne {
 	_u.mutation.ClearPost()
 	return _u
+}
+
+// ClearParent clears the "parent" edge to the Answer entity.
+func (_u *AnswerUpdateOne) ClearParent() *AnswerUpdateOne {
+	_u.mutation.ClearParent()
+	return _u
+}
+
+// ClearReplies clears all "replies" edges to the Answer entity.
+func (_u *AnswerUpdateOne) ClearReplies() *AnswerUpdateOne {
+	_u.mutation.ClearReplies()
+	return _u
+}
+
+// RemoveReplyIDs removes the "replies" edge to Answer entities by IDs.
+func (_u *AnswerUpdateOne) RemoveReplyIDs(ids ...uuid.UUID) *AnswerUpdateOne {
+	_u.mutation.RemoveReplyIDs(ids...)
+	return _u
+}
+
+// RemoveReplies removes "replies" edges to Answer entities.
+func (_u *AnswerUpdateOne) RemoveReplies(v ...*Answer) *AnswerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveReplyIDs(ids...)
 }
 
 // Where appends a list predicates to the AnswerUpdate builder.
@@ -456,6 +700,12 @@ func (_u *AnswerUpdateOne) sqlSave(ctx context.Context) (_node *Answer, err erro
 	if value, ok := _u.mutation.Context(); ok {
 		_spec.SetField(answer.FieldContext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Depth(); ok {
+		_spec.SetField(answer.FieldDepth, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDepth(); ok {
+		_spec.AddField(answer.FieldDepth, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.IsSelected(); ok {
 		_spec.SetField(answer.FieldIsSelected, field.TypeBool, value)
 	}
@@ -516,6 +766,80 @@ func (_u *AnswerUpdateOne) sqlSave(ctx context.Context) (_node *Answer, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ParentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   answer.ParentTable,
+			Columns: []string{answer.ParentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ParentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   answer.ParentTable,
+			Columns: []string{answer.ParentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RepliesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRepliesIDs(); len(nodes) > 0 && !_u.mutation.RepliesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RepliesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   answer.RepliesTable,
+			Columns: []string{answer.RepliesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

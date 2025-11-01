@@ -17,12 +17,20 @@ const (
 	FieldID = "id"
 	// FieldContext holds the string denoting the context field in the database.
 	FieldContext = "context"
+	// FieldCommitMessage holds the string denoting the commit_message field in the database.
+	FieldCommitMessage = "commit_message"
+	// FieldRepositoryName holds the string denoting the repository_name field in the database.
+	FieldRepositoryName = "repository_name"
+	// FieldBranchName holds the string denoting the branch_name field in the database.
+	FieldBranchName = "branch_name"
 	// FieldAdditions holds the string denoting the additions field in the database.
 	FieldAdditions = "additions"
 	// FieldDeletions holds the string denoting the deletions field in the database.
 	FieldDeletions = "deletions"
 	// FieldIsPublic holds the string denoting the is_public field in the database.
 	FieldIsPublic = "is_public"
+	// FieldGithubCreatedAt holds the string denoting the github_created_at field in the database.
+	FieldGithubCreatedAt = "github_created_at"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// EdgeUser holds the string denoting the user edge name in mutations.
@@ -60,9 +68,13 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldContext,
+	FieldCommitMessage,
+	FieldRepositoryName,
+	FieldBranchName,
 	FieldAdditions,
 	FieldDeletions,
 	FieldIsPublic,
+	FieldGithubCreatedAt,
 	FieldCreatedAt,
 }
 
@@ -90,6 +102,10 @@ func ValidColumn(column string) bool {
 var (
 	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	ContextValidator func(string) error
+	// RepositoryNameValidator is a validator for the "repository_name" field. It is called by the builders before save.
+	RepositoryNameValidator func(string) error
+	// BranchNameValidator is a validator for the "branch_name" field. It is called by the builders before save.
+	BranchNameValidator func(string) error
 	// AdditionsValidator is a validator for the "additions" field. It is called by the builders before save.
 	AdditionsValidator func(int) error
 	// DeletionsValidator is a validator for the "deletions" field. It is called by the builders before save.
@@ -115,6 +131,21 @@ func ByContext(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContext, opts...).ToFunc()
 }
 
+// ByCommitMessage orders the results by the commit_message field.
+func ByCommitMessage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCommitMessage, opts...).ToFunc()
+}
+
+// ByRepositoryName orders the results by the repository_name field.
+func ByRepositoryName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRepositoryName, opts...).ToFunc()
+}
+
+// ByBranchName orders the results by the branch_name field.
+func ByBranchName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBranchName, opts...).ToFunc()
+}
+
 // ByAdditions orders the results by the additions field.
 func ByAdditions(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAdditions, opts...).ToFunc()
@@ -128,6 +159,11 @@ func ByDeletions(opts ...sql.OrderTermOption) OrderOption {
 // ByIsPublic orders the results by the is_public field.
 func ByIsPublic(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIsPublic, opts...).ToFunc()
+}
+
+// ByGithubCreatedAt orders the results by the github_created_at field.
+func ByGithubCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGithubCreatedAt, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

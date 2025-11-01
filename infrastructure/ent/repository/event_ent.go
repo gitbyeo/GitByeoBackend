@@ -39,6 +39,47 @@ func (r *eventRepoEnt) GetByEventID(ctx context.Context, eventID string) (*entit
 	return &entity.Event{Event: *e}, nil
 }
 
+func (r *eventRepoEnt) GetPushEventList(ctx context.Context) ([]*entity.Event, error) {
+	entEvents, err := r.client.Event.Query().
+		Where(
+			event.TypeEQ("PushEvent"),
+		).WithActor().WithRepo().
+		All(ctx)
+
+	if err != nil {
+		return nil, err
+	}
+
+	events := make([]*entity.Event, len(entEvents))
+	for i, e := range entEvents {
+		events[i] = &entity.Event{Event: *e}
+	}
+
+	return events, nil
+}
+
+func (r *eventRepoEnt) GetPushEventListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Event, error) {
+	entEvents, err := r.client.Event.Query().
+		Where(
+			event.TypeEQ("PushEvent"),
+			event.HasActorWith(
+				user.IDEQ(*userID),
+			),
+		).
+		All(ctx)
+
+	if err != nil {
+		return nil, err
+	}
+
+	events := make([]*entity.Event, len(entEvents))
+	for i, e := range entEvents {
+		events[i] = &entity.Event{Event: *e}
+	}
+
+	return events, nil
+}
+
 func (r *eventRepoEnt) List(ctx context.Context) ([]*entity.Event, error) {
 	entEvents, err := r.client.Event.Query().WithActor().WithRepo().All(ctx)
 	if err != nil {

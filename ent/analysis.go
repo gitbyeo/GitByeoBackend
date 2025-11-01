@@ -22,12 +22,20 @@ type Analysis struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// Context holds the value of the "context" field.
 	Context string `json:"context,omitempty"`
+	// CommitMessage holds the value of the "commit_message" field.
+	CommitMessage string `json:"commit_message,omitempty"`
+	// RepositoryName holds the value of the "repository_name" field.
+	RepositoryName string `json:"repository_name,omitempty"`
+	// BranchName holds the value of the "branch_name" field.
+	BranchName string `json:"branch_name,omitempty"`
 	// Additions holds the value of the "additions" field.
 	Additions int `json:"additions,omitempty"`
 	// Deletions holds the value of the "deletions" field.
 	Deletions int `json:"deletions,omitempty"`
 	// IsPublic holds the value of the "is_public" field.
 	IsPublic bool `json:"is_public,omitempty"`
+	// GithubCreatedAt holds the value of the "github_created_at" field.
+	GithubCreatedAt time.Time `json:"github_created_at,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -90,9 +98,9 @@ func (*Analysis) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case analysis.FieldAdditions, analysis.FieldDeletions:
 			values[i] = new(sql.NullInt64)
-		case analysis.FieldContext:
+		case analysis.FieldContext, analysis.FieldCommitMessage, analysis.FieldRepositoryName, analysis.FieldBranchName:
 			values[i] = new(sql.NullString)
-		case analysis.FieldCreatedAt:
+		case analysis.FieldGithubCreatedAt, analysis.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case analysis.FieldID:
 			values[i] = new(uuid.UUID)
@@ -125,6 +133,24 @@ func (_m *Analysis) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Context = value.String
 			}
+		case analysis.FieldCommitMessage:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field commit_message", values[i])
+			} else if value.Valid {
+				_m.CommitMessage = value.String
+			}
+		case analysis.FieldRepositoryName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field repository_name", values[i])
+			} else if value.Valid {
+				_m.RepositoryName = value.String
+			}
+		case analysis.FieldBranchName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field branch_name", values[i])
+			} else if value.Valid {
+				_m.BranchName = value.String
+			}
 		case analysis.FieldAdditions:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field additions", values[i])
@@ -142,6 +168,12 @@ func (_m *Analysis) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field is_public", values[i])
 			} else if value.Valid {
 				_m.IsPublic = value.Bool
+			}
+		case analysis.FieldGithubCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field github_created_at", values[i])
+			} else if value.Valid {
+				_m.GithubCreatedAt = value.Time
 			}
 		case analysis.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -210,6 +242,15 @@ func (_m *Analysis) String() string {
 	builder.WriteString("context=")
 	builder.WriteString(_m.Context)
 	builder.WriteString(", ")
+	builder.WriteString("commit_message=")
+	builder.WriteString(_m.CommitMessage)
+	builder.WriteString(", ")
+	builder.WriteString("repository_name=")
+	builder.WriteString(_m.RepositoryName)
+	builder.WriteString(", ")
+	builder.WriteString("branch_name=")
+	builder.WriteString(_m.BranchName)
+	builder.WriteString(", ")
 	builder.WriteString("additions=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Additions))
 	builder.WriteString(", ")
@@ -218,6 +259,9 @@ func (_m *Analysis) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("is_public=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsPublic))
+	builder.WriteString(", ")
+	builder.WriteString("github_created_at=")
+	builder.WriteString(_m.GithubCreatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

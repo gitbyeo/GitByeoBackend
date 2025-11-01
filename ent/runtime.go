@@ -30,20 +30,28 @@ func init() {
 	analysisDescContext := analysisFields[1].Descriptor()
 	// analysis.ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	analysis.ContextValidator = analysisDescContext.Validators[0].(func(string) error)
+	// analysisDescRepositoryName is the schema descriptor for repository_name field.
+	analysisDescRepositoryName := analysisFields[3].Descriptor()
+	// analysis.RepositoryNameValidator is a validator for the "repository_name" field. It is called by the builders before save.
+	analysis.RepositoryNameValidator = analysisDescRepositoryName.Validators[0].(func(string) error)
+	// analysisDescBranchName is the schema descriptor for branch_name field.
+	analysisDescBranchName := analysisFields[4].Descriptor()
+	// analysis.BranchNameValidator is a validator for the "branch_name" field. It is called by the builders before save.
+	analysis.BranchNameValidator = analysisDescBranchName.Validators[0].(func(string) error)
 	// analysisDescAdditions is the schema descriptor for additions field.
-	analysisDescAdditions := analysisFields[2].Descriptor()
+	analysisDescAdditions := analysisFields[5].Descriptor()
 	// analysis.AdditionsValidator is a validator for the "additions" field. It is called by the builders before save.
 	analysis.AdditionsValidator = analysisDescAdditions.Validators[0].(func(int) error)
 	// analysisDescDeletions is the schema descriptor for deletions field.
-	analysisDescDeletions := analysisFields[3].Descriptor()
+	analysisDescDeletions := analysisFields[6].Descriptor()
 	// analysis.DeletionsValidator is a validator for the "deletions" field. It is called by the builders before save.
 	analysis.DeletionsValidator = analysisDescDeletions.Validators[0].(func(int) error)
 	// analysisDescIsPublic is the schema descriptor for is_public field.
-	analysisDescIsPublic := analysisFields[4].Descriptor()
+	analysisDescIsPublic := analysisFields[7].Descriptor()
 	// analysis.DefaultIsPublic holds the default value on creation for the is_public field.
 	analysis.DefaultIsPublic = analysisDescIsPublic.Default.(bool)
 	// analysisDescCreatedAt is the schema descriptor for created_at field.
-	analysisDescCreatedAt := analysisFields[5].Descriptor()
+	analysisDescCreatedAt := analysisFields[9].Descriptor()
 	// analysis.DefaultCreatedAt holds the default value on creation for the created_at field.
 	analysis.DefaultCreatedAt = analysisDescCreatedAt.Default.(func() time.Time)
 	// analysisDescID is the schema descriptor for id field.
@@ -56,16 +64,20 @@ func init() {
 	answerDescContext := answerFields[1].Descriptor()
 	// answer.ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	answer.ContextValidator = answerDescContext.Validators[0].(func(string) error)
+	// answerDescDepth is the schema descriptor for depth field.
+	answerDescDepth := answerFields[2].Descriptor()
+	// answer.DefaultDepth holds the default value on creation for the depth field.
+	answer.DefaultDepth = answerDescDepth.Default.(int)
 	// answerDescIsSelected is the schema descriptor for is_selected field.
-	answerDescIsSelected := answerFields[2].Descriptor()
+	answerDescIsSelected := answerFields[3].Descriptor()
 	// answer.DefaultIsSelected holds the default value on creation for the is_selected field.
 	answer.DefaultIsSelected = answerDescIsSelected.Default.(bool)
 	// answerDescCreatedAt is the schema descriptor for created_at field.
-	answerDescCreatedAt := answerFields[3].Descriptor()
+	answerDescCreatedAt := answerFields[4].Descriptor()
 	// answer.DefaultCreatedAt holds the default value on creation for the created_at field.
 	answer.DefaultCreatedAt = answerDescCreatedAt.Default.(func() time.Time)
 	// answerDescUpdatedAt is the schema descriptor for updated_at field.
-	answerDescUpdatedAt := answerFields[4].Descriptor()
+	answerDescUpdatedAt := answerFields[5].Descriptor()
 	// answer.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	answer.DefaultUpdatedAt = answerDescUpdatedAt.Default.(func() time.Time)
 	// answer.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

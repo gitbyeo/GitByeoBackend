@@ -18,6 +18,7 @@ func (Answer) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
 		field.String("context").NotEmpty(),
+		field.Int("depth").Default(0),
 		field.Bool("is_selected").Default(false),
 		field.Time("created_at").Default(time.Now),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
@@ -35,5 +36,11 @@ func (Answer) Edges() []ent.Edge {
 			Ref("answers").
 			Unique().
 			Required(),
+
+		edge.From("parent", Answer.Type).
+			Ref("replies").
+			Unique(),
+
+		edge.To("replies", Answer.Type),
 	}
 }

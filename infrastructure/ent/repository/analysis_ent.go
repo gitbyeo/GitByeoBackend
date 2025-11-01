@@ -104,6 +104,10 @@ func (r *AnalysisRepo) Create(ctx context.Context, anal *entity.Analysis, eventI
 		SetAdditions(anal.Additions).
 		SetDeletions(anal.Deletions).
 		SetIsPublic(anal.IsPublic).
+		SetCommitMessage(anal.CommitMessage).
+		SetGithubCreatedAt(anal.GithubCreatedAt).
+		SetBranchName(anal.BranchName).
+		SetRepositoryName(anal.RepositoryName).
 		SetEvent(e).
 		SetUserID(*userID).
 		OnConflictColumns(

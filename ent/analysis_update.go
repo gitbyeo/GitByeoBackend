@@ -46,6 +46,48 @@ func (_u *AnalysisUpdate) SetNillableContext(v *string) *AnalysisUpdate {
 	return _u
 }
 
+// SetCommitMessage sets the "commit_message" field.
+func (_u *AnalysisUpdate) SetCommitMessage(v string) *AnalysisUpdate {
+	_u.mutation.SetCommitMessage(v)
+	return _u
+}
+
+// SetNillableCommitMessage sets the "commit_message" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableCommitMessage(v *string) *AnalysisUpdate {
+	if v != nil {
+		_u.SetCommitMessage(*v)
+	}
+	return _u
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (_u *AnalysisUpdate) SetRepositoryName(v string) *AnalysisUpdate {
+	_u.mutation.SetRepositoryName(v)
+	return _u
+}
+
+// SetNillableRepositoryName sets the "repository_name" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableRepositoryName(v *string) *AnalysisUpdate {
+	if v != nil {
+		_u.SetRepositoryName(*v)
+	}
+	return _u
+}
+
+// SetBranchName sets the "branch_name" field.
+func (_u *AnalysisUpdate) SetBranchName(v string) *AnalysisUpdate {
+	_u.mutation.SetBranchName(v)
+	return _u
+}
+
+// SetNillableBranchName sets the "branch_name" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableBranchName(v *string) *AnalysisUpdate {
+	if v != nil {
+		_u.SetBranchName(*v)
+	}
+	return _u
+}
+
 // SetAdditions sets the "additions" field.
 func (_u *AnalysisUpdate) SetAdditions(v int) *AnalysisUpdate {
 	_u.mutation.ResetAdditions()
@@ -98,6 +140,20 @@ func (_u *AnalysisUpdate) SetIsPublic(v bool) *AnalysisUpdate {
 func (_u *AnalysisUpdate) SetNillableIsPublic(v *bool) *AnalysisUpdate {
 	if v != nil {
 		_u.SetIsPublic(*v)
+	}
+	return _u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_u *AnalysisUpdate) SetGithubCreatedAt(v time.Time) *AnalysisUpdate {
+	_u.mutation.SetGithubCreatedAt(v)
+	return _u
+}
+
+// SetNillableGithubCreatedAt sets the "github_created_at" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableGithubCreatedAt(v *time.Time) *AnalysisUpdate {
+	if v != nil {
+		_u.SetGithubCreatedAt(*v)
 	}
 	return _u
 }
@@ -225,6 +281,16 @@ func (_u *AnalysisUpdate) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Analysis.context": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RepositoryName(); ok {
+		if err := analysis.RepositoryNameValidator(v); err != nil {
+			return &ValidationError{Name: "repository_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.repository_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.BranchName(); ok {
+		if err := analysis.BranchNameValidator(v); err != nil {
+			return &ValidationError{Name: "branch_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.branch_name": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Additions(); ok {
 		if err := analysis.AdditionsValidator(v); err != nil {
 			return &ValidationError{Name: "additions", err: fmt.Errorf(`ent: validator failed for field "Analysis.additions": %w`, err)}
@@ -259,6 +325,15 @@ func (_u *AnalysisUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Context(); ok {
 		_spec.SetField(analysis.FieldContext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.CommitMessage(); ok {
+		_spec.SetField(analysis.FieldCommitMessage, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RepositoryName(); ok {
+		_spec.SetField(analysis.FieldRepositoryName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.BranchName(); ok {
+		_spec.SetField(analysis.FieldBranchName, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Additions(); ok {
 		_spec.SetField(analysis.FieldAdditions, field.TypeInt, value)
 	}
@@ -273,6 +348,9 @@ func (_u *AnalysisUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.IsPublic(); ok {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(analysis.FieldCreatedAt, field.TypeTime, value)
@@ -414,6 +492,48 @@ func (_u *AnalysisUpdateOne) SetNillableContext(v *string) *AnalysisUpdateOne {
 	return _u
 }
 
+// SetCommitMessage sets the "commit_message" field.
+func (_u *AnalysisUpdateOne) SetCommitMessage(v string) *AnalysisUpdateOne {
+	_u.mutation.SetCommitMessage(v)
+	return _u
+}
+
+// SetNillableCommitMessage sets the "commit_message" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableCommitMessage(v *string) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetCommitMessage(*v)
+	}
+	return _u
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (_u *AnalysisUpdateOne) SetRepositoryName(v string) *AnalysisUpdateOne {
+	_u.mutation.SetRepositoryName(v)
+	return _u
+}
+
+// SetNillableRepositoryName sets the "repository_name" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableRepositoryName(v *string) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetRepositoryName(*v)
+	}
+	return _u
+}
+
+// SetBranchName sets the "branch_name" field.
+func (_u *AnalysisUpdateOne) SetBranchName(v string) *AnalysisUpdateOne {
+	_u.mutation.SetBranchName(v)
+	return _u
+}
+
+// SetNillableBranchName sets the "branch_name" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableBranchName(v *string) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetBranchName(*v)
+	}
+	return _u
+}
+
 // SetAdditions sets the "additions" field.
 func (_u *AnalysisUpdateOne) SetAdditions(v int) *AnalysisUpdateOne {
 	_u.mutation.ResetAdditions()
@@ -466,6 +586,20 @@ func (_u *AnalysisUpdateOne) SetIsPublic(v bool) *AnalysisUpdateOne {
 func (_u *AnalysisUpdateOne) SetNillableIsPublic(v *bool) *AnalysisUpdateOne {
 	if v != nil {
 		_u.SetIsPublic(*v)
+	}
+	return _u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_u *AnalysisUpdateOne) SetGithubCreatedAt(v time.Time) *AnalysisUpdateOne {
+	_u.mutation.SetGithubCreatedAt(v)
+	return _u
+}
+
+// SetNillableGithubCreatedAt sets the "github_created_at" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableGithubCreatedAt(v *time.Time) *AnalysisUpdateOne {
+	if v != nil {
+		_u.SetGithubCreatedAt(*v)
 	}
 	return _u
 }
@@ -606,6 +740,16 @@ func (_u *AnalysisUpdateOne) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Analysis.context": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RepositoryName(); ok {
+		if err := analysis.RepositoryNameValidator(v); err != nil {
+			return &ValidationError{Name: "repository_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.repository_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.BranchName(); ok {
+		if err := analysis.BranchNameValidator(v); err != nil {
+			return &ValidationError{Name: "branch_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.branch_name": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Additions(); ok {
 		if err := analysis.AdditionsValidator(v); err != nil {
 			return &ValidationError{Name: "additions", err: fmt.Errorf(`ent: validator failed for field "Analysis.additions": %w`, err)}
@@ -657,6 +801,15 @@ func (_u *AnalysisUpdateOne) sqlSave(ctx context.Context) (_node *Analysis, err 
 	if value, ok := _u.mutation.Context(); ok {
 		_spec.SetField(analysis.FieldContext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.CommitMessage(); ok {
+		_spec.SetField(analysis.FieldCommitMessage, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.RepositoryName(); ok {
+		_spec.SetField(analysis.FieldRepositoryName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.BranchName(); ok {
+		_spec.SetField(analysis.FieldBranchName, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Additions(); ok {
 		_spec.SetField(analysis.FieldAdditions, field.TypeInt, value)
 	}
@@ -671,6 +824,9 @@ func (_u *AnalysisUpdateOne) sqlSave(ctx context.Context) (_node *Analysis, err 
 	}
 	if value, ok := _u.mutation.IsPublic(); ok {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(analysis.FieldCreatedAt, field.TypeTime, value)
