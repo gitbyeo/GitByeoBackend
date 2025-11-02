@@ -53,9 +53,11 @@ type AnalysisEdges struct {
 	Event *Event `json:"event,omitempty"`
 	// Files holds the value of the files edge.
 	Files []*CommitFile `json:"files,omitempty"`
+	// Feedback holds the value of the feedback edge.
+	Feedback []*Feedback `json:"feedback,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // UserOrErr returns the User value or an error if the edge
@@ -87,6 +89,15 @@ func (e AnalysisEdges) FilesOrErr() ([]*CommitFile, error) {
 		return e.Files, nil
 	}
 	return nil, &NotLoadedError{edge: "files"}
+}
+
+// FeedbackOrErr returns the Feedback value or an error if the edge
+// was not loaded in eager-loading.
+func (e AnalysisEdges) FeedbackOrErr() ([]*Feedback, error) {
+	if e.loadedTypes[3] {
+		return e.Feedback, nil
+	}
+	return nil, &NotLoadedError{edge: "feedback"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -214,6 +225,11 @@ func (_m *Analysis) QueryEvent() *EventQuery {
 // QueryFiles queries the "files" edge of the Analysis entity.
 func (_m *Analysis) QueryFiles() *CommitFileQuery {
 	return NewAnalysisClient(_m.config).QueryFiles(_m)
+}
+
+// QueryFeedback queries the "feedback" edge of the Analysis entity.
+func (_m *Analysis) QueryFeedback() *FeedbackQuery {
+	return NewAnalysisClient(_m.config).QueryFeedback(_m)
 }
 
 // Update returns a builder for updating this Analysis.

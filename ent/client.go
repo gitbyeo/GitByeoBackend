@@ -452,6 +452,22 @@ func (c *AnalysisClient) QueryFiles(_m *Analysis) *CommitFileQuery {
 	return query
 }
 
+// QueryFeedback queries the feedback edge of a Analysis.
+func (c *AnalysisClient) QueryFeedback(_m *Analysis) *FeedbackQuery {
+	query := (&FeedbackClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, id),
+			sqlgraph.To(feedback.Table, feedback.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, analysis.FeedbackTable, analysis.FeedbackColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *AnalysisClient) Hooks() []Hook {
 	return c.hooks.Analysis
@@ -1293,15 +1309,15 @@ func (c *FeedbackClient) QueryAuthor(_m *Feedback) *UserQuery {
 	return query
 }
 
-// QueryRef queries the ref edge of a Feedback.
-func (c *FeedbackClient) QueryRef(_m *Feedback) *FeedbackQuery {
+// QueryParent queries the parent edge of a Feedback.
+func (c *FeedbackClient) QueryParent(_m *Feedback) *FeedbackQuery {
 	query := (&FeedbackClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(feedback.Table, feedback.FieldID, id),
 			sqlgraph.To(feedback.Table, feedback.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, feedback.RefTable, feedback.RefColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, feedback.ParentTable, feedback.ParentColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1309,15 +1325,31 @@ func (c *FeedbackClient) QueryRef(_m *Feedback) *FeedbackQuery {
 	return query
 }
 
-// QueryRecomment queries the recomment edge of a Feedback.
-func (c *FeedbackClient) QueryRecomment(_m *Feedback) *FeedbackQuery {
+// QueryReplies queries the replies edge of a Feedback.
+func (c *FeedbackClient) QueryReplies(_m *Feedback) *FeedbackQuery {
 	query := (&FeedbackClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(feedback.Table, feedback.FieldID, id),
 			sqlgraph.To(feedback.Table, feedback.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, feedback.RecommentTable, feedback.RecommentColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, feedback.RepliesTable, feedback.RepliesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAnalysis queries the analysis edge of a Feedback.
+func (c *FeedbackClient) QueryAnalysis(_m *Feedback) *AnalysisQuery {
+	query := (&AnalysisClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(feedback.Table, feedback.FieldID, id),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, feedback.AnalysisTable, feedback.AnalysisColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

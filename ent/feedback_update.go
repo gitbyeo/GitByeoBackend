@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -43,6 +44,27 @@ func (_u *FeedbackUpdate) SetNillableContext(v *string) *FeedbackUpdate {
 	return _u
 }
 
+// SetDepth sets the "depth" field.
+func (_u *FeedbackUpdate) SetDepth(v int) *FeedbackUpdate {
+	_u.mutation.ResetDepth()
+	_u.mutation.SetDepth(v)
+	return _u
+}
+
+// SetNillableDepth sets the "depth" field if the given value is not nil.
+func (_u *FeedbackUpdate) SetNillableDepth(v *int) *FeedbackUpdate {
+	if v != nil {
+		_u.SetDepth(*v)
+	}
+	return _u
+}
+
+// AddDepth adds value to the "depth" field.
+func (_u *FeedbackUpdate) AddDepth(v int) *FeedbackUpdate {
+	_u.mutation.AddDepth(v)
+	return _u
+}
+
 // SetAuthorID sets the "author" edge to the User entity by ID.
 func (_u *FeedbackUpdate) SetAuthorID(id uuid.UUID) *FeedbackUpdate {
 	_u.mutation.SetAuthorID(id)
@@ -54,38 +76,49 @@ func (_u *FeedbackUpdate) SetAuthor(v *User) *FeedbackUpdate {
 	return _u.SetAuthorID(v.ID)
 }
 
-// SetRefID sets the "ref" edge to the Feedback entity by ID.
-func (_u *FeedbackUpdate) SetRefID(id uuid.UUID) *FeedbackUpdate {
-	_u.mutation.SetRefID(id)
+// SetParentID sets the "parent" edge to the Feedback entity by ID.
+func (_u *FeedbackUpdate) SetParentID(id uuid.UUID) *FeedbackUpdate {
+	_u.mutation.SetParentID(id)
 	return _u
 }
 
-// SetNillableRefID sets the "ref" edge to the Feedback entity by ID if the given value is not nil.
-func (_u *FeedbackUpdate) SetNillableRefID(id *uuid.UUID) *FeedbackUpdate {
+// SetNillableParentID sets the "parent" edge to the Feedback entity by ID if the given value is not nil.
+func (_u *FeedbackUpdate) SetNillableParentID(id *uuid.UUID) *FeedbackUpdate {
 	if id != nil {
-		_u = _u.SetRefID(*id)
+		_u = _u.SetParentID(*id)
 	}
 	return _u
 }
 
-// SetRef sets the "ref" edge to the Feedback entity.
-func (_u *FeedbackUpdate) SetRef(v *Feedback) *FeedbackUpdate {
-	return _u.SetRefID(v.ID)
+// SetParent sets the "parent" edge to the Feedback entity.
+func (_u *FeedbackUpdate) SetParent(v *Feedback) *FeedbackUpdate {
+	return _u.SetParentID(v.ID)
 }
 
-// AddRecommentIDs adds the "recomment" edge to the Feedback entity by IDs.
-func (_u *FeedbackUpdate) AddRecommentIDs(ids ...uuid.UUID) *FeedbackUpdate {
-	_u.mutation.AddRecommentIDs(ids...)
+// AddReplyIDs adds the "replies" edge to the Feedback entity by IDs.
+func (_u *FeedbackUpdate) AddReplyIDs(ids ...uuid.UUID) *FeedbackUpdate {
+	_u.mutation.AddReplyIDs(ids...)
 	return _u
 }
 
-// AddRecomment adds the "recomment" edges to the Feedback entity.
-func (_u *FeedbackUpdate) AddRecomment(v ...*Feedback) *FeedbackUpdate {
+// AddReplies adds the "replies" edges to the Feedback entity.
+func (_u *FeedbackUpdate) AddReplies(v ...*Feedback) *FeedbackUpdate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddRecommentIDs(ids...)
+	return _u.AddReplyIDs(ids...)
+}
+
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by ID.
+func (_u *FeedbackUpdate) SetAnalysisID(id uuid.UUID) *FeedbackUpdate {
+	_u.mutation.SetAnalysisID(id)
+	return _u
+}
+
+// SetAnalysis sets the "analysis" edge to the Analysis entity.
+func (_u *FeedbackUpdate) SetAnalysis(v *Analysis) *FeedbackUpdate {
+	return _u.SetAnalysisID(v.ID)
 }
 
 // Mutation returns the FeedbackMutation object of the builder.
@@ -99,31 +132,37 @@ func (_u *FeedbackUpdate) ClearAuthor() *FeedbackUpdate {
 	return _u
 }
 
-// ClearRef clears the "ref" edge to the Feedback entity.
-func (_u *FeedbackUpdate) ClearRef() *FeedbackUpdate {
-	_u.mutation.ClearRef()
+// ClearParent clears the "parent" edge to the Feedback entity.
+func (_u *FeedbackUpdate) ClearParent() *FeedbackUpdate {
+	_u.mutation.ClearParent()
 	return _u
 }
 
-// ClearRecomment clears all "recomment" edges to the Feedback entity.
-func (_u *FeedbackUpdate) ClearRecomment() *FeedbackUpdate {
-	_u.mutation.ClearRecomment()
+// ClearReplies clears all "replies" edges to the Feedback entity.
+func (_u *FeedbackUpdate) ClearReplies() *FeedbackUpdate {
+	_u.mutation.ClearReplies()
 	return _u
 }
 
-// RemoveRecommentIDs removes the "recomment" edge to Feedback entities by IDs.
-func (_u *FeedbackUpdate) RemoveRecommentIDs(ids ...uuid.UUID) *FeedbackUpdate {
-	_u.mutation.RemoveRecommentIDs(ids...)
+// RemoveReplyIDs removes the "replies" edge to Feedback entities by IDs.
+func (_u *FeedbackUpdate) RemoveReplyIDs(ids ...uuid.UUID) *FeedbackUpdate {
+	_u.mutation.RemoveReplyIDs(ids...)
 	return _u
 }
 
-// RemoveRecomment removes "recomment" edges to Feedback entities.
-func (_u *FeedbackUpdate) RemoveRecomment(v ...*Feedback) *FeedbackUpdate {
+// RemoveReplies removes "replies" edges to Feedback entities.
+func (_u *FeedbackUpdate) RemoveReplies(v ...*Feedback) *FeedbackUpdate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveRecommentIDs(ids...)
+	return _u.RemoveReplyIDs(ids...)
+}
+
+// ClearAnalysis clears the "analysis" edge to the Analysis entity.
+func (_u *FeedbackUpdate) ClearAnalysis() *FeedbackUpdate {
+	_u.mutation.ClearAnalysis()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -160,8 +199,16 @@ func (_u *FeedbackUpdate) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Feedback.context": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Depth(); ok {
+		if err := feedback.DepthValidator(v); err != nil {
+			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Feedback.depth": %w`, err)}
+		}
+	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Feedback.author"`)
+	}
+	if _u.mutation.AnalysisCleared() && len(_u.mutation.AnalysisIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Feedback.analysis"`)
 	}
 	return nil
 }
@@ -180,6 +227,12 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Context(); ok {
 		_spec.SetField(feedback.FieldContext, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Depth(); ok {
+		_spec.SetField(feedback.FieldDepth, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDepth(); ok {
+		_spec.AddField(feedback.FieldDepth, field.TypeInt, value)
 	}
 	if _u.mutation.AuthorCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -210,12 +263,12 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.RefCleared() {
+	if _u.mutation.ParentCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   feedback.RefTable,
-			Columns: []string{feedback.RefColumn},
+			Table:   feedback.ParentTable,
+			Columns: []string{feedback.ParentColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -223,12 +276,12 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RefIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.ParentIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   feedback.RefTable,
-			Columns: []string{feedback.RefColumn},
+			Table:   feedback.ParentTable,
+			Columns: []string{feedback.ParentColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -239,12 +292,12 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.RecommentCleared() {
+	if _u.mutation.RepliesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -252,12 +305,12 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedRecommentIDs(); len(nodes) > 0 && !_u.mutation.RecommentCleared() {
+	if nodes := _u.mutation.RemovedRepliesIDs(); len(nodes) > 0 && !_u.mutation.RepliesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -268,15 +321,44 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RecommentIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.RepliesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   feedback.AnalysisTable,
+			Columns: []string{feedback.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   feedback.AnalysisTable,
+			Columns: []string{feedback.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -318,6 +400,27 @@ func (_u *FeedbackUpdateOne) SetNillableContext(v *string) *FeedbackUpdateOne {
 	return _u
 }
 
+// SetDepth sets the "depth" field.
+func (_u *FeedbackUpdateOne) SetDepth(v int) *FeedbackUpdateOne {
+	_u.mutation.ResetDepth()
+	_u.mutation.SetDepth(v)
+	return _u
+}
+
+// SetNillableDepth sets the "depth" field if the given value is not nil.
+func (_u *FeedbackUpdateOne) SetNillableDepth(v *int) *FeedbackUpdateOne {
+	if v != nil {
+		_u.SetDepth(*v)
+	}
+	return _u
+}
+
+// AddDepth adds value to the "depth" field.
+func (_u *FeedbackUpdateOne) AddDepth(v int) *FeedbackUpdateOne {
+	_u.mutation.AddDepth(v)
+	return _u
+}
+
 // SetAuthorID sets the "author" edge to the User entity by ID.
 func (_u *FeedbackUpdateOne) SetAuthorID(id uuid.UUID) *FeedbackUpdateOne {
 	_u.mutation.SetAuthorID(id)
@@ -329,38 +432,49 @@ func (_u *FeedbackUpdateOne) SetAuthor(v *User) *FeedbackUpdateOne {
 	return _u.SetAuthorID(v.ID)
 }
 
-// SetRefID sets the "ref" edge to the Feedback entity by ID.
-func (_u *FeedbackUpdateOne) SetRefID(id uuid.UUID) *FeedbackUpdateOne {
-	_u.mutation.SetRefID(id)
+// SetParentID sets the "parent" edge to the Feedback entity by ID.
+func (_u *FeedbackUpdateOne) SetParentID(id uuid.UUID) *FeedbackUpdateOne {
+	_u.mutation.SetParentID(id)
 	return _u
 }
 
-// SetNillableRefID sets the "ref" edge to the Feedback entity by ID if the given value is not nil.
-func (_u *FeedbackUpdateOne) SetNillableRefID(id *uuid.UUID) *FeedbackUpdateOne {
+// SetNillableParentID sets the "parent" edge to the Feedback entity by ID if the given value is not nil.
+func (_u *FeedbackUpdateOne) SetNillableParentID(id *uuid.UUID) *FeedbackUpdateOne {
 	if id != nil {
-		_u = _u.SetRefID(*id)
+		_u = _u.SetParentID(*id)
 	}
 	return _u
 }
 
-// SetRef sets the "ref" edge to the Feedback entity.
-func (_u *FeedbackUpdateOne) SetRef(v *Feedback) *FeedbackUpdateOne {
-	return _u.SetRefID(v.ID)
+// SetParent sets the "parent" edge to the Feedback entity.
+func (_u *FeedbackUpdateOne) SetParent(v *Feedback) *FeedbackUpdateOne {
+	return _u.SetParentID(v.ID)
 }
 
-// AddRecommentIDs adds the "recomment" edge to the Feedback entity by IDs.
-func (_u *FeedbackUpdateOne) AddRecommentIDs(ids ...uuid.UUID) *FeedbackUpdateOne {
-	_u.mutation.AddRecommentIDs(ids...)
+// AddReplyIDs adds the "replies" edge to the Feedback entity by IDs.
+func (_u *FeedbackUpdateOne) AddReplyIDs(ids ...uuid.UUID) *FeedbackUpdateOne {
+	_u.mutation.AddReplyIDs(ids...)
 	return _u
 }
 
-// AddRecomment adds the "recomment" edges to the Feedback entity.
-func (_u *FeedbackUpdateOne) AddRecomment(v ...*Feedback) *FeedbackUpdateOne {
+// AddReplies adds the "replies" edges to the Feedback entity.
+func (_u *FeedbackUpdateOne) AddReplies(v ...*Feedback) *FeedbackUpdateOne {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddRecommentIDs(ids...)
+	return _u.AddReplyIDs(ids...)
+}
+
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by ID.
+func (_u *FeedbackUpdateOne) SetAnalysisID(id uuid.UUID) *FeedbackUpdateOne {
+	_u.mutation.SetAnalysisID(id)
+	return _u
+}
+
+// SetAnalysis sets the "analysis" edge to the Analysis entity.
+func (_u *FeedbackUpdateOne) SetAnalysis(v *Analysis) *FeedbackUpdateOne {
+	return _u.SetAnalysisID(v.ID)
 }
 
 // Mutation returns the FeedbackMutation object of the builder.
@@ -374,31 +488,37 @@ func (_u *FeedbackUpdateOne) ClearAuthor() *FeedbackUpdateOne {
 	return _u
 }
 
-// ClearRef clears the "ref" edge to the Feedback entity.
-func (_u *FeedbackUpdateOne) ClearRef() *FeedbackUpdateOne {
-	_u.mutation.ClearRef()
+// ClearParent clears the "parent" edge to the Feedback entity.
+func (_u *FeedbackUpdateOne) ClearParent() *FeedbackUpdateOne {
+	_u.mutation.ClearParent()
 	return _u
 }
 
-// ClearRecomment clears all "recomment" edges to the Feedback entity.
-func (_u *FeedbackUpdateOne) ClearRecomment() *FeedbackUpdateOne {
-	_u.mutation.ClearRecomment()
+// ClearReplies clears all "replies" edges to the Feedback entity.
+func (_u *FeedbackUpdateOne) ClearReplies() *FeedbackUpdateOne {
+	_u.mutation.ClearReplies()
 	return _u
 }
 
-// RemoveRecommentIDs removes the "recomment" edge to Feedback entities by IDs.
-func (_u *FeedbackUpdateOne) RemoveRecommentIDs(ids ...uuid.UUID) *FeedbackUpdateOne {
-	_u.mutation.RemoveRecommentIDs(ids...)
+// RemoveReplyIDs removes the "replies" edge to Feedback entities by IDs.
+func (_u *FeedbackUpdateOne) RemoveReplyIDs(ids ...uuid.UUID) *FeedbackUpdateOne {
+	_u.mutation.RemoveReplyIDs(ids...)
 	return _u
 }
 
-// RemoveRecomment removes "recomment" edges to Feedback entities.
-func (_u *FeedbackUpdateOne) RemoveRecomment(v ...*Feedback) *FeedbackUpdateOne {
+// RemoveReplies removes "replies" edges to Feedback entities.
+func (_u *FeedbackUpdateOne) RemoveReplies(v ...*Feedback) *FeedbackUpdateOne {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveRecommentIDs(ids...)
+	return _u.RemoveReplyIDs(ids...)
+}
+
+// ClearAnalysis clears the "analysis" edge to the Analysis entity.
+func (_u *FeedbackUpdateOne) ClearAnalysis() *FeedbackUpdateOne {
+	_u.mutation.ClearAnalysis()
+	return _u
 }
 
 // Where appends a list predicates to the FeedbackUpdate builder.
@@ -448,8 +568,16 @@ func (_u *FeedbackUpdateOne) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Feedback.context": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Depth(); ok {
+		if err := feedback.DepthValidator(v); err != nil {
+			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Feedback.depth": %w`, err)}
+		}
+	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Feedback.author"`)
+	}
+	if _u.mutation.AnalysisCleared() && len(_u.mutation.AnalysisIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Feedback.analysis"`)
 	}
 	return nil
 }
@@ -486,6 +614,12 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 	if value, ok := _u.mutation.Context(); ok {
 		_spec.SetField(feedback.FieldContext, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Depth(); ok {
+		_spec.SetField(feedback.FieldDepth, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedDepth(); ok {
+		_spec.AddField(feedback.FieldDepth, field.TypeInt, value)
+	}
 	if _u.mutation.AuthorCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -515,12 +649,12 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.RefCleared() {
+	if _u.mutation.ParentCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   feedback.RefTable,
-			Columns: []string{feedback.RefColumn},
+			Table:   feedback.ParentTable,
+			Columns: []string{feedback.ParentColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -528,12 +662,12 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RefIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.ParentIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   feedback.RefTable,
-			Columns: []string{feedback.RefColumn},
+			Table:   feedback.ParentTable,
+			Columns: []string{feedback.ParentColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -544,12 +678,12 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.RecommentCleared() {
+	if _u.mutation.RepliesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -557,12 +691,12 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedRecommentIDs(); len(nodes) > 0 && !_u.mutation.RecommentCleared() {
+	if nodes := _u.mutation.RemovedRepliesIDs(); len(nodes) > 0 && !_u.mutation.RepliesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -573,15 +707,44 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RecommentIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.RepliesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   feedback.AnalysisTable,
+			Columns: []string{feedback.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   feedback.AnalysisTable,
+			Columns: []string{feedback.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

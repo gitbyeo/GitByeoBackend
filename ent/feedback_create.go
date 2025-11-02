@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -27,6 +28,20 @@ type FeedbackCreate struct {
 // SetContext sets the "context" field.
 func (_c *FeedbackCreate) SetContext(v string) *FeedbackCreate {
 	_c.mutation.SetContext(v)
+	return _c
+}
+
+// SetDepth sets the "depth" field.
+func (_c *FeedbackCreate) SetDepth(v int) *FeedbackCreate {
+	_c.mutation.SetDepth(v)
+	return _c
+}
+
+// SetNillableDepth sets the "depth" field if the given value is not nil.
+func (_c *FeedbackCreate) SetNillableDepth(v *int) *FeedbackCreate {
+	if v != nil {
+		_c.SetDepth(*v)
+	}
 	return _c
 }
 
@@ -55,38 +70,49 @@ func (_c *FeedbackCreate) SetAuthor(v *User) *FeedbackCreate {
 	return _c.SetAuthorID(v.ID)
 }
 
-// SetRefID sets the "ref" edge to the Feedback entity by ID.
-func (_c *FeedbackCreate) SetRefID(id uuid.UUID) *FeedbackCreate {
-	_c.mutation.SetRefID(id)
+// SetParentID sets the "parent" edge to the Feedback entity by ID.
+func (_c *FeedbackCreate) SetParentID(id uuid.UUID) *FeedbackCreate {
+	_c.mutation.SetParentID(id)
 	return _c
 }
 
-// SetNillableRefID sets the "ref" edge to the Feedback entity by ID if the given value is not nil.
-func (_c *FeedbackCreate) SetNillableRefID(id *uuid.UUID) *FeedbackCreate {
+// SetNillableParentID sets the "parent" edge to the Feedback entity by ID if the given value is not nil.
+func (_c *FeedbackCreate) SetNillableParentID(id *uuid.UUID) *FeedbackCreate {
 	if id != nil {
-		_c = _c.SetRefID(*id)
+		_c = _c.SetParentID(*id)
 	}
 	return _c
 }
 
-// SetRef sets the "ref" edge to the Feedback entity.
-func (_c *FeedbackCreate) SetRef(v *Feedback) *FeedbackCreate {
-	return _c.SetRefID(v.ID)
+// SetParent sets the "parent" edge to the Feedback entity.
+func (_c *FeedbackCreate) SetParent(v *Feedback) *FeedbackCreate {
+	return _c.SetParentID(v.ID)
 }
 
-// AddRecommentIDs adds the "recomment" edge to the Feedback entity by IDs.
-func (_c *FeedbackCreate) AddRecommentIDs(ids ...uuid.UUID) *FeedbackCreate {
-	_c.mutation.AddRecommentIDs(ids...)
+// AddReplyIDs adds the "replies" edge to the Feedback entity by IDs.
+func (_c *FeedbackCreate) AddReplyIDs(ids ...uuid.UUID) *FeedbackCreate {
+	_c.mutation.AddReplyIDs(ids...)
 	return _c
 }
 
-// AddRecomment adds the "recomment" edges to the Feedback entity.
-func (_c *FeedbackCreate) AddRecomment(v ...*Feedback) *FeedbackCreate {
+// AddReplies adds the "replies" edges to the Feedback entity.
+func (_c *FeedbackCreate) AddReplies(v ...*Feedback) *FeedbackCreate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddRecommentIDs(ids...)
+	return _c.AddReplyIDs(ids...)
+}
+
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by ID.
+func (_c *FeedbackCreate) SetAnalysisID(id uuid.UUID) *FeedbackCreate {
+	_c.mutation.SetAnalysisID(id)
+	return _c
+}
+
+// SetAnalysis sets the "analysis" edge to the Analysis entity.
+func (_c *FeedbackCreate) SetAnalysis(v *Analysis) *FeedbackCreate {
+	return _c.SetAnalysisID(v.ID)
 }
 
 // Mutation returns the FeedbackMutation object of the builder.
@@ -124,6 +150,10 @@ func (_c *FeedbackCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *FeedbackCreate) defaults() {
+	if _, ok := _c.mutation.Depth(); !ok {
+		v := feedback.DefaultDepth
+		_c.mutation.SetDepth(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := feedback.DefaultID()
 		_c.mutation.SetID(v)
@@ -140,8 +170,19 @@ func (_c *FeedbackCreate) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Feedback.context": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.Depth(); !ok {
+		return &ValidationError{Name: "depth", err: errors.New(`ent: missing required field "Feedback.depth"`)}
+	}
+	if v, ok := _c.mutation.Depth(); ok {
+		if err := feedback.DepthValidator(v); err != nil {
+			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Feedback.depth": %w`, err)}
+		}
+	}
 	if len(_c.mutation.AuthorIDs()) == 0 {
 		return &ValidationError{Name: "author", err: errors.New(`ent: missing required edge "Feedback.author"`)}
+	}
+	if len(_c.mutation.AnalysisIDs()) == 0 {
+		return &ValidationError{Name: "analysis", err: errors.New(`ent: missing required edge "Feedback.analysis"`)}
 	}
 	return nil
 }
@@ -183,6 +224,10 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 		_spec.SetField(feedback.FieldContext, field.TypeString, value)
 		_node.Context = value
 	}
+	if value, ok := _c.mutation.Depth(); ok {
+		_spec.SetField(feedback.FieldDepth, field.TypeInt, value)
+		_node.Depth = value
+	}
 	if nodes := _c.mutation.AuthorIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -200,12 +245,12 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 		_node.user_feedback = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.RefIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.ParentIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   feedback.RefTable,
-			Columns: []string{feedback.RefColumn},
+			Table:   feedback.ParentTable,
+			Columns: []string{feedback.ParentColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -214,15 +259,15 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.feedback_recomment = &nodes[0]
+		_node.feedback_replies = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.RecommentIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.RepliesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   feedback.RecommentTable,
-			Columns: []string{feedback.RecommentColumn},
+			Table:   feedback.RepliesTable,
+			Columns: []string{feedback.RepliesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
@@ -231,6 +276,23 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   feedback.AnalysisTable,
+			Columns: []string{feedback.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.analysis_feedback = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -297,6 +359,24 @@ func (u *FeedbackUpsert) UpdateContext() *FeedbackUpsert {
 	return u
 }
 
+// SetDepth sets the "depth" field.
+func (u *FeedbackUpsert) SetDepth(v int) *FeedbackUpsert {
+	u.Set(feedback.FieldDepth, v)
+	return u
+}
+
+// UpdateDepth sets the "depth" field to the value that was provided on create.
+func (u *FeedbackUpsert) UpdateDepth() *FeedbackUpsert {
+	u.SetExcluded(feedback.FieldDepth)
+	return u
+}
+
+// AddDepth adds v to the "depth" field.
+func (u *FeedbackUpsert) AddDepth(v int) *FeedbackUpsert {
+	u.Add(feedback.FieldDepth, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -356,6 +436,27 @@ func (u *FeedbackUpsertOne) SetContext(v string) *FeedbackUpsertOne {
 func (u *FeedbackUpsertOne) UpdateContext() *FeedbackUpsertOne {
 	return u.Update(func(s *FeedbackUpsert) {
 		s.UpdateContext()
+	})
+}
+
+// SetDepth sets the "depth" field.
+func (u *FeedbackUpsertOne) SetDepth(v int) *FeedbackUpsertOne {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.SetDepth(v)
+	})
+}
+
+// AddDepth adds v to the "depth" field.
+func (u *FeedbackUpsertOne) AddDepth(v int) *FeedbackUpsertOne {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.AddDepth(v)
+	})
+}
+
+// UpdateDepth sets the "depth" field to the value that was provided on create.
+func (u *FeedbackUpsertOne) UpdateDepth() *FeedbackUpsertOne {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.UpdateDepth()
 	})
 }
 
@@ -585,6 +686,27 @@ func (u *FeedbackUpsertBulk) SetContext(v string) *FeedbackUpsertBulk {
 func (u *FeedbackUpsertBulk) UpdateContext() *FeedbackUpsertBulk {
 	return u.Update(func(s *FeedbackUpsert) {
 		s.UpdateContext()
+	})
+}
+
+// SetDepth sets the "depth" field.
+func (u *FeedbackUpsertBulk) SetDepth(v int) *FeedbackUpsertBulk {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.SetDepth(v)
+	})
+}
+
+// AddDepth adds v to the "depth" field.
+func (u *FeedbackUpsertBulk) AddDepth(v int) *FeedbackUpsertBulk {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.AddDepth(v)
+	})
+}
+
+// UpdateDepth sets the "depth" field to the value that was provided on create.
+func (u *FeedbackUpsertBulk) UpdateDepth() *FeedbackUpsertBulk {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.UpdateDepth()
 	})
 }
 

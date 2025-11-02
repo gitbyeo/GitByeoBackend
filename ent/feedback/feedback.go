@@ -15,12 +15,16 @@ const (
 	FieldID = "id"
 	// FieldContext holds the string denoting the context field in the database.
 	FieldContext = "context"
+	// FieldDepth holds the string denoting the depth field in the database.
+	FieldDepth = "depth"
 	// EdgeAuthor holds the string denoting the author edge name in mutations.
 	EdgeAuthor = "author"
-	// EdgeRef holds the string denoting the ref edge name in mutations.
-	EdgeRef = "ref"
-	// EdgeRecomment holds the string denoting the recomment edge name in mutations.
-	EdgeRecomment = "recomment"
+	// EdgeParent holds the string denoting the parent edge name in mutations.
+	EdgeParent = "parent"
+	// EdgeReplies holds the string denoting the replies edge name in mutations.
+	EdgeReplies = "replies"
+	// EdgeAnalysis holds the string denoting the analysis edge name in mutations.
+	EdgeAnalysis = "analysis"
 	// Table holds the table name of the feedback in the database.
 	Table = "feedbacks"
 	// AuthorTable is the table that holds the author relation/edge.
@@ -30,26 +34,35 @@ const (
 	AuthorInverseTable = "users"
 	// AuthorColumn is the table column denoting the author relation/edge.
 	AuthorColumn = "user_feedback"
-	// RefTable is the table that holds the ref relation/edge.
-	RefTable = "feedbacks"
-	// RefColumn is the table column denoting the ref relation/edge.
-	RefColumn = "feedback_recomment"
-	// RecommentTable is the table that holds the recomment relation/edge.
-	RecommentTable = "feedbacks"
-	// RecommentColumn is the table column denoting the recomment relation/edge.
-	RecommentColumn = "feedback_recomment"
+	// ParentTable is the table that holds the parent relation/edge.
+	ParentTable = "feedbacks"
+	// ParentColumn is the table column denoting the parent relation/edge.
+	ParentColumn = "feedback_replies"
+	// RepliesTable is the table that holds the replies relation/edge.
+	RepliesTable = "feedbacks"
+	// RepliesColumn is the table column denoting the replies relation/edge.
+	RepliesColumn = "feedback_replies"
+	// AnalysisTable is the table that holds the analysis relation/edge.
+	AnalysisTable = "feedbacks"
+	// AnalysisInverseTable is the table name for the Analysis entity.
+	// It exists in this package in order to avoid circular dependency with the "analysis" package.
+	AnalysisInverseTable = "analyses"
+	// AnalysisColumn is the table column denoting the analysis relation/edge.
+	AnalysisColumn = "analysis_feedback"
 )
 
 // Columns holds all SQL columns for feedback fields.
 var Columns = []string{
 	FieldID,
 	FieldContext,
+	FieldDepth,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "feedbacks"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
-	"feedback_recomment",
+	"analysis_feedback",
+	"feedback_replies",
 	"user_feedback",
 }
 
@@ -71,6 +84,10 @@ func ValidColumn(column string) bool {
 var (
 	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	ContextValidator func(string) error
+	// DefaultDepth holds the default value on creation for the "depth" field.
+	DefaultDepth int
+	// DepthValidator is a validator for the "depth" field. It is called by the builders before save.
+	DepthValidator func(int) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -88,6 +105,11 @@ func ByContext(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContext, opts...).ToFunc()
 }
 
+// ByDepth orders the results by the depth field.
+func ByDepth(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDepth, opts...).ToFunc()
+}
+
 // ByAuthorField orders the results by author field.
 func ByAuthorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -95,24 +117,31 @@ func ByAuthorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByRefField orders the results by ref field.
-func ByRefField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByParentField orders the results by parent field.
+func ByParentField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newRefStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newParentStep(), sql.OrderByField(field, opts...))
 	}
 }
 
-// ByRecommentCount orders the results by recomment count.
-func ByRecommentCount(opts ...sql.OrderTermOption) OrderOption {
+// ByRepliesCount orders the results by replies count.
+func ByRepliesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newRecommentStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newRepliesStep(), opts...)
 	}
 }
 
-// ByRecomment orders the results by recomment terms.
-func ByRecomment(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByReplies orders the results by replies terms.
+func ByReplies(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newRecommentStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newRepliesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAnalysisField orders the results by analysis field.
+func ByAnalysisField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAnalysisStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newAuthorStep() *sqlgraph.Step {
@@ -122,17 +151,24 @@ func newAuthorStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, AuthorTable, AuthorColumn),
 	)
 }
-func newRefStep() *sqlgraph.Step {
+func newParentStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(Table, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, RefTable, RefColumn),
+		sqlgraph.Edge(sqlgraph.M2O, true, ParentTable, ParentColumn),
 	)
 }
-func newRecommentStep() *sqlgraph.Step {
+func newRepliesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(Table, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, RecommentTable, RecommentColumn),
+		sqlgraph.Edge(sqlgraph.O2M, false, RepliesTable, RepliesColumn),
+	)
+}
+func newAnalysisStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AnalysisInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, AnalysisTable, AnalysisColumn),
 	)
 }

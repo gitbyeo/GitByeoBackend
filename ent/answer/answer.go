@@ -97,6 +97,8 @@ var (
 	ContextValidator func(string) error
 	// DefaultDepth holds the default value on creation for the "depth" field.
 	DefaultDepth int
+	// DepthValidator is a validator for the "depth" field. It is called by the builders before save.
+	DepthValidator func(int) error
 	// DefaultIsSelected holds the default value on creation for the "is_selected" field.
 	DefaultIsSelected bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.

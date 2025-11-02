@@ -243,6 +243,11 @@ func (_u *AnswerUpdate) check() error {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Answer.context": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Depth(); ok {
+		if err := answer.DepthValidator(v); err != nil {
+			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Answer.depth": %w`, err)}
+		}
+	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Answer.author"`)
 	}
@@ -657,6 +662,11 @@ func (_u *AnswerUpdateOne) check() error {
 	if v, ok := _u.mutation.Context(); ok {
 		if err := answer.ContextValidator(v); err != nil {
 			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Answer.context": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Depth(); ok {
+		if err := answer.DepthValidator(v); err != nil {
+			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Answer.depth": %w`, err)}
 		}
 	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {

@@ -228,6 +228,11 @@ func (_c *AnswerCreate) check() error {
 	if _, ok := _c.mutation.Depth(); !ok {
 		return &ValidationError{Name: "depth", err: errors.New(`ent: missing required field "Answer.depth"`)}
 	}
+	if v, ok := _c.mutation.Depth(); ok {
+		if err := answer.DepthValidator(v); err != nil {
+			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Answer.depth": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.IsSelected(); !ok {
 		return &ValidationError{Name: "is_selected", err: errors.New(`ent: missing required field "Answer.is_selected"`)}
 	}

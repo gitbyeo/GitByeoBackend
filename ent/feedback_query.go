@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -21,14 +22,15 @@ import (
 // FeedbackQuery is the builder for querying Feedback entities.
 type FeedbackQuery struct {
 	config
-	ctx           *QueryContext
-	order         []feedback.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.Feedback
-	withAuthor    *UserQuery
-	withRef       *FeedbackQuery
-	withRecomment *FeedbackQuery
-	withFKs       bool
+	ctx          *QueryContext
+	order        []feedback.OrderOption
+	inters       []Interceptor
+	predicates   []predicate.Feedback
+	withAuthor   *UserQuery
+	withParent   *FeedbackQuery
+	withReplies  *FeedbackQuery
+	withAnalysis *AnalysisQuery
+	withFKs      bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -87,8 +89,8 @@ func (_q *FeedbackQuery) QueryAuthor() *UserQuery {
 	return query
 }
 
-// QueryRef chains the current query on the "ref" edge.
-func (_q *FeedbackQuery) QueryRef() *FeedbackQuery {
+// QueryParent chains the current query on the "parent" edge.
+func (_q *FeedbackQuery) QueryParent() *FeedbackQuery {
 	query := (&FeedbackClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -101,7 +103,7 @@ func (_q *FeedbackQuery) QueryRef() *FeedbackQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(feedback.Table, feedback.FieldID, selector),
 			sqlgraph.To(feedback.Table, feedback.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, feedback.RefTable, feedback.RefColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, feedback.ParentTable, feedback.ParentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -109,8 +111,8 @@ func (_q *FeedbackQuery) QueryRef() *FeedbackQuery {
 	return query
 }
 
-// QueryRecomment chains the current query on the "recomment" edge.
-func (_q *FeedbackQuery) QueryRecomment() *FeedbackQuery {
+// QueryReplies chains the current query on the "replies" edge.
+func (_q *FeedbackQuery) QueryReplies() *FeedbackQuery {
 	query := (&FeedbackClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -123,7 +125,29 @@ func (_q *FeedbackQuery) QueryRecomment() *FeedbackQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(feedback.Table, feedback.FieldID, selector),
 			sqlgraph.To(feedback.Table, feedback.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, feedback.RecommentTable, feedback.RecommentColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, feedback.RepliesTable, feedback.RepliesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAnalysis chains the current query on the "analysis" edge.
+func (_q *FeedbackQuery) QueryAnalysis() *AnalysisQuery {
+	query := (&AnalysisClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(feedback.Table, feedback.FieldID, selector),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, feedback.AnalysisTable, feedback.AnalysisColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -318,14 +342,15 @@ func (_q *FeedbackQuery) Clone() *FeedbackQuery {
 		return nil
 	}
 	return &FeedbackQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]feedback.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.Feedback{}, _q.predicates...),
-		withAuthor:    _q.withAuthor.Clone(),
-		withRef:       _q.withRef.Clone(),
-		withRecomment: _q.withRecomment.Clone(),
+		config:       _q.config,
+		ctx:          _q.ctx.Clone(),
+		order:        append([]feedback.OrderOption{}, _q.order...),
+		inters:       append([]Interceptor{}, _q.inters...),
+		predicates:   append([]predicate.Feedback{}, _q.predicates...),
+		withAuthor:   _q.withAuthor.Clone(),
+		withParent:   _q.withParent.Clone(),
+		withReplies:  _q.withReplies.Clone(),
+		withAnalysis: _q.withAnalysis.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -343,25 +368,36 @@ func (_q *FeedbackQuery) WithAuthor(opts ...func(*UserQuery)) *FeedbackQuery {
 	return _q
 }
 
-// WithRef tells the query-builder to eager-load the nodes that are connected to
-// the "ref" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FeedbackQuery) WithRef(opts ...func(*FeedbackQuery)) *FeedbackQuery {
+// WithParent tells the query-builder to eager-load the nodes that are connected to
+// the "parent" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FeedbackQuery) WithParent(opts ...func(*FeedbackQuery)) *FeedbackQuery {
 	query := (&FeedbackClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withRef = query
+	_q.withParent = query
 	return _q
 }
 
-// WithRecomment tells the query-builder to eager-load the nodes that are connected to
-// the "recomment" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FeedbackQuery) WithRecomment(opts ...func(*FeedbackQuery)) *FeedbackQuery {
+// WithReplies tells the query-builder to eager-load the nodes that are connected to
+// the "replies" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FeedbackQuery) WithReplies(opts ...func(*FeedbackQuery)) *FeedbackQuery {
 	query := (&FeedbackClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withRecomment = query
+	_q.withReplies = query
+	return _q
+}
+
+// WithAnalysis tells the query-builder to eager-load the nodes that are connected to
+// the "analysis" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FeedbackQuery) WithAnalysis(opts ...func(*AnalysisQuery)) *FeedbackQuery {
+	query := (&AnalysisClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAnalysis = query
 	return _q
 }
 
@@ -444,13 +480,14 @@ func (_q *FeedbackQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Fee
 		nodes       = []*Feedback{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withAuthor != nil,
-			_q.withRef != nil,
-			_q.withRecomment != nil,
+			_q.withParent != nil,
+			_q.withReplies != nil,
+			_q.withAnalysis != nil,
 		}
 	)
-	if _q.withAuthor != nil || _q.withRef != nil {
+	if _q.withAuthor != nil || _q.withParent != nil || _q.withAnalysis != nil {
 		withFKs = true
 	}
 	if withFKs {
@@ -480,16 +517,22 @@ func (_q *FeedbackQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Fee
 			return nil, err
 		}
 	}
-	if query := _q.withRef; query != nil {
-		if err := _q.loadRef(ctx, query, nodes, nil,
-			func(n *Feedback, e *Feedback) { n.Edges.Ref = e }); err != nil {
+	if query := _q.withParent; query != nil {
+		if err := _q.loadParent(ctx, query, nodes, nil,
+			func(n *Feedback, e *Feedback) { n.Edges.Parent = e }); err != nil {
 			return nil, err
 		}
 	}
-	if query := _q.withRecomment; query != nil {
-		if err := _q.loadRecomment(ctx, query, nodes,
-			func(n *Feedback) { n.Edges.Recomment = []*Feedback{} },
-			func(n *Feedback, e *Feedback) { n.Edges.Recomment = append(n.Edges.Recomment, e) }); err != nil {
+	if query := _q.withReplies; query != nil {
+		if err := _q.loadReplies(ctx, query, nodes,
+			func(n *Feedback) { n.Edges.Replies = []*Feedback{} },
+			func(n *Feedback, e *Feedback) { n.Edges.Replies = append(n.Edges.Replies, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAnalysis; query != nil {
+		if err := _q.loadAnalysis(ctx, query, nodes, nil,
+			func(n *Feedback, e *Analysis) { n.Edges.Analysis = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -528,14 +571,14 @@ func (_q *FeedbackQuery) loadAuthor(ctx context.Context, query *UserQuery, nodes
 	}
 	return nil
 }
-func (_q *FeedbackQuery) loadRef(ctx context.Context, query *FeedbackQuery, nodes []*Feedback, init func(*Feedback), assign func(*Feedback, *Feedback)) error {
+func (_q *FeedbackQuery) loadParent(ctx context.Context, query *FeedbackQuery, nodes []*Feedback, init func(*Feedback), assign func(*Feedback, *Feedback)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Feedback)
 	for i := range nodes {
-		if nodes[i].feedback_recomment == nil {
+		if nodes[i].feedback_replies == nil {
 			continue
 		}
-		fk := *nodes[i].feedback_recomment
+		fk := *nodes[i].feedback_replies
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -552,7 +595,7 @@ func (_q *FeedbackQuery) loadRef(ctx context.Context, query *FeedbackQuery, node
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "feedback_recomment" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "feedback_replies" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -560,7 +603,7 @@ func (_q *FeedbackQuery) loadRef(ctx context.Context, query *FeedbackQuery, node
 	}
 	return nil
 }
-func (_q *FeedbackQuery) loadRecomment(ctx context.Context, query *FeedbackQuery, nodes []*Feedback, init func(*Feedback), assign func(*Feedback, *Feedback)) error {
+func (_q *FeedbackQuery) loadReplies(ctx context.Context, query *FeedbackQuery, nodes []*Feedback, init func(*Feedback), assign func(*Feedback, *Feedback)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uuid.UUID]*Feedback)
 	for i := range nodes {
@@ -572,22 +615,54 @@ func (_q *FeedbackQuery) loadRecomment(ctx context.Context, query *FeedbackQuery
 	}
 	query.withFKs = true
 	query.Where(predicate.Feedback(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(feedback.RecommentColumn), fks...))
+		s.Where(sql.InValues(s.C(feedback.RepliesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.feedback_recomment
+		fk := n.feedback_replies
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "feedback_recomment" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "feedback_replies" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "feedback_recomment" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "feedback_replies" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
+	}
+	return nil
+}
+func (_q *FeedbackQuery) loadAnalysis(ctx context.Context, query *AnalysisQuery, nodes []*Feedback, init func(*Feedback), assign func(*Feedback, *Analysis)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Feedback)
+	for i := range nodes {
+		if nodes[i].analysis_feedback == nil {
+			continue
+		}
+		fk := *nodes[i].analysis_feedback
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(analysis.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "analysis_feedback" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
 	}
 	return nil
 }

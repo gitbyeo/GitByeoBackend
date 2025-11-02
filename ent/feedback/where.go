@@ -59,6 +59,11 @@ func Context(v string) predicate.Feedback {
 	return predicate.Feedback(sql.FieldEQ(FieldContext, v))
 }
 
+// Depth applies equality check predicate on the "depth" field. It's identical to DepthEQ.
+func Depth(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldDepth, v))
+}
+
 // ContextEQ applies the EQ predicate on the "context" field.
 func ContextEQ(v string) predicate.Feedback {
 	return predicate.Feedback(sql.FieldEQ(FieldContext, v))
@@ -124,6 +129,46 @@ func ContextContainsFold(v string) predicate.Feedback {
 	return predicate.Feedback(sql.FieldContainsFold(FieldContext, v))
 }
 
+// DepthEQ applies the EQ predicate on the "depth" field.
+func DepthEQ(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldDepth, v))
+}
+
+// DepthNEQ applies the NEQ predicate on the "depth" field.
+func DepthNEQ(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNEQ(FieldDepth, v))
+}
+
+// DepthIn applies the In predicate on the "depth" field.
+func DepthIn(vs ...int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldIn(FieldDepth, vs...))
+}
+
+// DepthNotIn applies the NotIn predicate on the "depth" field.
+func DepthNotIn(vs ...int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNotIn(FieldDepth, vs...))
+}
+
+// DepthGT applies the GT predicate on the "depth" field.
+func DepthGT(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGT(FieldDepth, v))
+}
+
+// DepthGTE applies the GTE predicate on the "depth" field.
+func DepthGTE(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGTE(FieldDepth, v))
+}
+
+// DepthLT applies the LT predicate on the "depth" field.
+func DepthLT(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLT(FieldDepth, v))
+}
+
+// DepthLTE applies the LTE predicate on the "depth" field.
+func DepthLTE(v int) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLTE(FieldDepth, v))
+}
+
 // HasAuthor applies the HasEdge predicate on the "author" edge.
 func HasAuthor() predicate.Feedback {
 	return predicate.Feedback(func(s *sql.Selector) {
@@ -147,21 +192,21 @@ func HasAuthorWith(preds ...predicate.User) predicate.Feedback {
 	})
 }
 
-// HasRef applies the HasEdge predicate on the "ref" edge.
-func HasRef() predicate.Feedback {
+// HasParent applies the HasEdge predicate on the "parent" edge.
+func HasParent() predicate.Feedback {
 	return predicate.Feedback(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, RefTable, RefColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, ParentTable, ParentColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasRefWith applies the HasEdge predicate on the "ref" edge with a given conditions (other predicates).
-func HasRefWith(preds ...predicate.Feedback) predicate.Feedback {
+// HasParentWith applies the HasEdge predicate on the "parent" edge with a given conditions (other predicates).
+func HasParentWith(preds ...predicate.Feedback) predicate.Feedback {
 	return predicate.Feedback(func(s *sql.Selector) {
-		step := newRefStep()
+		step := newParentStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -170,21 +215,44 @@ func HasRefWith(preds ...predicate.Feedback) predicate.Feedback {
 	})
 }
 
-// HasRecomment applies the HasEdge predicate on the "recomment" edge.
-func HasRecomment() predicate.Feedback {
+// HasReplies applies the HasEdge predicate on the "replies" edge.
+func HasReplies() predicate.Feedback {
 	return predicate.Feedback(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, RecommentTable, RecommentColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, RepliesTable, RepliesColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasRecommentWith applies the HasEdge predicate on the "recomment" edge with a given conditions (other predicates).
-func HasRecommentWith(preds ...predicate.Feedback) predicate.Feedback {
+// HasRepliesWith applies the HasEdge predicate on the "replies" edge with a given conditions (other predicates).
+func HasRepliesWith(preds ...predicate.Feedback) predicate.Feedback {
 	return predicate.Feedback(func(s *sql.Selector) {
-		step := newRecommentStep()
+		step := newRepliesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAnalysis applies the HasEdge predicate on the "analysis" edge.
+func HasAnalysis() predicate.Feedback {
+	return predicate.Feedback(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, AnalysisTable, AnalysisColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAnalysisWith applies the HasEdge predicate on the "analysis" edge with a given conditions (other predicates).
+func HasAnalysisWith(preds ...predicate.Analysis) predicate.Feedback {
+	return predicate.Feedback(func(s *sql.Selector) {
+		step := newAnalysisStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

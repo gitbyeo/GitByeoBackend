@@ -160,7 +160,9 @@ var (
 	FeedbacksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "context", Type: field.TypeString},
-		{Name: "feedback_recomment", Type: field.TypeUUID, Nullable: true},
+		{Name: "depth", Type: field.TypeInt, Default: 0},
+		{Name: "analysis_feedback", Type: field.TypeUUID},
+		{Name: "feedback_replies", Type: field.TypeUUID, Nullable: true},
 		{Name: "user_feedback", Type: field.TypeUUID},
 	}
 	// FeedbacksTable holds the schema information for the "feedbacks" table.
@@ -170,14 +172,20 @@ var (
 		PrimaryKey: []*schema.Column{FeedbacksColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "feedbacks_feedbacks_recomment",
-				Columns:    []*schema.Column{FeedbacksColumns[2]},
+				Symbol:     "feedbacks_analyses_feedback",
+				Columns:    []*schema.Column{FeedbacksColumns[3]},
+				RefColumns: []*schema.Column{AnalysesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "feedbacks_feedbacks_replies",
+				Columns:    []*schema.Column{FeedbacksColumns[4]},
 				RefColumns: []*schema.Column{FeedbacksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "feedbacks_users_feedback",
-				Columns:    []*schema.Column{FeedbacksColumns[3]},
+				Columns:    []*schema.Column{FeedbacksColumns[5]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -335,8 +343,9 @@ func init() {
 	EventsTable.ForeignKeys[1].RefTable = RepositoriesTable
 	EventsTable.ForeignKeys[2].RefTable = UsersTable
 	FarmsTable.ForeignKeys[0].RefTable = UsersTable
-	FeedbacksTable.ForeignKeys[0].RefTable = FeedbacksTable
-	FeedbacksTable.ForeignKeys[1].RefTable = UsersTable
+	FeedbacksTable.ForeignKeys[0].RefTable = AnalysesTable
+	FeedbacksTable.ForeignKeys[1].RefTable = FeedbacksTable
+	FeedbacksTable.ForeignKeys[2].RefTable = UsersTable
 	PostsTable.ForeignKeys[0].RefTable = SubCommunitiesTable
 	PostsTable.ForeignKeys[1].RefTable = UsersTable
 	RiceTable.ForeignKeys[0].RefTable = FarmsTable

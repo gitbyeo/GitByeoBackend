@@ -17,6 +17,7 @@ func (Feedback) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
 		field.String("context").NotEmpty(),
+		field.Int("depth").Default(0).Min(0).Max(1),
 	}
 }
 
@@ -27,8 +28,16 @@ func (Feedback) Edges() []ent.Edge {
 			Ref("feedback").
 			Unique().
 			Required(),
-		edge.To("recomment", Feedback.Type).
-			From("ref").
+
+		edge.From("parent", Feedback.Type).
+			Ref("replies").
 			Unique(),
+
+		edge.To("replies", Feedback.Type),
+
+		edge.From("analysis", Analysis.Type).
+			Ref("feedback").
+			Unique().
+			Required(),
 	}
 }

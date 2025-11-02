@@ -68,6 +68,22 @@ func init() {
 	answerDescDepth := answerFields[2].Descriptor()
 	// answer.DefaultDepth holds the default value on creation for the depth field.
 	answer.DefaultDepth = answerDescDepth.Default.(int)
+	// answer.DepthValidator is a validator for the "depth" field. It is called by the builders before save.
+	answer.DepthValidator = func() func(int) error {
+		validators := answerDescDepth.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(depth int) error {
+			for _, fn := range fns {
+				if err := fn(depth); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// answerDescIsSelected is the schema descriptor for is_selected field.
 	answerDescIsSelected := answerFields[3].Descriptor()
 	// answer.DefaultIsSelected holds the default value on creation for the is_selected field.
@@ -132,6 +148,26 @@ func init() {
 	feedbackDescContext := feedbackFields[1].Descriptor()
 	// feedback.ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	feedback.ContextValidator = feedbackDescContext.Validators[0].(func(string) error)
+	// feedbackDescDepth is the schema descriptor for depth field.
+	feedbackDescDepth := feedbackFields[2].Descriptor()
+	// feedback.DefaultDepth holds the default value on creation for the depth field.
+	feedback.DefaultDepth = feedbackDescDepth.Default.(int)
+	// feedback.DepthValidator is a validator for the "depth" field. It is called by the builders before save.
+	feedback.DepthValidator = func() func(int) error {
+		validators := feedbackDescDepth.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(depth int) error {
+			for _, fn := range fns {
+				if err := fn(depth); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// feedbackDescID is the schema descriptor for id field.
 	feedbackDescID := feedbackFields[0].Descriptor()
 	// feedback.DefaultID holds the default value on creation for the id field.

@@ -16,6 +16,7 @@ import (
 	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -23,14 +24,15 @@ import (
 // AnalysisQuery is the builder for querying Analysis entities.
 type AnalysisQuery struct {
 	config
-	ctx        *QueryContext
-	order      []analysis.OrderOption
-	inters     []Interceptor
-	predicates []predicate.Analysis
-	withUser   *UserQuery
-	withEvent  *EventQuery
-	withFiles  *CommitFileQuery
-	withFKs    bool
+	ctx          *QueryContext
+	order        []analysis.OrderOption
+	inters       []Interceptor
+	predicates   []predicate.Analysis
+	withUser     *UserQuery
+	withEvent    *EventQuery
+	withFiles    *CommitFileQuery
+	withFeedback *FeedbackQuery
+	withFKs      bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -126,6 +128,28 @@ func (_q *AnalysisQuery) QueryFiles() *CommitFileQuery {
 			sqlgraph.From(analysis.Table, analysis.FieldID, selector),
 			sqlgraph.To(commitfile.Table, commitfile.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, analysis.FilesTable, analysis.FilesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryFeedback chains the current query on the "feedback" edge.
+func (_q *AnalysisQuery) QueryFeedback() *FeedbackQuery {
+	query := (&FeedbackClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(analysis.Table, analysis.FieldID, selector),
+			sqlgraph.To(feedback.Table, feedback.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, analysis.FeedbackTable, analysis.FeedbackColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -320,14 +344,15 @@ func (_q *AnalysisQuery) Clone() *AnalysisQuery {
 		return nil
 	}
 	return &AnalysisQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]analysis.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.Analysis{}, _q.predicates...),
-		withUser:   _q.withUser.Clone(),
-		withEvent:  _q.withEvent.Clone(),
-		withFiles:  _q.withFiles.Clone(),
+		config:       _q.config,
+		ctx:          _q.ctx.Clone(),
+		order:        append([]analysis.OrderOption{}, _q.order...),
+		inters:       append([]Interceptor{}, _q.inters...),
+		predicates:   append([]predicate.Analysis{}, _q.predicates...),
+		withUser:     _q.withUser.Clone(),
+		withEvent:    _q.withEvent.Clone(),
+		withFiles:    _q.withFiles.Clone(),
+		withFeedback: _q.withFeedback.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -364,6 +389,17 @@ func (_q *AnalysisQuery) WithFiles(opts ...func(*CommitFileQuery)) *AnalysisQuer
 		opt(query)
 	}
 	_q.withFiles = query
+	return _q
+}
+
+// WithFeedback tells the query-builder to eager-load the nodes that are connected to
+// the "feedback" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AnalysisQuery) WithFeedback(opts ...func(*FeedbackQuery)) *AnalysisQuery {
+	query := (&FeedbackClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withFeedback = query
 	return _q
 }
 
@@ -446,10 +482,11 @@ func (_q *AnalysisQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ana
 		nodes       = []*Analysis{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withUser != nil,
 			_q.withEvent != nil,
 			_q.withFiles != nil,
+			_q.withFeedback != nil,
 		}
 	)
 	if _q.withUser != nil {
@@ -492,6 +529,13 @@ func (_q *AnalysisQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ana
 		if err := _q.loadFiles(ctx, query, nodes,
 			func(n *Analysis) { n.Edges.Files = []*CommitFile{} },
 			func(n *Analysis, e *CommitFile) { n.Edges.Files = append(n.Edges.Files, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withFeedback; query != nil {
+		if err := _q.loadFeedback(ctx, query, nodes,
+			func(n *Analysis) { n.Edges.Feedback = []*Feedback{} },
+			func(n *Analysis, e *Feedback) { n.Edges.Feedback = append(n.Edges.Feedback, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -584,6 +628,37 @@ func (_q *AnalysisQuery) loadFiles(ctx context.Context, query *CommitFileQuery, 
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "analysis_files" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AnalysisQuery) loadFeedback(ctx context.Context, query *FeedbackQuery, nodes []*Analysis, init func(*Analysis), assign func(*Analysis, *Feedback)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Analysis)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Feedback(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(analysis.FeedbackColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.analysis_feedback
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "analysis_feedback" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "analysis_feedback" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

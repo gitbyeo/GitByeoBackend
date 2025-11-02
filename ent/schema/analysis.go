@@ -39,5 +39,6 @@ func (Analysis) Edges() []ent.Edge {
 		edge.To("event", Event.Type).
 			Unique().Required(),
 		edge.To("files", CommitFile.Type),
+		edge.To("feedback", Feedback.Type),
 	}
 }

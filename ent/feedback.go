@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -20,25 +21,30 @@ type Feedback struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// Context holds the value of the "context" field.
 	Context string `json:"context,omitempty"`
+	// Depth holds the value of the "depth" field.
+	Depth int `json:"depth,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FeedbackQuery when eager-loading is set.
-	Edges              FeedbackEdges `json:"edges"`
-	feedback_recomment *uuid.UUID
-	user_feedback      *uuid.UUID
-	selectValues       sql.SelectValues
+	Edges             FeedbackEdges `json:"edges"`
+	analysis_feedback *uuid.UUID
+	feedback_replies  *uuid.UUID
+	user_feedback     *uuid.UUID
+	selectValues      sql.SelectValues
 }
 
 // FeedbackEdges holds the relations/edges for other nodes in the graph.
 type FeedbackEdges struct {
 	// Author holds the value of the author edge.
 	Author *User `json:"author,omitempty"`
-	// Ref holds the value of the ref edge.
-	Ref *Feedback `json:"ref,omitempty"`
-	// Recomment holds the value of the recomment edge.
-	Recomment []*Feedback `json:"recomment,omitempty"`
+	// Parent holds the value of the parent edge.
+	Parent *Feedback `json:"parent,omitempty"`
+	// Replies holds the value of the replies edge.
+	Replies []*Feedback `json:"replies,omitempty"`
+	// Analysis holds the value of the analysis edge.
+	Analysis *Analysis `json:"analysis,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // AuthorOrErr returns the Author value or an error if the edge
@@ -52,24 +58,35 @@ func (e FeedbackEdges) AuthorOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "author"}
 }
 
-// RefOrErr returns the Ref value or an error if the edge
+// ParentOrErr returns the Parent value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e FeedbackEdges) RefOrErr() (*Feedback, error) {
-	if e.Ref != nil {
-		return e.Ref, nil
+func (e FeedbackEdges) ParentOrErr() (*Feedback, error) {
+	if e.Parent != nil {
+		return e.Parent, nil
 	} else if e.loadedTypes[1] {
 		return nil, &NotFoundError{label: feedback.Label}
 	}
-	return nil, &NotLoadedError{edge: "ref"}
+	return nil, &NotLoadedError{edge: "parent"}
 }
 
-// RecommentOrErr returns the Recomment value or an error if the edge
+// RepliesOrErr returns the Replies value or an error if the edge
 // was not loaded in eager-loading.
-func (e FeedbackEdges) RecommentOrErr() ([]*Feedback, error) {
+func (e FeedbackEdges) RepliesOrErr() ([]*Feedback, error) {
 	if e.loadedTypes[2] {
-		return e.Recomment, nil
+		return e.Replies, nil
 	}
-	return nil, &NotLoadedError{edge: "recomment"}
+	return nil, &NotLoadedError{edge: "replies"}
+}
+
+// AnalysisOrErr returns the Analysis value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e FeedbackEdges) AnalysisOrErr() (*Analysis, error) {
+	if e.Analysis != nil {
+		return e.Analysis, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: analysis.Label}
+	}
+	return nil, &NotLoadedError{edge: "analysis"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -77,13 +94,17 @@ func (*Feedback) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case feedback.FieldDepth:
+			values[i] = new(sql.NullInt64)
 		case feedback.FieldContext:
 			values[i] = new(sql.NullString)
 		case feedback.FieldID:
 			values[i] = new(uuid.UUID)
-		case feedback.ForeignKeys[0]: // feedback_recomment
+		case feedback.ForeignKeys[0]: // analysis_feedback
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case feedback.ForeignKeys[1]: // user_feedback
+		case feedback.ForeignKeys[1]: // feedback_replies
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case feedback.ForeignKeys[2]: // user_feedback
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -112,14 +133,27 @@ func (_m *Feedback) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Context = value.String
 			}
+		case feedback.FieldDepth:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field depth", values[i])
+			} else if value.Valid {
+				_m.Depth = int(value.Int64)
+			}
 		case feedback.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field feedback_recomment", values[i])
+				return fmt.Errorf("unexpected type %T for field analysis_feedback", values[i])
 			} else if value.Valid {
-				_m.feedback_recomment = new(uuid.UUID)
-				*_m.feedback_recomment = *value.S.(*uuid.UUID)
+				_m.analysis_feedback = new(uuid.UUID)
+				*_m.analysis_feedback = *value.S.(*uuid.UUID)
 			}
 		case feedback.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field feedback_replies", values[i])
+			} else if value.Valid {
+				_m.feedback_replies = new(uuid.UUID)
+				*_m.feedback_replies = *value.S.(*uuid.UUID)
+			}
+		case feedback.ForeignKeys[2]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_feedback", values[i])
 			} else if value.Valid {
@@ -144,14 +178,19 @@ func (_m *Feedback) QueryAuthor() *UserQuery {
 	return NewFeedbackClient(_m.config).QueryAuthor(_m)
 }
 
-// QueryRef queries the "ref" edge of the Feedback entity.
-func (_m *Feedback) QueryRef() *FeedbackQuery {
-	return NewFeedbackClient(_m.config).QueryRef(_m)
+// QueryParent queries the "parent" edge of the Feedback entity.
+func (_m *Feedback) QueryParent() *FeedbackQuery {
+	return NewFeedbackClient(_m.config).QueryParent(_m)
 }
 
-// QueryRecomment queries the "recomment" edge of the Feedback entity.
-func (_m *Feedback) QueryRecomment() *FeedbackQuery {
-	return NewFeedbackClient(_m.config).QueryRecomment(_m)
+// QueryReplies queries the "replies" edge of the Feedback entity.
+func (_m *Feedback) QueryReplies() *FeedbackQuery {
+	return NewFeedbackClient(_m.config).QueryReplies(_m)
+}
+
+// QueryAnalysis queries the "analysis" edge of the Feedback entity.
+func (_m *Feedback) QueryAnalysis() *AnalysisQuery {
+	return NewFeedbackClient(_m.config).QueryAnalysis(_m)
 }
 
 // Update returns a builder for updating this Feedback.
@@ -179,6 +218,9 @@ func (_m *Feedback) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("context=")
 	builder.WriteString(_m.Context)
+	builder.WriteString(", ")
+	builder.WriteString("depth=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Depth))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -75,6 +75,9 @@ type AnalysisMutation struct {
 	files             map[uuid.UUID]struct{}
 	removedfiles      map[uuid.UUID]struct{}
 	clearedfiles      bool
+	feedback          map[uuid.UUID]struct{}
+	removedfeedback   map[uuid.UUID]struct{}
+	clearedfeedback   bool
 	done              bool
 	oldValue          func(context.Context) (*Analysis, error)
 	predicates        []predicate.Analysis
@@ -680,6 +683,60 @@ func (m *AnalysisMutation) ResetFiles() {
 	m.removedfiles = nil
 }
 
+// AddFeedbackIDs adds the "feedback" edge to the Feedback entity by ids.
+func (m *AnalysisMutation) AddFeedbackIDs(ids ...uuid.UUID) {
+	if m.feedback == nil {
+		m.feedback = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.feedback[ids[i]] = struct{}{}
+	}
+}
+
+// ClearFeedback clears the "feedback" edge to the Feedback entity.
+func (m *AnalysisMutation) ClearFeedback() {
+	m.clearedfeedback = true
+}
+
+// FeedbackCleared reports if the "feedback" edge to the Feedback entity was cleared.
+func (m *AnalysisMutation) FeedbackCleared() bool {
+	return m.clearedfeedback
+}
+
+// RemoveFeedbackIDs removes the "feedback" edge to the Feedback entity by IDs.
+func (m *AnalysisMutation) RemoveFeedbackIDs(ids ...uuid.UUID) {
+	if m.removedfeedback == nil {
+		m.removedfeedback = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.feedback, ids[i])
+		m.removedfeedback[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFeedback returns the removed IDs of the "feedback" edge to the Feedback entity.
+func (m *AnalysisMutation) RemovedFeedbackIDs() (ids []uuid.UUID) {
+	for id := range m.removedfeedback {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// FeedbackIDs returns the "feedback" edge IDs in the mutation.
+func (m *AnalysisMutation) FeedbackIDs() (ids []uuid.UUID) {
+	for id := range m.feedback {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetFeedback resets all changes to the "feedback" edge.
+func (m *AnalysisMutation) ResetFeedback() {
+	m.feedback = nil
+	m.clearedfeedback = false
+	m.removedfeedback = nil
+}
+
 // Where appends a list predicates to the AnalysisMutation builder.
 func (m *AnalysisMutation) Where(ps ...predicate.Analysis) {
 	m.predicates = append(m.predicates, ps...)
@@ -976,7 +1033,7 @@ func (m *AnalysisMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AnalysisMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.user != nil {
 		edges = append(edges, analysis.EdgeUser)
 	}
@@ -985,6 +1042,9 @@ func (m *AnalysisMutation) AddedEdges() []string {
 	}
 	if m.files != nil {
 		edges = append(edges, analysis.EdgeFiles)
+	}
+	if m.feedback != nil {
+		edges = append(edges, analysis.EdgeFeedback)
 	}
 	return edges
 }
@@ -1007,15 +1067,24 @@ func (m *AnalysisMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case analysis.EdgeFeedback:
+		ids := make([]ent.Value, 0, len(m.feedback))
+		for id := range m.feedback {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AnalysisMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.removedfiles != nil {
 		edges = append(edges, analysis.EdgeFiles)
+	}
+	if m.removedfeedback != nil {
+		edges = append(edges, analysis.EdgeFeedback)
 	}
 	return edges
 }
@@ -1030,13 +1099,19 @@ func (m *AnalysisMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case analysis.EdgeFeedback:
+		ids := make([]ent.Value, 0, len(m.removedfeedback))
+		for id := range m.removedfeedback {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AnalysisMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.cleareduser {
 		edges = append(edges, analysis.EdgeUser)
 	}
@@ -1045,6 +1120,9 @@ func (m *AnalysisMutation) ClearedEdges() []string {
 	}
 	if m.clearedfiles {
 		edges = append(edges, analysis.EdgeFiles)
+	}
+	if m.clearedfeedback {
+		edges = append(edges, analysis.EdgeFeedback)
 	}
 	return edges
 }
@@ -1059,6 +1137,8 @@ func (m *AnalysisMutation) EdgeCleared(name string) bool {
 		return m.clearedevent
 	case analysis.EdgeFiles:
 		return m.clearedfiles
+	case analysis.EdgeFeedback:
+		return m.clearedfeedback
 	}
 	return false
 }
@@ -1089,6 +1169,9 @@ func (m *AnalysisMutation) ResetEdge(name string) error {
 		return nil
 	case analysis.EdgeFiles:
 		m.ResetFiles()
+		return nil
+	case analysis.EdgeFeedback:
+		m.ResetFeedback()
 		return nil
 	}
 	return fmt.Errorf("unknown Analysis edge %s", name)
@@ -3838,21 +3921,25 @@ func (m *FarmMutation) ResetEdge(name string) error {
 // FeedbackMutation represents an operation that mutates the Feedback nodes in the graph.
 type FeedbackMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uuid.UUID
-	context          *string
-	clearedFields    map[string]struct{}
-	author           *uuid.UUID
-	clearedauthor    bool
-	ref              *uuid.UUID
-	clearedref       bool
-	recomment        map[uuid.UUID]struct{}
-	removedrecomment map[uuid.UUID]struct{}
-	clearedrecomment bool
-	done             bool
-	oldValue         func(context.Context) (*Feedback, error)
-	predicates       []predicate.Feedback
+	op              Op
+	typ             string
+	id              *uuid.UUID
+	context         *string
+	depth           *int
+	adddepth        *int
+	clearedFields   map[string]struct{}
+	author          *uuid.UUID
+	clearedauthor   bool
+	parent          *uuid.UUID
+	clearedparent   bool
+	replies         map[uuid.UUID]struct{}
+	removedreplies  map[uuid.UUID]struct{}
+	clearedreplies  bool
+	analysis        *uuid.UUID
+	clearedanalysis bool
+	done            bool
+	oldValue        func(context.Context) (*Feedback, error)
+	predicates      []predicate.Feedback
 }
 
 var _ ent.Mutation = (*FeedbackMutation)(nil)
@@ -3995,6 +4082,62 @@ func (m *FeedbackMutation) ResetContext() {
 	m.context = nil
 }
 
+// SetDepth sets the "depth" field.
+func (m *FeedbackMutation) SetDepth(i int) {
+	m.depth = &i
+	m.adddepth = nil
+}
+
+// Depth returns the value of the "depth" field in the mutation.
+func (m *FeedbackMutation) Depth() (r int, exists bool) {
+	v := m.depth
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDepth returns the old "depth" field's value of the Feedback entity.
+// If the Feedback object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FeedbackMutation) OldDepth(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDepth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDepth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDepth: %w", err)
+	}
+	return oldValue.Depth, nil
+}
+
+// AddDepth adds i to the "depth" field.
+func (m *FeedbackMutation) AddDepth(i int) {
+	if m.adddepth != nil {
+		*m.adddepth += i
+	} else {
+		m.adddepth = &i
+	}
+}
+
+// AddedDepth returns the value that was added to the "depth" field in this mutation.
+func (m *FeedbackMutation) AddedDepth() (r int, exists bool) {
+	v := m.adddepth
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDepth resets all changes to the "depth" field.
+func (m *FeedbackMutation) ResetDepth() {
+	m.depth = nil
+	m.adddepth = nil
+}
+
 // SetAuthorID sets the "author" edge to the User entity by id.
 func (m *FeedbackMutation) SetAuthorID(id uuid.UUID) {
 	m.author = &id
@@ -4034,97 +4177,136 @@ func (m *FeedbackMutation) ResetAuthor() {
 	m.clearedauthor = false
 }
 
-// SetRefID sets the "ref" edge to the Feedback entity by id.
-func (m *FeedbackMutation) SetRefID(id uuid.UUID) {
-	m.ref = &id
+// SetParentID sets the "parent" edge to the Feedback entity by id.
+func (m *FeedbackMutation) SetParentID(id uuid.UUID) {
+	m.parent = &id
 }
 
-// ClearRef clears the "ref" edge to the Feedback entity.
-func (m *FeedbackMutation) ClearRef() {
-	m.clearedref = true
+// ClearParent clears the "parent" edge to the Feedback entity.
+func (m *FeedbackMutation) ClearParent() {
+	m.clearedparent = true
 }
 
-// RefCleared reports if the "ref" edge to the Feedback entity was cleared.
-func (m *FeedbackMutation) RefCleared() bool {
-	return m.clearedref
+// ParentCleared reports if the "parent" edge to the Feedback entity was cleared.
+func (m *FeedbackMutation) ParentCleared() bool {
+	return m.clearedparent
 }
 
-// RefID returns the "ref" edge ID in the mutation.
-func (m *FeedbackMutation) RefID() (id uuid.UUID, exists bool) {
-	if m.ref != nil {
-		return *m.ref, true
+// ParentID returns the "parent" edge ID in the mutation.
+func (m *FeedbackMutation) ParentID() (id uuid.UUID, exists bool) {
+	if m.parent != nil {
+		return *m.parent, true
 	}
 	return
 }
 
-// RefIDs returns the "ref" edge IDs in the mutation.
+// ParentIDs returns the "parent" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// RefID instead. It exists only for internal usage by the builders.
-func (m *FeedbackMutation) RefIDs() (ids []uuid.UUID) {
-	if id := m.ref; id != nil {
+// ParentID instead. It exists only for internal usage by the builders.
+func (m *FeedbackMutation) ParentIDs() (ids []uuid.UUID) {
+	if id := m.parent; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetRef resets all changes to the "ref" edge.
-func (m *FeedbackMutation) ResetRef() {
-	m.ref = nil
-	m.clearedref = false
+// ResetParent resets all changes to the "parent" edge.
+func (m *FeedbackMutation) ResetParent() {
+	m.parent = nil
+	m.clearedparent = false
 }
 
-// AddRecommentIDs adds the "recomment" edge to the Feedback entity by ids.
-func (m *FeedbackMutation) AddRecommentIDs(ids ...uuid.UUID) {
-	if m.recomment == nil {
-		m.recomment = make(map[uuid.UUID]struct{})
+// AddReplyIDs adds the "replies" edge to the Feedback entity by ids.
+func (m *FeedbackMutation) AddReplyIDs(ids ...uuid.UUID) {
+	if m.replies == nil {
+		m.replies = make(map[uuid.UUID]struct{})
 	}
 	for i := range ids {
-		m.recomment[ids[i]] = struct{}{}
+		m.replies[ids[i]] = struct{}{}
 	}
 }
 
-// ClearRecomment clears the "recomment" edge to the Feedback entity.
-func (m *FeedbackMutation) ClearRecomment() {
-	m.clearedrecomment = true
+// ClearReplies clears the "replies" edge to the Feedback entity.
+func (m *FeedbackMutation) ClearReplies() {
+	m.clearedreplies = true
 }
 
-// RecommentCleared reports if the "recomment" edge to the Feedback entity was cleared.
-func (m *FeedbackMutation) RecommentCleared() bool {
-	return m.clearedrecomment
+// RepliesCleared reports if the "replies" edge to the Feedback entity was cleared.
+func (m *FeedbackMutation) RepliesCleared() bool {
+	return m.clearedreplies
 }
 
-// RemoveRecommentIDs removes the "recomment" edge to the Feedback entity by IDs.
-func (m *FeedbackMutation) RemoveRecommentIDs(ids ...uuid.UUID) {
-	if m.removedrecomment == nil {
-		m.removedrecomment = make(map[uuid.UUID]struct{})
+// RemoveReplyIDs removes the "replies" edge to the Feedback entity by IDs.
+func (m *FeedbackMutation) RemoveReplyIDs(ids ...uuid.UUID) {
+	if m.removedreplies == nil {
+		m.removedreplies = make(map[uuid.UUID]struct{})
 	}
 	for i := range ids {
-		delete(m.recomment, ids[i])
-		m.removedrecomment[ids[i]] = struct{}{}
+		delete(m.replies, ids[i])
+		m.removedreplies[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedRecomment returns the removed IDs of the "recomment" edge to the Feedback entity.
-func (m *FeedbackMutation) RemovedRecommentIDs() (ids []uuid.UUID) {
-	for id := range m.removedrecomment {
+// RemovedReplies returns the removed IDs of the "replies" edge to the Feedback entity.
+func (m *FeedbackMutation) RemovedRepliesIDs() (ids []uuid.UUID) {
+	for id := range m.removedreplies {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// RecommentIDs returns the "recomment" edge IDs in the mutation.
-func (m *FeedbackMutation) RecommentIDs() (ids []uuid.UUID) {
-	for id := range m.recomment {
+// RepliesIDs returns the "replies" edge IDs in the mutation.
+func (m *FeedbackMutation) RepliesIDs() (ids []uuid.UUID) {
+	for id := range m.replies {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetRecomment resets all changes to the "recomment" edge.
-func (m *FeedbackMutation) ResetRecomment() {
-	m.recomment = nil
-	m.clearedrecomment = false
-	m.removedrecomment = nil
+// ResetReplies resets all changes to the "replies" edge.
+func (m *FeedbackMutation) ResetReplies() {
+	m.replies = nil
+	m.clearedreplies = false
+	m.removedreplies = nil
+}
+
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by id.
+func (m *FeedbackMutation) SetAnalysisID(id uuid.UUID) {
+	m.analysis = &id
+}
+
+// ClearAnalysis clears the "analysis" edge to the Analysis entity.
+func (m *FeedbackMutation) ClearAnalysis() {
+	m.clearedanalysis = true
+}
+
+// AnalysisCleared reports if the "analysis" edge to the Analysis entity was cleared.
+func (m *FeedbackMutation) AnalysisCleared() bool {
+	return m.clearedanalysis
+}
+
+// AnalysisID returns the "analysis" edge ID in the mutation.
+func (m *FeedbackMutation) AnalysisID() (id uuid.UUID, exists bool) {
+	if m.analysis != nil {
+		return *m.analysis, true
+	}
+	return
+}
+
+// AnalysisIDs returns the "analysis" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AnalysisID instead. It exists only for internal usage by the builders.
+func (m *FeedbackMutation) AnalysisIDs() (ids []uuid.UUID) {
+	if id := m.analysis; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAnalysis resets all changes to the "analysis" edge.
+func (m *FeedbackMutation) ResetAnalysis() {
+	m.analysis = nil
+	m.clearedanalysis = false
 }
 
 // Where appends a list predicates to the FeedbackMutation builder.
@@ -4161,9 +4343,12 @@ func (m *FeedbackMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FeedbackMutation) Fields() []string {
-	fields := make([]string, 0, 1)
+	fields := make([]string, 0, 2)
 	if m.context != nil {
 		fields = append(fields, feedback.FieldContext)
+	}
+	if m.depth != nil {
+		fields = append(fields, feedback.FieldDepth)
 	}
 	return fields
 }
@@ -4175,6 +4360,8 @@ func (m *FeedbackMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case feedback.FieldContext:
 		return m.Context()
+	case feedback.FieldDepth:
+		return m.Depth()
 	}
 	return nil, false
 }
@@ -4186,6 +4373,8 @@ func (m *FeedbackMutation) OldField(ctx context.Context, name string) (ent.Value
 	switch name {
 	case feedback.FieldContext:
 		return m.OldContext(ctx)
+	case feedback.FieldDepth:
+		return m.OldDepth(ctx)
 	}
 	return nil, fmt.Errorf("unknown Feedback field %s", name)
 }
@@ -4202,6 +4391,13 @@ func (m *FeedbackMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetContext(v)
 		return nil
+	case feedback.FieldDepth:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDepth(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Feedback field %s", name)
 }
@@ -4209,13 +4405,21 @@ func (m *FeedbackMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *FeedbackMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.adddepth != nil {
+		fields = append(fields, feedback.FieldDepth)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *FeedbackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case feedback.FieldDepth:
+		return m.AddedDepth()
+	}
 	return nil, false
 }
 
@@ -4224,6 +4428,13 @@ func (m *FeedbackMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *FeedbackMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case feedback.FieldDepth:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDepth(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Feedback numeric field %s", name)
 }
@@ -4254,21 +4465,27 @@ func (m *FeedbackMutation) ResetField(name string) error {
 	case feedback.FieldContext:
 		m.ResetContext()
 		return nil
+	case feedback.FieldDepth:
+		m.ResetDepth()
+		return nil
 	}
 	return fmt.Errorf("unknown Feedback field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FeedbackMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.author != nil {
 		edges = append(edges, feedback.EdgeAuthor)
 	}
-	if m.ref != nil {
-		edges = append(edges, feedback.EdgeRef)
+	if m.parent != nil {
+		edges = append(edges, feedback.EdgeParent)
 	}
-	if m.recomment != nil {
-		edges = append(edges, feedback.EdgeRecomment)
+	if m.replies != nil {
+		edges = append(edges, feedback.EdgeReplies)
+	}
+	if m.analysis != nil {
+		edges = append(edges, feedback.EdgeAnalysis)
 	}
 	return edges
 }
@@ -4281,25 +4498,29 @@ func (m *FeedbackMutation) AddedIDs(name string) []ent.Value {
 		if id := m.author; id != nil {
 			return []ent.Value{*id}
 		}
-	case feedback.EdgeRef:
-		if id := m.ref; id != nil {
+	case feedback.EdgeParent:
+		if id := m.parent; id != nil {
 			return []ent.Value{*id}
 		}
-	case feedback.EdgeRecomment:
-		ids := make([]ent.Value, 0, len(m.recomment))
-		for id := range m.recomment {
+	case feedback.EdgeReplies:
+		ids := make([]ent.Value, 0, len(m.replies))
+		for id := range m.replies {
 			ids = append(ids, id)
 		}
 		return ids
+	case feedback.EdgeAnalysis:
+		if id := m.analysis; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FeedbackMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.removedrecomment != nil {
-		edges = append(edges, feedback.EdgeRecomment)
+	edges := make([]string, 0, 4)
+	if m.removedreplies != nil {
+		edges = append(edges, feedback.EdgeReplies)
 	}
 	return edges
 }
@@ -4308,9 +4529,9 @@ func (m *FeedbackMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *FeedbackMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case feedback.EdgeRecomment:
-		ids := make([]ent.Value, 0, len(m.removedrecomment))
-		for id := range m.removedrecomment {
+	case feedback.EdgeReplies:
+		ids := make([]ent.Value, 0, len(m.removedreplies))
+		for id := range m.removedreplies {
 			ids = append(ids, id)
 		}
 		return ids
@@ -4320,15 +4541,18 @@ func (m *FeedbackMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FeedbackMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedauthor {
 		edges = append(edges, feedback.EdgeAuthor)
 	}
-	if m.clearedref {
-		edges = append(edges, feedback.EdgeRef)
+	if m.clearedparent {
+		edges = append(edges, feedback.EdgeParent)
 	}
-	if m.clearedrecomment {
-		edges = append(edges, feedback.EdgeRecomment)
+	if m.clearedreplies {
+		edges = append(edges, feedback.EdgeReplies)
+	}
+	if m.clearedanalysis {
+		edges = append(edges, feedback.EdgeAnalysis)
 	}
 	return edges
 }
@@ -4339,10 +4563,12 @@ func (m *FeedbackMutation) EdgeCleared(name string) bool {
 	switch name {
 	case feedback.EdgeAuthor:
 		return m.clearedauthor
-	case feedback.EdgeRef:
-		return m.clearedref
-	case feedback.EdgeRecomment:
-		return m.clearedrecomment
+	case feedback.EdgeParent:
+		return m.clearedparent
+	case feedback.EdgeReplies:
+		return m.clearedreplies
+	case feedback.EdgeAnalysis:
+		return m.clearedanalysis
 	}
 	return false
 }
@@ -4354,8 +4580,11 @@ func (m *FeedbackMutation) ClearEdge(name string) error {
 	case feedback.EdgeAuthor:
 		m.ClearAuthor()
 		return nil
-	case feedback.EdgeRef:
-		m.ClearRef()
+	case feedback.EdgeParent:
+		m.ClearParent()
+		return nil
+	case feedback.EdgeAnalysis:
+		m.ClearAnalysis()
 		return nil
 	}
 	return fmt.Errorf("unknown Feedback unique edge %s", name)
@@ -4368,11 +4597,14 @@ func (m *FeedbackMutation) ResetEdge(name string) error {
 	case feedback.EdgeAuthor:
 		m.ResetAuthor()
 		return nil
-	case feedback.EdgeRef:
-		m.ResetRef()
+	case feedback.EdgeParent:
+		m.ResetParent()
 		return nil
-	case feedback.EdgeRecomment:
-		m.ResetRecomment()
+	case feedback.EdgeReplies:
+		m.ResetReplies()
+		return nil
+	case feedback.EdgeAnalysis:
+		m.ResetAnalysis()
 		return nil
 	}
 	return fmt.Errorf("unknown Feedback edge %s", name)
