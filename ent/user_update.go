@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/post"
@@ -253,21 +252,6 @@ func (_u *UserUpdate) AddPosts(v ...*Post) *UserUpdate {
 	return _u.AddPostIDs(ids...)
 }
 
-// AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_u *UserUpdate) AddAnswerIDs(ids ...int) *UserUpdate {
-	_u.mutation.AddAnswerIDs(ids...)
-	return _u
-}
-
-// AddAnswers adds the "answers" edges to the Answer entity.
-func (_u *UserUpdate) AddAnswers(v ...*Answer) *UserUpdate {
-	ids := make([]int, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAnswerIDs(ids...)
-}
-
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
@@ -319,27 +303,6 @@ func (_u *UserUpdate) RemovePosts(v ...*Post) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemovePostIDs(ids...)
-}
-
-// ClearAnswers clears all "answers" edges to the Answer entity.
-func (_u *UserUpdate) ClearAnswers() *UserUpdate {
-	_u.mutation.ClearAnswers()
-	return _u
-}
-
-// RemoveAnswerIDs removes the "answers" edge to Answer entities by IDs.
-func (_u *UserUpdate) RemoveAnswerIDs(ids ...int) *UserUpdate {
-	_u.mutation.RemoveAnswerIDs(ids...)
-	return _u
-}
-
-// RemoveAnswers removes "answers" edges to Answer entities.
-func (_u *UserUpdate) RemoveAnswers(v ...*Answer) *UserUpdate {
-	ids := make([]int, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAnswerIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -572,51 +535,6 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AnswersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AnswersTable,
-			Columns: []string{user.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAnswersIDs(); len(nodes) > 0 && !_u.mutation.AnswersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AnswersTable,
-			Columns: []string{user.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AnswersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AnswersTable,
-			Columns: []string{user.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -864,21 +782,6 @@ func (_u *UserUpdateOne) AddPosts(v ...*Post) *UserUpdateOne {
 	return _u.AddPostIDs(ids...)
 }
 
-// AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_u *UserUpdateOne) AddAnswerIDs(ids ...int) *UserUpdateOne {
-	_u.mutation.AddAnswerIDs(ids...)
-	return _u
-}
-
-// AddAnswers adds the "answers" edges to the Answer entity.
-func (_u *UserUpdateOne) AddAnswers(v ...*Answer) *UserUpdateOne {
-	ids := make([]int, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAnswerIDs(ids...)
-}
-
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
@@ -930,27 +833,6 @@ func (_u *UserUpdateOne) RemovePosts(v ...*Post) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemovePostIDs(ids...)
-}
-
-// ClearAnswers clears all "answers" edges to the Answer entity.
-func (_u *UserUpdateOne) ClearAnswers() *UserUpdateOne {
-	_u.mutation.ClearAnswers()
-	return _u
-}
-
-// RemoveAnswerIDs removes the "answers" edge to Answer entities by IDs.
-func (_u *UserUpdateOne) RemoveAnswerIDs(ids ...int) *UserUpdateOne {
-	_u.mutation.RemoveAnswerIDs(ids...)
-	return _u
-}
-
-// RemoveAnswers removes "answers" edges to Answer entities.
-func (_u *UserUpdateOne) RemoveAnswers(v ...*Answer) *UserUpdateOne {
-	ids := make([]int, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAnswerIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -1213,51 +1095,6 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AnswersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AnswersTable,
-			Columns: []string{user.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAnswersIDs(); len(nodes) > 0 && !_u.mutation.AnswersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AnswersTable,
-			Columns: []string{user.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AnswersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AnswersTable,
-			Columns: []string{user.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

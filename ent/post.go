@@ -44,11 +44,9 @@ type PostEdges struct {
 	Author *User `json:"author,omitempty"`
 	// Subject holds the value of the subject edge.
 	Subject *SubCommunity `json:"subject,omitempty"`
-	// Answers holds the value of the answers edge.
-	Answers []*Answer `json:"answers,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [2]bool
 }
 
 // AuthorOrErr returns the Author value or an error if the edge
@@ -71,15 +69,6 @@ func (e PostEdges) SubjectOrErr() (*SubCommunity, error) {
 		return nil, &NotFoundError{label: subcommunity.Label}
 	}
 	return nil, &NotLoadedError{edge: "subject"}
-}
-
-// AnswersOrErr returns the Answers value or an error if the edge
-// was not loaded in eager-loading.
-func (e PostEdges) AnswersOrErr() ([]*Answer, error) {
-	if e.loadedTypes[2] {
-		return e.Answers, nil
-	}
-	return nil, &NotLoadedError{edge: "answers"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -183,11 +172,6 @@ func (_m *Post) QueryAuthor() *UserQuery {
 // QuerySubject queries the "subject" edge of the Post entity.
 func (_m *Post) QuerySubject() *SubCommunityQuery {
 	return NewPostClient(_m.config).QuerySubject(_m)
-}
-
-// QueryAnswers queries the "answers" edge of the Post entity.
-func (_m *Post) QueryAnswers() *AnswerQuery {
-	return NewPostClient(_m.config).QueryAnswers(_m)
 }
 
 // Update returns a builder for updating this Post.

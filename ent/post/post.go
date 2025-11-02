@@ -28,8 +28,6 @@ const (
 	EdgeAuthor = "author"
 	// EdgeSubject holds the string denoting the subject edge name in mutations.
 	EdgeSubject = "subject"
-	// EdgeAnswers holds the string denoting the answers edge name in mutations.
-	EdgeAnswers = "answers"
 	// Table holds the table name of the post in the database.
 	Table = "posts"
 	// AuthorTable is the table that holds the author relation/edge.
@@ -46,13 +44,6 @@ const (
 	SubjectInverseTable = "sub_communities"
 	// SubjectColumn is the table column denoting the subject relation/edge.
 	SubjectColumn = "sub_community_posts"
-	// AnswersTable is the table that holds the answers relation/edge.
-	AnswersTable = "answers"
-	// AnswersInverseTable is the table name for the Answer entity.
-	// It exists in this package in order to avoid circular dependency with the "answer" package.
-	AnswersInverseTable = "answers"
-	// AnswersColumn is the table column denoting the answers relation/edge.
-	AnswersColumn = "post_answers"
 )
 
 // Columns holds all SQL columns for post fields.
@@ -92,6 +83,8 @@ var (
 	NameValidator func(string) error
 	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
 	ContextValidator func(string) error
+	// DefaultViewCount holds the default value on creation for the "view_count" field.
+	DefaultViewCount int
 	// ViewCountValidator is a validator for the "view_count" field. It is called by the builders before save.
 	ViewCountValidator func(int) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -148,20 +141,6 @@ func BySubjectField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newSubjectStep(), sql.OrderByField(field, opts...))
 	}
 }
-
-// ByAnswersCount orders the results by answers count.
-func ByAnswersCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAnswersStep(), opts...)
-	}
-}
-
-// ByAnswers orders the results by answers terms.
-func ByAnswers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAnswersStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newAuthorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -174,12 +153,5 @@ func newSubjectStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SubjectInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, SubjectTable, SubjectColumn),
-	)
-}
-func newAnswersStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AnswersInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AnswersTable, AnswersColumn),
 	)
 }

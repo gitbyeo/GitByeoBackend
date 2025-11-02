@@ -4,7 +4,6 @@ package ent
 
 import (
 	"context"
-	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -13,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
@@ -29,7 +27,6 @@ type PostQuery struct {
 	predicates  []predicate.Post
 	withAuthor  *UserQuery
 	withSubject *SubCommunityQuery
-	withAnswers *AnswerQuery
 	withFKs     bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -104,28 +101,6 @@ func (_q *PostQuery) QuerySubject() *SubCommunityQuery {
 			sqlgraph.From(post.Table, post.FieldID, selector),
 			sqlgraph.To(subcommunity.Table, subcommunity.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, post.SubjectTable, post.SubjectColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryAnswers chains the current query on the "answers" edge.
-func (_q *PostQuery) QueryAnswers() *AnswerQuery {
-	query := (&AnswerClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(post.Table, post.FieldID, selector),
-			sqlgraph.To(answer.Table, answer.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, post.AnswersTable, post.AnswersColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,7 +302,6 @@ func (_q *PostQuery) Clone() *PostQuery {
 		predicates:  append([]predicate.Post{}, _q.predicates...),
 		withAuthor:  _q.withAuthor.Clone(),
 		withSubject: _q.withSubject.Clone(),
-		withAnswers: _q.withAnswers.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -353,17 +327,6 @@ func (_q *PostQuery) WithSubject(opts ...func(*SubCommunityQuery)) *PostQuery {
 		opt(query)
 	}
 	_q.withSubject = query
-	return _q
-}
-
-// WithAnswers tells the query-builder to eager-load the nodes that are connected to
-// the "answers" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *PostQuery) WithAnswers(opts ...func(*AnswerQuery)) *PostQuery {
-	query := (&AnswerClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withAnswers = query
 	return _q
 }
 
@@ -446,10 +409,9 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 		nodes       = []*Post{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [2]bool{
 			_q.withAuthor != nil,
 			_q.withSubject != nil,
-			_q.withAnswers != nil,
 		}
 	)
 	if _q.withAuthor != nil || _q.withSubject != nil {
@@ -485,13 +447,6 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 	if query := _q.withSubject; query != nil {
 		if err := _q.loadSubject(ctx, query, nodes, nil,
 			func(n *Post, e *SubCommunity) { n.Edges.Subject = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withAnswers; query != nil {
-		if err := _q.loadAnswers(ctx, query, nodes,
-			func(n *Post) { n.Edges.Answers = []*Answer{} },
-			func(n *Post, e *Answer) { n.Edges.Answers = append(n.Edges.Answers, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -559,37 +514,6 @@ func (_q *PostQuery) loadSubject(ctx context.Context, query *SubCommunityQuery, 
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
-	}
-	return nil
-}
-func (_q *PostQuery) loadAnswers(ctx context.Context, query *AnswerQuery, nodes []*Post, init func(*Post), assign func(*Post, *Answer)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int]*Post)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	query.withFKs = true
-	query.Where(predicate.Answer(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(post.AnswersColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.post_answers
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "post_answers" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "post_answers" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
 	}
 	return nil
 }

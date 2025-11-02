@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
@@ -20,26 +19,6 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
-	answerFields := schema.Answer{}.Fields()
-	_ = answerFields
-	// answerDescContext is the schema descriptor for context field.
-	answerDescContext := answerFields[0].Descriptor()
-	// answer.ContextValidator is a validator for the "context" field. It is called by the builders before save.
-	answer.ContextValidator = answerDescContext.Validators[0].(func(string) error)
-	// answerDescIsSelected is the schema descriptor for is_selected field.
-	answerDescIsSelected := answerFields[1].Descriptor()
-	// answer.DefaultIsSelected holds the default value on creation for the is_selected field.
-	answer.DefaultIsSelected = answerDescIsSelected.Default.(bool)
-	// answerDescCreatedAt is the schema descriptor for created_at field.
-	answerDescCreatedAt := answerFields[2].Descriptor()
-	// answer.DefaultCreatedAt holds the default value on creation for the created_at field.
-	answer.DefaultCreatedAt = answerDescCreatedAt.Default.(func() time.Time)
-	// answerDescUpdatedAt is the schema descriptor for updated_at field.
-	answerDescUpdatedAt := answerFields[3].Descriptor()
-	// answer.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	answer.DefaultUpdatedAt = answerDescUpdatedAt.Default.(func() time.Time)
-	// answer.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	answer.UpdateDefaultUpdatedAt = answerDescUpdatedAt.UpdateDefault.(func() time.Time)
 	eventFields := schema.Event{}.Fields()
 	_ = eventFields
 	// eventDescID is the schema descriptor for id field.
@@ -58,6 +37,8 @@ func init() {
 	post.ContextValidator = postDescContext.Validators[0].(func(string) error)
 	// postDescViewCount is the schema descriptor for view_count field.
 	postDescViewCount := postFields[2].Descriptor()
+	// post.DefaultViewCount holds the default value on creation for the view_count field.
+	post.DefaultViewCount = postDescViewCount.Default.(int)
 	// post.ViewCountValidator is a validator for the "view_count" field. It is called by the builders before save.
 	post.ViewCountValidator = postDescViewCount.Validators[0].(func(int) error)
 	// postDescCreatedAt is the schema descriptor for created_at field.

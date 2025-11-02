@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/post"
@@ -33,7 +32,6 @@ const (
 
 	// Node types.
 	TypeAnalysis      = "Analysis"
-	TypeAnswer        = "Answer"
 	TypeEvent         = "Event"
 	TypeFarm          = "Farm"
 	TypePost          = "Post"
@@ -305,620 +303,6 @@ func (m *AnalysisMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AnalysisMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Analysis edge %s", name)
-}
-
-// AnswerMutation represents an operation that mutates the Answer nodes in the graph.
-type AnswerMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int
-	context       *string
-	is_selected   *bool
-	created_at    *time.Time
-	updated_at    *time.Time
-	clearedFields map[string]struct{}
-	author        *uuid.UUID
-	clearedauthor bool
-	post          *int
-	clearedpost   bool
-	done          bool
-	oldValue      func(context.Context) (*Answer, error)
-	predicates    []predicate.Answer
-}
-
-var _ ent.Mutation = (*AnswerMutation)(nil)
-
-// answerOption allows management of the mutation configuration using functional options.
-type answerOption func(*AnswerMutation)
-
-// newAnswerMutation creates new mutation for the Answer entity.
-func newAnswerMutation(c config, op Op, opts ...answerOption) *AnswerMutation {
-	m := &AnswerMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAnswer,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAnswerID sets the ID field of the mutation.
-func withAnswerID(id int) answerOption {
-	return func(m *AnswerMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *Answer
-		)
-		m.oldValue = func(ctx context.Context) (*Answer, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().Answer.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAnswer sets the old Answer of the mutation.
-func withAnswer(node *Answer) answerOption {
-	return func(m *AnswerMutation) {
-		m.oldValue = func(context.Context) (*Answer, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AnswerMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AnswerMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AnswerMutation) ID() (id int, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AnswerMutation) IDs(ctx context.Context) ([]int, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Answer.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetContext sets the "context" field.
-func (m *AnswerMutation) SetContext(s string) {
-	m.context = &s
-}
-
-// Context returns the value of the "context" field in the mutation.
-func (m *AnswerMutation) Context() (r string, exists bool) {
-	v := m.context
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldContext returns the old "context" field's value of the Answer entity.
-// If the Answer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnswerMutation) OldContext(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldContext is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldContext requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContext: %w", err)
-	}
-	return oldValue.Context, nil
-}
-
-// ResetContext resets all changes to the "context" field.
-func (m *AnswerMutation) ResetContext() {
-	m.context = nil
-}
-
-// SetIsSelected sets the "is_selected" field.
-func (m *AnswerMutation) SetIsSelected(b bool) {
-	m.is_selected = &b
-}
-
-// IsSelected returns the value of the "is_selected" field in the mutation.
-func (m *AnswerMutation) IsSelected() (r bool, exists bool) {
-	v := m.is_selected
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIsSelected returns the old "is_selected" field's value of the Answer entity.
-// If the Answer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnswerMutation) OldIsSelected(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIsSelected is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIsSelected requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIsSelected: %w", err)
-	}
-	return oldValue.IsSelected, nil
-}
-
-// ResetIsSelected resets all changes to the "is_selected" field.
-func (m *AnswerMutation) ResetIsSelected() {
-	m.is_selected = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *AnswerMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *AnswerMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the Answer entity.
-// If the Answer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnswerMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *AnswerMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *AnswerMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *AnswerMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the Answer entity.
-// If the Answer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnswerMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *AnswerMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetAuthorID sets the "author" edge to the User entity by id.
-func (m *AnswerMutation) SetAuthorID(id uuid.UUID) {
-	m.author = &id
-}
-
-// ClearAuthor clears the "author" edge to the User entity.
-func (m *AnswerMutation) ClearAuthor() {
-	m.clearedauthor = true
-}
-
-// AuthorCleared reports if the "author" edge to the User entity was cleared.
-func (m *AnswerMutation) AuthorCleared() bool {
-	return m.clearedauthor
-}
-
-// AuthorID returns the "author" edge ID in the mutation.
-func (m *AnswerMutation) AuthorID() (id uuid.UUID, exists bool) {
-	if m.author != nil {
-		return *m.author, true
-	}
-	return
-}
-
-// AuthorIDs returns the "author" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AuthorID instead. It exists only for internal usage by the builders.
-func (m *AnswerMutation) AuthorIDs() (ids []uuid.UUID) {
-	if id := m.author; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAuthor resets all changes to the "author" edge.
-func (m *AnswerMutation) ResetAuthor() {
-	m.author = nil
-	m.clearedauthor = false
-}
-
-// SetPostID sets the "post" edge to the Post entity by id.
-func (m *AnswerMutation) SetPostID(id int) {
-	m.post = &id
-}
-
-// ClearPost clears the "post" edge to the Post entity.
-func (m *AnswerMutation) ClearPost() {
-	m.clearedpost = true
-}
-
-// PostCleared reports if the "post" edge to the Post entity was cleared.
-func (m *AnswerMutation) PostCleared() bool {
-	return m.clearedpost
-}
-
-// PostID returns the "post" edge ID in the mutation.
-func (m *AnswerMutation) PostID() (id int, exists bool) {
-	if m.post != nil {
-		return *m.post, true
-	}
-	return
-}
-
-// PostIDs returns the "post" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PostID instead. It exists only for internal usage by the builders.
-func (m *AnswerMutation) PostIDs() (ids []int) {
-	if id := m.post; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetPost resets all changes to the "post" edge.
-func (m *AnswerMutation) ResetPost() {
-	m.post = nil
-	m.clearedpost = false
-}
-
-// Where appends a list predicates to the AnswerMutation builder.
-func (m *AnswerMutation) Where(ps ...predicate.Answer) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AnswerMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AnswerMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Answer, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AnswerMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AnswerMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (Answer).
-func (m *AnswerMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AnswerMutation) Fields() []string {
-	fields := make([]string, 0, 4)
-	if m.context != nil {
-		fields = append(fields, answer.FieldContext)
-	}
-	if m.is_selected != nil {
-		fields = append(fields, answer.FieldIsSelected)
-	}
-	if m.created_at != nil {
-		fields = append(fields, answer.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, answer.FieldUpdatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AnswerMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case answer.FieldContext:
-		return m.Context()
-	case answer.FieldIsSelected:
-		return m.IsSelected()
-	case answer.FieldCreatedAt:
-		return m.CreatedAt()
-	case answer.FieldUpdatedAt:
-		return m.UpdatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AnswerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case answer.FieldContext:
-		return m.OldContext(ctx)
-	case answer.FieldIsSelected:
-		return m.OldIsSelected(ctx)
-	case answer.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case answer.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown Answer field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AnswerMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case answer.FieldContext:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetContext(v)
-		return nil
-	case answer.FieldIsSelected:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIsSelected(v)
-		return nil
-	case answer.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case answer.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown Answer field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AnswerMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AnswerMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AnswerMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown Answer numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AnswerMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AnswerMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AnswerMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown Answer nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AnswerMutation) ResetField(name string) error {
-	switch name {
-	case answer.FieldContext:
-		m.ResetContext()
-		return nil
-	case answer.FieldIsSelected:
-		m.ResetIsSelected()
-		return nil
-	case answer.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case answer.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown Answer field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AnswerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.author != nil {
-		edges = append(edges, answer.EdgeAuthor)
-	}
-	if m.post != nil {
-		edges = append(edges, answer.EdgePost)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AnswerMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case answer.EdgeAuthor:
-		if id := m.author; id != nil {
-			return []ent.Value{*id}
-		}
-	case answer.EdgePost:
-		if id := m.post; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AnswerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AnswerMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AnswerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.clearedauthor {
-		edges = append(edges, answer.EdgeAuthor)
-	}
-	if m.clearedpost {
-		edges = append(edges, answer.EdgePost)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AnswerMutation) EdgeCleared(name string) bool {
-	switch name {
-	case answer.EdgeAuthor:
-		return m.clearedauthor
-	case answer.EdgePost:
-		return m.clearedpost
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AnswerMutation) ClearEdge(name string) error {
-	switch name {
-	case answer.EdgeAuthor:
-		m.ClearAuthor()
-		return nil
-	case answer.EdgePost:
-		m.ClearPost()
-		return nil
-	}
-	return fmt.Errorf("unknown Answer unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AnswerMutation) ResetEdge(name string) error {
-	switch name {
-	case answer.EdgeAuthor:
-		m.ResetAuthor()
-		return nil
-	case answer.EdgePost:
-		m.ResetPost()
-		return nil
-	}
-	return fmt.Errorf("unknown Answer edge %s", name)
 }
 
 // EventMutation represents an operation that mutates the Event nodes in the graph.
@@ -1943,9 +1327,6 @@ type PostMutation struct {
 	clearedauthor  bool
 	subject        *int
 	clearedsubject bool
-	answers        map[int]struct{}
-	removedanswers map[int]struct{}
-	clearedanswers bool
 	done           bool
 	oldValue       func(context.Context) (*Post, error)
 	predicates     []predicate.Post
@@ -2327,60 +1708,6 @@ func (m *PostMutation) ResetSubject() {
 	m.clearedsubject = false
 }
 
-// AddAnswerIDs adds the "answers" edge to the Answer entity by ids.
-func (m *PostMutation) AddAnswerIDs(ids ...int) {
-	if m.answers == nil {
-		m.answers = make(map[int]struct{})
-	}
-	for i := range ids {
-		m.answers[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAnswers clears the "answers" edge to the Answer entity.
-func (m *PostMutation) ClearAnswers() {
-	m.clearedanswers = true
-}
-
-// AnswersCleared reports if the "answers" edge to the Answer entity was cleared.
-func (m *PostMutation) AnswersCleared() bool {
-	return m.clearedanswers
-}
-
-// RemoveAnswerIDs removes the "answers" edge to the Answer entity by IDs.
-func (m *PostMutation) RemoveAnswerIDs(ids ...int) {
-	if m.removedanswers == nil {
-		m.removedanswers = make(map[int]struct{})
-	}
-	for i := range ids {
-		delete(m.answers, ids[i])
-		m.removedanswers[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAnswers returns the removed IDs of the "answers" edge to the Answer entity.
-func (m *PostMutation) RemovedAnswersIDs() (ids []int) {
-	for id := range m.removedanswers {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AnswersIDs returns the "answers" edge IDs in the mutation.
-func (m *PostMutation) AnswersIDs() (ids []int) {
-	for id := range m.answers {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAnswers resets all changes to the "answers" edge.
-func (m *PostMutation) ResetAnswers() {
-	m.answers = nil
-	m.clearedanswers = false
-	m.removedanswers = nil
-}
-
 // Where appends a list predicates to the PostMutation builder.
 func (m *PostMutation) Where(ps ...predicate.Post) {
 	m.predicates = append(m.predicates, ps...)
@@ -2597,15 +1924,12 @@ func (m *PostMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PostMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 2)
 	if m.author != nil {
 		edges = append(edges, post.EdgeAuthor)
 	}
 	if m.subject != nil {
 		edges = append(edges, post.EdgeSubject)
-	}
-	if m.answers != nil {
-		edges = append(edges, post.EdgeAnswers)
 	}
 	return edges
 }
@@ -2622,50 +1946,30 @@ func (m *PostMutation) AddedIDs(name string) []ent.Value {
 		if id := m.subject; id != nil {
 			return []ent.Value{*id}
 		}
-	case post.EdgeAnswers:
-		ids := make([]ent.Value, 0, len(m.answers))
-		for id := range m.answers {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PostMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.removedanswers != nil {
-		edges = append(edges, post.EdgeAnswers)
-	}
+	edges := make([]string, 0, 2)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *PostMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case post.EdgeAnswers:
-		ids := make([]ent.Value, 0, len(m.removedanswers))
-		for id := range m.removedanswers {
-			ids = append(ids, id)
-		}
-		return ids
-	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PostMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 2)
 	if m.clearedauthor {
 		edges = append(edges, post.EdgeAuthor)
 	}
 	if m.clearedsubject {
 		edges = append(edges, post.EdgeSubject)
-	}
-	if m.clearedanswers {
-		edges = append(edges, post.EdgeAnswers)
 	}
 	return edges
 }
@@ -2678,8 +1982,6 @@ func (m *PostMutation) EdgeCleared(name string) bool {
 		return m.clearedauthor
 	case post.EdgeSubject:
 		return m.clearedsubject
-	case post.EdgeAnswers:
-		return m.clearedanswers
 	}
 	return false
 }
@@ -2707,9 +2009,6 @@ func (m *PostMutation) ResetEdge(name string) error {
 		return nil
 	case post.EdgeSubject:
 		m.ResetSubject()
-		return nil
-	case post.EdgeAnswers:
-		m.ResetAnswers()
 		return nil
 	}
 	return fmt.Errorf("unknown Post edge %s", name)
@@ -4446,9 +3745,6 @@ type UserMutation struct {
 	posts               map[int]struct{}
 	removedposts        map[int]struct{}
 	clearedposts        bool
-	answers             map[int]struct{}
-	removedanswers      map[int]struct{}
-	clearedanswers      bool
 	done                bool
 	oldValue            func(context.Context) (*User, error)
 	predicates          []predicate.User
@@ -5160,60 +4456,6 @@ func (m *UserMutation) ResetPosts() {
 	m.removedposts = nil
 }
 
-// AddAnswerIDs adds the "answers" edge to the Answer entity by ids.
-func (m *UserMutation) AddAnswerIDs(ids ...int) {
-	if m.answers == nil {
-		m.answers = make(map[int]struct{})
-	}
-	for i := range ids {
-		m.answers[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAnswers clears the "answers" edge to the Answer entity.
-func (m *UserMutation) ClearAnswers() {
-	m.clearedanswers = true
-}
-
-// AnswersCleared reports if the "answers" edge to the Answer entity was cleared.
-func (m *UserMutation) AnswersCleared() bool {
-	return m.clearedanswers
-}
-
-// RemoveAnswerIDs removes the "answers" edge to the Answer entity by IDs.
-func (m *UserMutation) RemoveAnswerIDs(ids ...int) {
-	if m.removedanswers == nil {
-		m.removedanswers = make(map[int]struct{})
-	}
-	for i := range ids {
-		delete(m.answers, ids[i])
-		m.removedanswers[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAnswers returns the removed IDs of the "answers" edge to the Answer entity.
-func (m *UserMutation) RemovedAnswersIDs() (ids []int) {
-	for id := range m.removedanswers {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AnswersIDs returns the "answers" edge IDs in the mutation.
-func (m *UserMutation) AnswersIDs() (ids []int) {
-	for id := range m.answers {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAnswers resets all changes to the "answers" edge.
-func (m *UserMutation) ResetAnswers() {
-	m.answers = nil
-	m.clearedanswers = false
-	m.removedanswers = nil
-}
-
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -5553,7 +4795,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 3)
 	if m.farm != nil {
 		edges = append(edges, user.EdgeFarm)
 	}
@@ -5562,9 +4804,6 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.posts != nil {
 		edges = append(edges, user.EdgePosts)
-	}
-	if m.answers != nil {
-		edges = append(edges, user.EdgeAnswers)
 	}
 	return edges
 }
@@ -5589,27 +4828,18 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case user.EdgeAnswers:
-		ids := make([]ent.Value, 0, len(m.answers))
-		for id := range m.answers {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 3)
 	if m.removedevents != nil {
 		edges = append(edges, user.EdgeEvents)
 	}
 	if m.removedposts != nil {
 		edges = append(edges, user.EdgePosts)
-	}
-	if m.removedanswers != nil {
-		edges = append(edges, user.EdgeAnswers)
 	}
 	return edges
 }
@@ -5630,19 +4860,13 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case user.EdgeAnswers:
-		ids := make([]ent.Value, 0, len(m.removedanswers))
-		for id := range m.removedanswers {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 3)
 	if m.clearedfarm {
 		edges = append(edges, user.EdgeFarm)
 	}
@@ -5651,9 +4875,6 @@ func (m *UserMutation) ClearedEdges() []string {
 	}
 	if m.clearedposts {
 		edges = append(edges, user.EdgePosts)
-	}
-	if m.clearedanswers {
-		edges = append(edges, user.EdgeAnswers)
 	}
 	return edges
 }
@@ -5668,8 +4889,6 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedevents
 	case user.EdgePosts:
 		return m.clearedposts
-	case user.EdgeAnswers:
-		return m.clearedanswers
 	}
 	return false
 }
@@ -5697,9 +4916,6 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgePosts:
 		m.ResetPosts()
-		return nil
-	case user.EdgeAnswers:
-		m.ResetAnswers()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)

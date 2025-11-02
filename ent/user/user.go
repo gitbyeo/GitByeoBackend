@@ -43,8 +43,6 @@ const (
 	EdgeEvents = "events"
 	// EdgePosts holds the string denoting the posts edge name in mutations.
 	EdgePosts = "posts"
-	// EdgeAnswers holds the string denoting the answers edge name in mutations.
-	EdgeAnswers = "answers"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// FarmTable is the table that holds the farm relation/edge.
@@ -68,13 +66,6 @@ const (
 	PostsInverseTable = "posts"
 	// PostsColumn is the table column denoting the posts relation/edge.
 	PostsColumn = "user_posts"
-	// AnswersTable is the table that holds the answers relation/edge.
-	AnswersTable = "answers"
-	// AnswersInverseTable is the table name for the Answer entity.
-	// It exists in this package in order to avoid circular dependency with the "answer" package.
-	AnswersInverseTable = "answers"
-	// AnswersColumn is the table column denoting the answers relation/edge.
-	AnswersColumn = "user_answers"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -219,20 +210,6 @@ func ByPosts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newPostsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-
-// ByAnswersCount orders the results by answers count.
-func ByAnswersCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAnswersStep(), opts...)
-	}
-}
-
-// ByAnswers orders the results by answers terms.
-func ByAnswers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAnswersStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newFarmStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -252,12 +229,5 @@ func newPostsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PostsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, PostsTable, PostsColumn),
-	)
-}
-func newAnswersStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AnswersInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AnswersTable, AnswersColumn),
 	)
 }

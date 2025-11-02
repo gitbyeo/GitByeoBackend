@@ -18,36 +18,6 @@ var (
 		Columns:    AnalysesColumns,
 		PrimaryKey: []*schema.Column{AnalysesColumns[0]},
 	}
-	// AnswersColumns holds the columns for the "answers" table.
-	AnswersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "context", Type: field.TypeString},
-		{Name: "is_selected", Type: field.TypeBool, Default: false},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "post_answers", Type: field.TypeInt},
-		{Name: "user_answers", Type: field.TypeUUID},
-	}
-	// AnswersTable holds the schema information for the "answers" table.
-	AnswersTable = &schema.Table{
-		Name:       "answers",
-		Columns:    AnswersColumns,
-		PrimaryKey: []*schema.Column{AnswersColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "answers_posts_answers",
-				Columns:    []*schema.Column{AnswersColumns[5]},
-				RefColumns: []*schema.Column{PostsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "answers_users_answers",
-				Columns:    []*schema.Column{AnswersColumns[6]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -103,7 +73,7 @@ var (
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "context", Type: field.TypeString},
-		{Name: "view_count", Type: field.TypeInt},
+		{Name: "view_count", Type: field.TypeInt, Default: 0},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "sub_community_posts", Type: field.TypeInt},
@@ -201,7 +171,6 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AnalysesTable,
-		AnswersTable,
 		EventsTable,
 		FarmsTable,
 		PostsTable,
@@ -213,8 +182,6 @@ var (
 )
 
 func init() {
-	AnswersTable.ForeignKeys[0].RefTable = PostsTable
-	AnswersTable.ForeignKeys[1].RefTable = UsersTable
 	EventsTable.ForeignKeys[0].RefTable = RepositoriesTable
 	EventsTable.ForeignKeys[1].RefTable = UsersTable
 	FarmsTable.ForeignKeys[0].RefTable = UsersTable

@@ -14,8 +14,6 @@ type Tx struct {
 	config
 	// Analysis is the client for interacting with the Analysis builders.
 	Analysis *AnalysisClient
-	// Answer is the client for interacting with the Answer builders.
-	Answer *AnswerClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// Farm is the client for interacting with the Farm builders.
@@ -162,7 +160,6 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Analysis = NewAnalysisClient(tx.config)
-	tx.Answer = NewAnswerClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.Farm = NewFarmClient(tx.config)
 	tx.Post = NewPostClient(tx.config)

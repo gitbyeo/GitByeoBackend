@@ -9,9 +9,6 @@ import (
 // Analysis is the predicate function for analysis builders.
 type Analysis func(*sql.Selector)
 
-// Answer is the predicate function for answer builders.
-type Answer func(*sql.Selector)
-
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
 

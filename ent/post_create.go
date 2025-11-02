@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -41,6 +40,14 @@ func (_c *PostCreate) SetContext(v string) *PostCreate {
 // SetViewCount sets the "view_count" field.
 func (_c *PostCreate) SetViewCount(v int) *PostCreate {
 	_c.mutation.SetViewCount(v)
+	return _c
+}
+
+// SetNillableViewCount sets the "view_count" field if the given value is not nil.
+func (_c *PostCreate) SetNillableViewCount(v *int) *PostCreate {
+	if v != nil {
+		_c.SetViewCount(*v)
+	}
 	return _c
 }
 
@@ -94,21 +101,6 @@ func (_c *PostCreate) SetSubject(v *SubCommunity) *PostCreate {
 	return _c.SetSubjectID(v.ID)
 }
 
-// AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
-func (_c *PostCreate) AddAnswerIDs(ids ...int) *PostCreate {
-	_c.mutation.AddAnswerIDs(ids...)
-	return _c
-}
-
-// AddAnswers adds the "answers" edges to the Answer entity.
-func (_c *PostCreate) AddAnswers(v ...*Answer) *PostCreate {
-	ids := make([]int, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAnswerIDs(ids...)
-}
-
 // Mutation returns the PostMutation object of the builder.
 func (_c *PostCreate) Mutation() *PostMutation {
 	return _c.mutation
@@ -144,6 +136,10 @@ func (_c *PostCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *PostCreate) defaults() {
+	if _, ok := _c.mutation.ViewCount(); !ok {
+		v := post.DefaultViewCount
+		_c.mutation.SetViewCount(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := post.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -271,22 +267,6 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.sub_community_posts = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AnswersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   post.AnswersTable,
-			Columns: []string{post.AnswersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(answer.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

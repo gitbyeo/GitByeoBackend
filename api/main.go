@@ -5,6 +5,7 @@ import (
 	"fmt"
 	_ "github.com/janghanul090801/GitByeo/api/docs"
 	"github.com/janghanul090801/GitByeo/infrastructure/cron"
+	"github.com/janghanul090801/GitByeo/usecase/community"
 	"github.com/janghanul090801/GitByeo/usecase/event"
 	"log"
 
@@ -70,10 +71,12 @@ func main() {
 	userRepository := repository.NewUserRepoEnt(client)
 	eventRepository := repository.NewEventRepoEnt(client)
 	repositoryRepository := repository.NewRepoRepositoryEnt(client)
+	communityRepository := repository.NewCommunityRepoEnt(client)
 
 	// Create all of our services.
 	userService := user.NewService(userRepository)
 	eventService := event.NewService(eventRepository, repositoryRepository, userRepository)
+	communityService := community.NewService(communityRepository)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), eventService, userService)
@@ -85,6 +88,7 @@ func main() {
 	// Prepare our endpoints for the API.
 	handler.NewUserHandler(api.Group("/users"), userService, eventService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
+	handler.NewCommunityHandler(api.Group("/community"), communityService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

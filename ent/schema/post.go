@@ -35,6 +35,5 @@ func (Post) Edges() []ent.Edge {
 			Ref("posts").
 			Unique().
 			Required(),
-		edge.To("answers", Answer.Type),
 	}
 }
