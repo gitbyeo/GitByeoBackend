@@ -37,9 +37,9 @@ func (s *Service) List(ctx context.Context) ([]*entity.User, error) {
 // Create a user
 func (s *Service) Create(ctx context.Context, githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*entity.User, error) {
 
-	_, err := s.repo.GetByGithubID(ctx, githubID)
+	ex, err := s.repo.GetByGithubID(ctx, githubID)
 	if err == nil {
-		return nil, err
+		return ex, err
 	}
 
 	e := entity.NewUser(githubID, githubLogin, githubName, githubEmail, githubAvatarUrl, githubAccessToken, githubBio, githubHtmlUrl, githubCreatedAt)

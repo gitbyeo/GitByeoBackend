@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -30,38 +31,37 @@ func (_u *FeedbackUpdate) Where(ps ...predicate.Feedback) *FeedbackUpdate {
 	return _u
 }
 
-// SetContext sets the "context" field.
-func (_u *FeedbackUpdate) SetContext(v string) *FeedbackUpdate {
-	_u.mutation.SetContext(v)
+// SetContent sets the "content" field.
+func (_u *FeedbackUpdate) SetContent(v string) *FeedbackUpdate {
+	_u.mutation.SetContent(v)
 	return _u
 }
 
-// SetNillableContext sets the "context" field if the given value is not nil.
-func (_u *FeedbackUpdate) SetNillableContext(v *string) *FeedbackUpdate {
+// SetNillableContent sets the "content" field if the given value is not nil.
+func (_u *FeedbackUpdate) SetNillableContent(v *string) *FeedbackUpdate {
 	if v != nil {
-		_u.SetContext(*v)
+		_u.SetContent(*v)
 	}
 	return _u
 }
 
-// SetDepth sets the "depth" field.
-func (_u *FeedbackUpdate) SetDepth(v int) *FeedbackUpdate {
-	_u.mutation.ResetDepth()
-	_u.mutation.SetDepth(v)
+// SetCreatedAt sets the "created_at" field.
+func (_u *FeedbackUpdate) SetCreatedAt(v time.Time) *FeedbackUpdate {
+	_u.mutation.SetCreatedAt(v)
 	return _u
 }
 
-// SetNillableDepth sets the "depth" field if the given value is not nil.
-func (_u *FeedbackUpdate) SetNillableDepth(v *int) *FeedbackUpdate {
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_u *FeedbackUpdate) SetNillableCreatedAt(v *time.Time) *FeedbackUpdate {
 	if v != nil {
-		_u.SetDepth(*v)
+		_u.SetCreatedAt(*v)
 	}
 	return _u
 }
 
-// AddDepth adds value to the "depth" field.
-func (_u *FeedbackUpdate) AddDepth(v int) *FeedbackUpdate {
-	_u.mutation.AddDepth(v)
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *FeedbackUpdate) SetUpdatedAt(v time.Time) *FeedbackUpdate {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -121,6 +121,25 @@ func (_u *FeedbackUpdate) SetAnalysis(v *Analysis) *FeedbackUpdate {
 	return _u.SetAnalysisID(v.ID)
 }
 
+// SetMentionID sets the "mention" edge to the User entity by ID.
+func (_u *FeedbackUpdate) SetMentionID(id uuid.UUID) *FeedbackUpdate {
+	_u.mutation.SetMentionID(id)
+	return _u
+}
+
+// SetNillableMentionID sets the "mention" edge to the User entity by ID if the given value is not nil.
+func (_u *FeedbackUpdate) SetNillableMentionID(id *uuid.UUID) *FeedbackUpdate {
+	if id != nil {
+		_u = _u.SetMentionID(*id)
+	}
+	return _u
+}
+
+// SetMention sets the "mention" edge to the User entity.
+func (_u *FeedbackUpdate) SetMention(v *User) *FeedbackUpdate {
+	return _u.SetMentionID(v.ID)
+}
+
 // Mutation returns the FeedbackMutation object of the builder.
 func (_u *FeedbackUpdate) Mutation() *FeedbackMutation {
 	return _u.mutation
@@ -165,8 +184,15 @@ func (_u *FeedbackUpdate) ClearAnalysis() *FeedbackUpdate {
 	return _u
 }
 
+// ClearMention clears the "mention" edge to the User entity.
+func (_u *FeedbackUpdate) ClearMention() *FeedbackUpdate {
+	_u.mutation.ClearMention()
+	return _u
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *FeedbackUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -192,16 +218,19 @@ func (_u *FeedbackUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *FeedbackUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := feedback.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_u *FeedbackUpdate) check() error {
-	if v, ok := _u.mutation.Context(); ok {
-		if err := feedback.ContextValidator(v); err != nil {
-			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Feedback.context": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Depth(); ok {
-		if err := feedback.DepthValidator(v); err != nil {
-			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Feedback.depth": %w`, err)}
+	if v, ok := _u.mutation.Content(); ok {
+		if err := feedback.ContentValidator(v); err != nil {
+			return &ValidationError{Name: "content", err: fmt.Errorf(`ent: validator failed for field "Feedback.content": %w`, err)}
 		}
 	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
@@ -225,14 +254,14 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.Context(); ok {
-		_spec.SetField(feedback.FieldContext, field.TypeString, value)
+	if value, ok := _u.mutation.Content(); ok {
+		_spec.SetField(feedback.FieldContent, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Depth(); ok {
-		_spec.SetField(feedback.FieldDepth, field.TypeInt, value)
+	if value, ok := _u.mutation.CreatedAt(); ok {
+		_spec.SetField(feedback.FieldCreatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.AddedDepth(); ok {
-		_spec.AddField(feedback.FieldDepth, field.TypeInt, value)
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(feedback.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.AuthorCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -366,6 +395,35 @@ func (_u *FeedbackUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.MentionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   feedback.MentionTable,
+			Columns: []string{feedback.MentionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MentionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   feedback.MentionTable,
+			Columns: []string{feedback.MentionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{feedback.Label}
@@ -386,38 +444,37 @@ type FeedbackUpdateOne struct {
 	mutation *FeedbackMutation
 }
 
-// SetContext sets the "context" field.
-func (_u *FeedbackUpdateOne) SetContext(v string) *FeedbackUpdateOne {
-	_u.mutation.SetContext(v)
+// SetContent sets the "content" field.
+func (_u *FeedbackUpdateOne) SetContent(v string) *FeedbackUpdateOne {
+	_u.mutation.SetContent(v)
 	return _u
 }
 
-// SetNillableContext sets the "context" field if the given value is not nil.
-func (_u *FeedbackUpdateOne) SetNillableContext(v *string) *FeedbackUpdateOne {
+// SetNillableContent sets the "content" field if the given value is not nil.
+func (_u *FeedbackUpdateOne) SetNillableContent(v *string) *FeedbackUpdateOne {
 	if v != nil {
-		_u.SetContext(*v)
+		_u.SetContent(*v)
 	}
 	return _u
 }
 
-// SetDepth sets the "depth" field.
-func (_u *FeedbackUpdateOne) SetDepth(v int) *FeedbackUpdateOne {
-	_u.mutation.ResetDepth()
-	_u.mutation.SetDepth(v)
+// SetCreatedAt sets the "created_at" field.
+func (_u *FeedbackUpdateOne) SetCreatedAt(v time.Time) *FeedbackUpdateOne {
+	_u.mutation.SetCreatedAt(v)
 	return _u
 }
 
-// SetNillableDepth sets the "depth" field if the given value is not nil.
-func (_u *FeedbackUpdateOne) SetNillableDepth(v *int) *FeedbackUpdateOne {
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_u *FeedbackUpdateOne) SetNillableCreatedAt(v *time.Time) *FeedbackUpdateOne {
 	if v != nil {
-		_u.SetDepth(*v)
+		_u.SetCreatedAt(*v)
 	}
 	return _u
 }
 
-// AddDepth adds value to the "depth" field.
-func (_u *FeedbackUpdateOne) AddDepth(v int) *FeedbackUpdateOne {
-	_u.mutation.AddDepth(v)
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *FeedbackUpdateOne) SetUpdatedAt(v time.Time) *FeedbackUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -477,6 +534,25 @@ func (_u *FeedbackUpdateOne) SetAnalysis(v *Analysis) *FeedbackUpdateOne {
 	return _u.SetAnalysisID(v.ID)
 }
 
+// SetMentionID sets the "mention" edge to the User entity by ID.
+func (_u *FeedbackUpdateOne) SetMentionID(id uuid.UUID) *FeedbackUpdateOne {
+	_u.mutation.SetMentionID(id)
+	return _u
+}
+
+// SetNillableMentionID sets the "mention" edge to the User entity by ID if the given value is not nil.
+func (_u *FeedbackUpdateOne) SetNillableMentionID(id *uuid.UUID) *FeedbackUpdateOne {
+	if id != nil {
+		_u = _u.SetMentionID(*id)
+	}
+	return _u
+}
+
+// SetMention sets the "mention" edge to the User entity.
+func (_u *FeedbackUpdateOne) SetMention(v *User) *FeedbackUpdateOne {
+	return _u.SetMentionID(v.ID)
+}
+
 // Mutation returns the FeedbackMutation object of the builder.
 func (_u *FeedbackUpdateOne) Mutation() *FeedbackMutation {
 	return _u.mutation
@@ -521,6 +597,12 @@ func (_u *FeedbackUpdateOne) ClearAnalysis() *FeedbackUpdateOne {
 	return _u
 }
 
+// ClearMention clears the "mention" edge to the User entity.
+func (_u *FeedbackUpdateOne) ClearMention() *FeedbackUpdateOne {
+	_u.mutation.ClearMention()
+	return _u
+}
+
 // Where appends a list predicates to the FeedbackUpdate builder.
 func (_u *FeedbackUpdateOne) Where(ps ...predicate.Feedback) *FeedbackUpdateOne {
 	_u.mutation.Where(ps...)
@@ -536,6 +618,7 @@ func (_u *FeedbackUpdateOne) Select(field string, fields ...string) *FeedbackUpd
 
 // Save executes the query and returns the updated Feedback entity.
 func (_u *FeedbackUpdateOne) Save(ctx context.Context) (*Feedback, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -561,16 +644,19 @@ func (_u *FeedbackUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *FeedbackUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := feedback.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_u *FeedbackUpdateOne) check() error {
-	if v, ok := _u.mutation.Context(); ok {
-		if err := feedback.ContextValidator(v); err != nil {
-			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Feedback.context": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Depth(); ok {
-		if err := feedback.DepthValidator(v); err != nil {
-			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Feedback.depth": %w`, err)}
+	if v, ok := _u.mutation.Content(); ok {
+		if err := feedback.ContentValidator(v); err != nil {
+			return &ValidationError{Name: "content", err: fmt.Errorf(`ent: validator failed for field "Feedback.content": %w`, err)}
 		}
 	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
@@ -611,14 +697,14 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 			}
 		}
 	}
-	if value, ok := _u.mutation.Context(); ok {
-		_spec.SetField(feedback.FieldContext, field.TypeString, value)
+	if value, ok := _u.mutation.Content(); ok {
+		_spec.SetField(feedback.FieldContent, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Depth(); ok {
-		_spec.SetField(feedback.FieldDepth, field.TypeInt, value)
+	if value, ok := _u.mutation.CreatedAt(); ok {
+		_spec.SetField(feedback.FieldCreatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.AddedDepth(); ok {
-		_spec.AddField(feedback.FieldDepth, field.TypeInt, value)
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(feedback.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.AuthorCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -745,6 +831,35 @@ func (_u *FeedbackUpdateOne) sqlSave(ctx context.Context) (_node *Feedback, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MentionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   feedback.MentionTable,
+			Columns: []string{feedback.MentionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MentionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   feedback.MentionTable,
+			Columns: []string{feedback.MentionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

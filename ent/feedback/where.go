@@ -3,6 +3,8 @@
 package feedback
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
@@ -54,119 +56,164 @@ func IDLTE(id uuid.UUID) predicate.Feedback {
 	return predicate.Feedback(sql.FieldLTE(FieldID, id))
 }
 
-// Context applies equality check predicate on the "context" field. It's identical to ContextEQ.
-func Context(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldEQ(FieldContext, v))
+// Content applies equality check predicate on the "content" field. It's identical to ContentEQ.
+func Content(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldContent, v))
 }
 
-// Depth applies equality check predicate on the "depth" field. It's identical to DepthEQ.
-func Depth(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldEQ(FieldDepth, v))
+// CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
+func CreatedAt(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldCreatedAt, v))
 }
 
-// ContextEQ applies the EQ predicate on the "context" field.
-func ContextEQ(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldEQ(FieldContext, v))
+// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
+func UpdatedAt(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// ContextNEQ applies the NEQ predicate on the "context" field.
-func ContextNEQ(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldNEQ(FieldContext, v))
+// ContentEQ applies the EQ predicate on the "content" field.
+func ContentEQ(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldContent, v))
 }
 
-// ContextIn applies the In predicate on the "context" field.
-func ContextIn(vs ...string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldIn(FieldContext, vs...))
+// ContentNEQ applies the NEQ predicate on the "content" field.
+func ContentNEQ(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNEQ(FieldContent, v))
 }
 
-// ContextNotIn applies the NotIn predicate on the "context" field.
-func ContextNotIn(vs ...string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldNotIn(FieldContext, vs...))
+// ContentIn applies the In predicate on the "content" field.
+func ContentIn(vs ...string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldIn(FieldContent, vs...))
 }
 
-// ContextGT applies the GT predicate on the "context" field.
-func ContextGT(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldGT(FieldContext, v))
+// ContentNotIn applies the NotIn predicate on the "content" field.
+func ContentNotIn(vs ...string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNotIn(FieldContent, vs...))
 }
 
-// ContextGTE applies the GTE predicate on the "context" field.
-func ContextGTE(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldGTE(FieldContext, v))
+// ContentGT applies the GT predicate on the "content" field.
+func ContentGT(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGT(FieldContent, v))
 }
 
-// ContextLT applies the LT predicate on the "context" field.
-func ContextLT(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldLT(FieldContext, v))
+// ContentGTE applies the GTE predicate on the "content" field.
+func ContentGTE(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGTE(FieldContent, v))
 }
 
-// ContextLTE applies the LTE predicate on the "context" field.
-func ContextLTE(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldLTE(FieldContext, v))
+// ContentLT applies the LT predicate on the "content" field.
+func ContentLT(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLT(FieldContent, v))
 }
 
-// ContextContains applies the Contains predicate on the "context" field.
-func ContextContains(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldContains(FieldContext, v))
+// ContentLTE applies the LTE predicate on the "content" field.
+func ContentLTE(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLTE(FieldContent, v))
 }
 
-// ContextHasPrefix applies the HasPrefix predicate on the "context" field.
-func ContextHasPrefix(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldHasPrefix(FieldContext, v))
+// ContentContains applies the Contains predicate on the "content" field.
+func ContentContains(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldContains(FieldContent, v))
 }
 
-// ContextHasSuffix applies the HasSuffix predicate on the "context" field.
-func ContextHasSuffix(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldHasSuffix(FieldContext, v))
+// ContentHasPrefix applies the HasPrefix predicate on the "content" field.
+func ContentHasPrefix(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldHasPrefix(FieldContent, v))
 }
 
-// ContextEqualFold applies the EqualFold predicate on the "context" field.
-func ContextEqualFold(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldEqualFold(FieldContext, v))
+// ContentHasSuffix applies the HasSuffix predicate on the "content" field.
+func ContentHasSuffix(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldHasSuffix(FieldContent, v))
 }
 
-// ContextContainsFold applies the ContainsFold predicate on the "context" field.
-func ContextContainsFold(v string) predicate.Feedback {
-	return predicate.Feedback(sql.FieldContainsFold(FieldContext, v))
+// ContentEqualFold applies the EqualFold predicate on the "content" field.
+func ContentEqualFold(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEqualFold(FieldContent, v))
 }
 
-// DepthEQ applies the EQ predicate on the "depth" field.
-func DepthEQ(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldEQ(FieldDepth, v))
+// ContentContainsFold applies the ContainsFold predicate on the "content" field.
+func ContentContainsFold(v string) predicate.Feedback {
+	return predicate.Feedback(sql.FieldContainsFold(FieldContent, v))
 }
 
-// DepthNEQ applies the NEQ predicate on the "depth" field.
-func DepthNEQ(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldNEQ(FieldDepth, v))
+// CreatedAtEQ applies the EQ predicate on the "created_at" field.
+func CreatedAtEQ(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldCreatedAt, v))
 }
 
-// DepthIn applies the In predicate on the "depth" field.
-func DepthIn(vs ...int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldIn(FieldDepth, vs...))
+// CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
+func CreatedAtNEQ(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNEQ(FieldCreatedAt, v))
 }
 
-// DepthNotIn applies the NotIn predicate on the "depth" field.
-func DepthNotIn(vs ...int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldNotIn(FieldDepth, vs...))
+// CreatedAtIn applies the In predicate on the "created_at" field.
+func CreatedAtIn(vs ...time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldIn(FieldCreatedAt, vs...))
 }
 
-// DepthGT applies the GT predicate on the "depth" field.
-func DepthGT(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldGT(FieldDepth, v))
+// CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
+func CreatedAtNotIn(vs ...time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNotIn(FieldCreatedAt, vs...))
 }
 
-// DepthGTE applies the GTE predicate on the "depth" field.
-func DepthGTE(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldGTE(FieldDepth, v))
+// CreatedAtGT applies the GT predicate on the "created_at" field.
+func CreatedAtGT(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGT(FieldCreatedAt, v))
 }
 
-// DepthLT applies the LT predicate on the "depth" field.
-func DepthLT(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldLT(FieldDepth, v))
+// CreatedAtGTE applies the GTE predicate on the "created_at" field.
+func CreatedAtGTE(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGTE(FieldCreatedAt, v))
 }
 
-// DepthLTE applies the LTE predicate on the "depth" field.
-func DepthLTE(v int) predicate.Feedback {
-	return predicate.Feedback(sql.FieldLTE(FieldDepth, v))
+// CreatedAtLT applies the LT predicate on the "created_at" field.
+func CreatedAtLT(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLT(FieldCreatedAt, v))
+}
+
+// CreatedAtLTE applies the LTE predicate on the "created_at" field.
+func CreatedAtLTE(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLTE(FieldCreatedAt, v))
+}
+
+// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
+func UpdatedAtEQ(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
+func UpdatedAtNEQ(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIn applies the In predicate on the "updated_at" field.
+func UpdatedAtIn(vs ...time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
+func UpdatedAtNotIn(vs ...time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldNotIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtGT applies the GT predicate on the "updated_at" field.
+func UpdatedAtGT(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
+func UpdatedAtGTE(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldGTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLT applies the LT predicate on the "updated_at" field.
+func UpdatedAtLT(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
+func UpdatedAtLTE(v time.Time) predicate.Feedback {
+	return predicate.Feedback(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
 // HasAuthor applies the HasEdge predicate on the "author" edge.
@@ -253,6 +300,29 @@ func HasAnalysis() predicate.Feedback {
 func HasAnalysisWith(preds ...predicate.Analysis) predicate.Feedback {
 	return predicate.Feedback(func(s *sql.Selector) {
 		step := newAnalysisStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasMention applies the HasEdge predicate on the "mention" edge.
+func HasMention() predicate.Feedback {
+	return predicate.Feedback(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, MentionTable, MentionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMentionWith applies the HasEdge predicate on the "mention" edge with a given conditions (other predicates).
+func HasMentionWith(preds ...predicate.User) predicate.Feedback {
+	return predicate.Feedback(func(s *sql.Selector) {
+		step := newMentionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

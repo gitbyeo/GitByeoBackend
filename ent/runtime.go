@@ -144,30 +144,20 @@ func init() {
 	event.DefaultID = eventDescID.Default.(func() uuid.UUID)
 	feedbackFields := schema.Feedback{}.Fields()
 	_ = feedbackFields
-	// feedbackDescContext is the schema descriptor for context field.
-	feedbackDescContext := feedbackFields[1].Descriptor()
-	// feedback.ContextValidator is a validator for the "context" field. It is called by the builders before save.
-	feedback.ContextValidator = feedbackDescContext.Validators[0].(func(string) error)
-	// feedbackDescDepth is the schema descriptor for depth field.
-	feedbackDescDepth := feedbackFields[2].Descriptor()
-	// feedback.DefaultDepth holds the default value on creation for the depth field.
-	feedback.DefaultDepth = feedbackDescDepth.Default.(int)
-	// feedback.DepthValidator is a validator for the "depth" field. It is called by the builders before save.
-	feedback.DepthValidator = func() func(int) error {
-		validators := feedbackDescDepth.Validators
-		fns := [...]func(int) error{
-			validators[0].(func(int) error),
-			validators[1].(func(int) error),
-		}
-		return func(depth int) error {
-			for _, fn := range fns {
-				if err := fn(depth); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
+	// feedbackDescContent is the schema descriptor for content field.
+	feedbackDescContent := feedbackFields[1].Descriptor()
+	// feedback.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	feedback.ContentValidator = feedbackDescContent.Validators[0].(func(string) error)
+	// feedbackDescCreatedAt is the schema descriptor for created_at field.
+	feedbackDescCreatedAt := feedbackFields[2].Descriptor()
+	// feedback.DefaultCreatedAt holds the default value on creation for the created_at field.
+	feedback.DefaultCreatedAt = feedbackDescCreatedAt.Default.(func() time.Time)
+	// feedbackDescUpdatedAt is the schema descriptor for updated_at field.
+	feedbackDescUpdatedAt := feedbackFields[3].Descriptor()
+	// feedback.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	feedback.DefaultUpdatedAt = feedbackDescUpdatedAt.Default.(func() time.Time)
+	// feedback.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	feedback.UpdateDefaultUpdatedAt = feedbackDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// feedbackDescID is the schema descriptor for id field.
 	feedbackDescID := feedbackFields[0].Descriptor()
 	// feedback.DefaultID holds the default value on creation for the id field.

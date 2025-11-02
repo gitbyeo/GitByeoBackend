@@ -984,6 +984,29 @@ func HasFeedbackWith(preds ...predicate.Feedback) predicate.User {
 	})
 }
 
+// HasMentioned applies the HasEdge predicate on the "mentioned" edge.
+func HasMentioned() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, MentionedTable, MentionedColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMentionedWith applies the HasEdge predicate on the "mentioned" edge with a given conditions (other predicates).
+func HasMentionedWith(preds ...predicate.Feedback) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newMentionedStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.User) predicate.User {
 	return predicate.User(sql.AndPredicates(predicates...))

@@ -53,6 +53,8 @@ const (
 	EdgeAnalysis = "analysis"
 	// EdgeFeedback holds the string denoting the feedback edge name in mutations.
 	EdgeFeedback = "feedback"
+	// EdgeMentioned holds the string denoting the mentioned edge name in mutations.
+	EdgeMentioned = "mentioned"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// FarmTable is the table that holds the farm relation/edge.
@@ -97,6 +99,13 @@ const (
 	FeedbackInverseTable = "feedbacks"
 	// FeedbackColumn is the table column denoting the feedback relation/edge.
 	FeedbackColumn = "user_feedback"
+	// MentionedTable is the table that holds the mentioned relation/edge.
+	MentionedTable = "feedbacks"
+	// MentionedInverseTable is the table name for the Feedback entity.
+	// It exists in this package in order to avoid circular dependency with the "feedback" package.
+	MentionedInverseTable = "feedbacks"
+	// MentionedColumn is the table column denoting the mentioned relation/edge.
+	MentionedColumn = "feedback_mention"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -303,6 +312,20 @@ func ByFeedback(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newFeedbackStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByMentionedCount orders the results by mentioned count.
+func ByMentionedCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMentionedStep(), opts...)
+	}
+}
+
+// ByMentioned orders the results by mentioned terms.
+func ByMentioned(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMentionedStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newFarmStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -343,5 +366,12 @@ func newFeedbackStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FeedbackInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, FeedbackTable, FeedbackColumn),
+	)
+}
+func newMentionedStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MentionedInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, MentionedTable, MentionedColumn),
 	)
 }

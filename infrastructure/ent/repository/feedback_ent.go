@@ -13,8 +13,14 @@ type FeedbackRepo struct {
 	client *ent.Client
 }
 
-func (r *FeedbackRepo) Get(ctx context.Context, ID entity.ID) (*entity.Feedback, error) {
-	f, err := r.client.Feedback.Get(ctx, ID)
+func (r *FeedbackRepo) Get(ctx context.Context, ID *entity.ID) (*entity.Feedback, error) {
+	f, err := r.client.Feedback.Query().Where(feedback.IDEQ(*ID)).
+		WithAuthor().
+		WithMention().
+		WithParent(func(pq *ent.FeedbackQuery) {
+			pq.WithAuthor()
+		}).
+		Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -41,10 +47,10 @@ func (r *FeedbackRepo) GetListByUserID(ctx context.Context, userID *entity.ID) (
 	return feedbacks, nil
 }
 
-func (r *FeedbackRepo) GetListByAnalysisID(ctx context.Context, analysisID entity.ID) ([]*entity.Feedback, error) {
+func (r *FeedbackRepo) GetListByAnalysisID(ctx context.Context, analysisID *entity.ID) ([]*entity.Feedback, error) {
 	entFeedbacks, err := r.client.Feedback.Query().Where(
 		feedback.HasAnalysisWith(
-			analysis.IDEQ(analysisID),
+			analysis.IDEQ(*analysisID),
 		),
 	).All(ctx)
 
@@ -60,19 +66,64 @@ func (r *FeedbackRepo) GetListByAnalysisID(ctx context.Context, analysisID entit
 	return feedbacks, nil
 }
 
-func (r *FeedbackRepo) Create(ctx context.Context, feedback *entity.Feedback, userID *entity.ID, analysisID *entity.ID) (*entity.Feedback, error) {
-	//TODO implement me
-	panic("implement me")
+func (r *FeedbackRepo) GetMentionedListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Feedback, error) {
+	entFBs, err := r.client.Feedback.Query().
+		Where(
+			feedback.HasMentionWith(
+				user.IDEQ(*userID),
+			),
+		).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	feedbacks := make([]*entity.Feedback, len(entFBs))
+	for i, entFB := range entFBs {
+		feedbacks[i] = &entity.Feedback{Feedback: *entFB}
+	}
+
+	return feedbacks, nil
 }
 
-func (r *FeedbackRepo) Update(ctx context.Context, feedback *entity.Feedback) (*entity.Feedback, error) {
-	//TODO implement me
-	panic("implement me")
+func (r *FeedbackRepo) Create(ctx context.Context, feedback *entity.Feedback, mentionID, parentID, userID, analysisID *entity.ID) (*entity.Feedback, error) {
+
+	u, err := r.client.User.Get(ctx, *userID)
+	if err != nil {
+		return nil, err
+	}
+
+	a, err := r.client.Analysis.Get(ctx, *analysisID)
+	if err != nil {
+		return nil, err
+	}
+
+	fb, err := r.client.Feedback.Create().
+		SetContent(feedback.Content).
+		SetAuthor(u).
+		SetAnalysis(a).
+		SetNillableMentionID(mentionID).
+		SetNillableParentID(parentID).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &entity.Feedback{Feedback: *fb}, err
 }
 
-func (r *FeedbackRepo) Delete(ctx context.Context, ID entity.ID) error {
-	//TODO implement me
-	panic("implement me")
+func (r *FeedbackRepo) Update(ctx context.Context, content string) (*entity.Feedback, error) {
+	fb, err := r.client.Feedback.Create().
+		SetContent(content).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &entity.Feedback{Feedback: *fb}, err
+}
+
+func (r *FeedbackRepo) Delete(ctx context.Context, ID *entity.ID) error {
+	return r.client.Feedback.DeleteOneID(*ID).Exec(ctx)
 }
 
 func NewFeedbackRepo(client *ent.Client) *FeedbackRepo {

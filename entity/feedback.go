@@ -8,10 +8,10 @@ type Feedback struct {
 	ent.Feedback
 }
 
-func NewFeedback(context string) *Feedback {
+func NewFeedback(content string) *Feedback {
 	return &Feedback{
 		ent.Feedback{
-			Context: context,
+			Content: content,
 		},
 	}
 }

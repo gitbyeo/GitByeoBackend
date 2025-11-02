@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
@@ -25,22 +26,36 @@ type FeedbackCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetContext sets the "context" field.
-func (_c *FeedbackCreate) SetContext(v string) *FeedbackCreate {
-	_c.mutation.SetContext(v)
+// SetContent sets the "content" field.
+func (_c *FeedbackCreate) SetContent(v string) *FeedbackCreate {
+	_c.mutation.SetContent(v)
 	return _c
 }
 
-// SetDepth sets the "depth" field.
-func (_c *FeedbackCreate) SetDepth(v int) *FeedbackCreate {
-	_c.mutation.SetDepth(v)
+// SetCreatedAt sets the "created_at" field.
+func (_c *FeedbackCreate) SetCreatedAt(v time.Time) *FeedbackCreate {
+	_c.mutation.SetCreatedAt(v)
 	return _c
 }
 
-// SetNillableDepth sets the "depth" field if the given value is not nil.
-func (_c *FeedbackCreate) SetNillableDepth(v *int) *FeedbackCreate {
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *FeedbackCreate) SetNillableCreatedAt(v *time.Time) *FeedbackCreate {
 	if v != nil {
-		_c.SetDepth(*v)
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *FeedbackCreate) SetUpdatedAt(v time.Time) *FeedbackCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *FeedbackCreate) SetNillableUpdatedAt(v *time.Time) *FeedbackCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
 	}
 	return _c
 }
@@ -115,6 +130,25 @@ func (_c *FeedbackCreate) SetAnalysis(v *Analysis) *FeedbackCreate {
 	return _c.SetAnalysisID(v.ID)
 }
 
+// SetMentionID sets the "mention" edge to the User entity by ID.
+func (_c *FeedbackCreate) SetMentionID(id uuid.UUID) *FeedbackCreate {
+	_c.mutation.SetMentionID(id)
+	return _c
+}
+
+// SetNillableMentionID sets the "mention" edge to the User entity by ID if the given value is not nil.
+func (_c *FeedbackCreate) SetNillableMentionID(id *uuid.UUID) *FeedbackCreate {
+	if id != nil {
+		_c = _c.SetMentionID(*id)
+	}
+	return _c
+}
+
+// SetMention sets the "mention" edge to the User entity.
+func (_c *FeedbackCreate) SetMention(v *User) *FeedbackCreate {
+	return _c.SetMentionID(v.ID)
+}
+
 // Mutation returns the FeedbackMutation object of the builder.
 func (_c *FeedbackCreate) Mutation() *FeedbackMutation {
 	return _c.mutation
@@ -150,9 +184,13 @@ func (_c *FeedbackCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *FeedbackCreate) defaults() {
-	if _, ok := _c.mutation.Depth(); !ok {
-		v := feedback.DefaultDepth
-		_c.mutation.SetDepth(v)
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := feedback.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := feedback.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := feedback.DefaultID()
@@ -162,21 +200,19 @@ func (_c *FeedbackCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *FeedbackCreate) check() error {
-	if _, ok := _c.mutation.Context(); !ok {
-		return &ValidationError{Name: "context", err: errors.New(`ent: missing required field "Feedback.context"`)}
+	if _, ok := _c.mutation.Content(); !ok {
+		return &ValidationError{Name: "content", err: errors.New(`ent: missing required field "Feedback.content"`)}
 	}
-	if v, ok := _c.mutation.Context(); ok {
-		if err := feedback.ContextValidator(v); err != nil {
-			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Feedback.context": %w`, err)}
+	if v, ok := _c.mutation.Content(); ok {
+		if err := feedback.ContentValidator(v); err != nil {
+			return &ValidationError{Name: "content", err: fmt.Errorf(`ent: validator failed for field "Feedback.content": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Depth(); !ok {
-		return &ValidationError{Name: "depth", err: errors.New(`ent: missing required field "Feedback.depth"`)}
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Feedback.created_at"`)}
 	}
-	if v, ok := _c.mutation.Depth(); ok {
-		if err := feedback.DepthValidator(v); err != nil {
-			return &ValidationError{Name: "depth", err: fmt.Errorf(`ent: validator failed for field "Feedback.depth": %w`, err)}
-		}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Feedback.updated_at"`)}
 	}
 	if len(_c.mutation.AuthorIDs()) == 0 {
 		return &ValidationError{Name: "author", err: errors.New(`ent: missing required edge "Feedback.author"`)}
@@ -220,13 +256,17 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
-	if value, ok := _c.mutation.Context(); ok {
-		_spec.SetField(feedback.FieldContext, field.TypeString, value)
-		_node.Context = value
+	if value, ok := _c.mutation.Content(); ok {
+		_spec.SetField(feedback.FieldContent, field.TypeString, value)
+		_node.Content = value
 	}
-	if value, ok := _c.mutation.Depth(); ok {
-		_spec.SetField(feedback.FieldDepth, field.TypeInt, value)
-		_node.Depth = value
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(feedback.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(feedback.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
 	}
 	if nodes := _c.mutation.AuthorIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -295,6 +335,23 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 		_node.analysis_feedback = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.MentionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   feedback.MentionTable,
+			Columns: []string{feedback.MentionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.feedback_mention = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -302,7 +359,7 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Feedback.Create().
-//		SetContext(v).
+//		SetContent(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -311,7 +368,7 @@ func (_c *FeedbackCreate) createSpec() (*Feedback, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.FeedbackUpsert) {
-//			SetContext(v+v).
+//			SetContent(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *FeedbackCreate) OnConflict(opts ...sql.ConflictOption) *FeedbackUpsertOne {
@@ -347,33 +404,39 @@ type (
 	}
 )
 
-// SetContext sets the "context" field.
-func (u *FeedbackUpsert) SetContext(v string) *FeedbackUpsert {
-	u.Set(feedback.FieldContext, v)
+// SetContent sets the "content" field.
+func (u *FeedbackUpsert) SetContent(v string) *FeedbackUpsert {
+	u.Set(feedback.FieldContent, v)
 	return u
 }
 
-// UpdateContext sets the "context" field to the value that was provided on create.
-func (u *FeedbackUpsert) UpdateContext() *FeedbackUpsert {
-	u.SetExcluded(feedback.FieldContext)
+// UpdateContent sets the "content" field to the value that was provided on create.
+func (u *FeedbackUpsert) UpdateContent() *FeedbackUpsert {
+	u.SetExcluded(feedback.FieldContent)
 	return u
 }
 
-// SetDepth sets the "depth" field.
-func (u *FeedbackUpsert) SetDepth(v int) *FeedbackUpsert {
-	u.Set(feedback.FieldDepth, v)
+// SetCreatedAt sets the "created_at" field.
+func (u *FeedbackUpsert) SetCreatedAt(v time.Time) *FeedbackUpsert {
+	u.Set(feedback.FieldCreatedAt, v)
 	return u
 }
 
-// UpdateDepth sets the "depth" field to the value that was provided on create.
-func (u *FeedbackUpsert) UpdateDepth() *FeedbackUpsert {
-	u.SetExcluded(feedback.FieldDepth)
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *FeedbackUpsert) UpdateCreatedAt() *FeedbackUpsert {
+	u.SetExcluded(feedback.FieldCreatedAt)
 	return u
 }
 
-// AddDepth adds v to the "depth" field.
-func (u *FeedbackUpsert) AddDepth(v int) *FeedbackUpsert {
-	u.Add(feedback.FieldDepth, v)
+// SetUpdatedAt sets the "updated_at" field.
+func (u *FeedbackUpsert) SetUpdatedAt(v time.Time) *FeedbackUpsert {
+	u.Set(feedback.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *FeedbackUpsert) UpdateUpdatedAt() *FeedbackUpsert {
+	u.SetExcluded(feedback.FieldUpdatedAt)
 	return u
 }
 
@@ -425,38 +488,45 @@ func (u *FeedbackUpsertOne) Update(set func(*FeedbackUpsert)) *FeedbackUpsertOne
 	return u
 }
 
-// SetContext sets the "context" field.
-func (u *FeedbackUpsertOne) SetContext(v string) *FeedbackUpsertOne {
+// SetContent sets the "content" field.
+func (u *FeedbackUpsertOne) SetContent(v string) *FeedbackUpsertOne {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.SetContext(v)
+		s.SetContent(v)
 	})
 }
 
-// UpdateContext sets the "context" field to the value that was provided on create.
-func (u *FeedbackUpsertOne) UpdateContext() *FeedbackUpsertOne {
+// UpdateContent sets the "content" field to the value that was provided on create.
+func (u *FeedbackUpsertOne) UpdateContent() *FeedbackUpsertOne {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.UpdateContext()
+		s.UpdateContent()
 	})
 }
 
-// SetDepth sets the "depth" field.
-func (u *FeedbackUpsertOne) SetDepth(v int) *FeedbackUpsertOne {
+// SetCreatedAt sets the "created_at" field.
+func (u *FeedbackUpsertOne) SetCreatedAt(v time.Time) *FeedbackUpsertOne {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.SetDepth(v)
+		s.SetCreatedAt(v)
 	})
 }
 
-// AddDepth adds v to the "depth" field.
-func (u *FeedbackUpsertOne) AddDepth(v int) *FeedbackUpsertOne {
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *FeedbackUpsertOne) UpdateCreatedAt() *FeedbackUpsertOne {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.AddDepth(v)
+		s.UpdateCreatedAt()
 	})
 }
 
-// UpdateDepth sets the "depth" field to the value that was provided on create.
-func (u *FeedbackUpsertOne) UpdateDepth() *FeedbackUpsertOne {
+// SetUpdatedAt sets the "updated_at" field.
+func (u *FeedbackUpsertOne) SetUpdatedAt(v time.Time) *FeedbackUpsertOne {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.UpdateDepth()
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *FeedbackUpsertOne) UpdateUpdatedAt() *FeedbackUpsertOne {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.UpdateUpdatedAt()
 	})
 }
 
@@ -596,7 +666,7 @@ func (_c *FeedbackCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.FeedbackUpsert) {
-//			SetContext(v+v).
+//			SetContent(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *FeedbackCreateBulk) OnConflict(opts ...sql.ConflictOption) *FeedbackUpsertBulk {
@@ -675,38 +745,45 @@ func (u *FeedbackUpsertBulk) Update(set func(*FeedbackUpsert)) *FeedbackUpsertBu
 	return u
 }
 
-// SetContext sets the "context" field.
-func (u *FeedbackUpsertBulk) SetContext(v string) *FeedbackUpsertBulk {
+// SetContent sets the "content" field.
+func (u *FeedbackUpsertBulk) SetContent(v string) *FeedbackUpsertBulk {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.SetContext(v)
+		s.SetContent(v)
 	})
 }
 
-// UpdateContext sets the "context" field to the value that was provided on create.
-func (u *FeedbackUpsertBulk) UpdateContext() *FeedbackUpsertBulk {
+// UpdateContent sets the "content" field to the value that was provided on create.
+func (u *FeedbackUpsertBulk) UpdateContent() *FeedbackUpsertBulk {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.UpdateContext()
+		s.UpdateContent()
 	})
 }
 
-// SetDepth sets the "depth" field.
-func (u *FeedbackUpsertBulk) SetDepth(v int) *FeedbackUpsertBulk {
+// SetCreatedAt sets the "created_at" field.
+func (u *FeedbackUpsertBulk) SetCreatedAt(v time.Time) *FeedbackUpsertBulk {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.SetDepth(v)
+		s.SetCreatedAt(v)
 	})
 }
 
-// AddDepth adds v to the "depth" field.
-func (u *FeedbackUpsertBulk) AddDepth(v int) *FeedbackUpsertBulk {
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *FeedbackUpsertBulk) UpdateCreatedAt() *FeedbackUpsertBulk {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.AddDepth(v)
+		s.UpdateCreatedAt()
 	})
 }
 
-// UpdateDepth sets the "depth" field to the value that was provided on create.
-func (u *FeedbackUpsertBulk) UpdateDepth() *FeedbackUpsertBulk {
+// SetUpdatedAt sets the "updated_at" field.
+func (u *FeedbackUpsertBulk) SetUpdatedAt(v time.Time) *FeedbackUpsertBulk {
 	return u.Update(func(s *FeedbackUpsert) {
-		s.UpdateDepth()
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *FeedbackUpsertBulk) UpdateUpdatedAt() *FeedbackUpsertBulk {
+	return u.Update(func(s *FeedbackUpsert) {
+		s.UpdateUpdatedAt()
 	})
 }
 

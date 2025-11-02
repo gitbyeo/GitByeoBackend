@@ -342,6 +342,21 @@ func (_u *UserUpdate) AddFeedback(v ...*Feedback) *UserUpdate {
 	return _u.AddFeedbackIDs(ids...)
 }
 
+// AddMentionedIDs adds the "mentioned" edge to the Feedback entity by IDs.
+func (_u *UserUpdate) AddMentionedIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.AddMentionedIDs(ids...)
+	return _u
+}
+
+// AddMentioned adds the "mentioned" edges to the Feedback entity.
+func (_u *UserUpdate) AddMentioned(v ...*Feedback) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMentionedIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
@@ -456,6 +471,27 @@ func (_u *UserUpdate) RemoveFeedback(v ...*Feedback) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFeedbackIDs(ids...)
+}
+
+// ClearMentioned clears all "mentioned" edges to the Feedback entity.
+func (_u *UserUpdate) ClearMentioned() *UserUpdate {
+	_u.mutation.ClearMentioned()
+	return _u
+}
+
+// RemoveMentionedIDs removes the "mentioned" edge to Feedback entities by IDs.
+func (_u *UserUpdate) RemoveMentionedIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.RemoveMentionedIDs(ids...)
+	return _u
+}
+
+// RemoveMentioned removes "mentioned" edges to Feedback entities.
+func (_u *UserUpdate) RemoveMentioned(v ...*Feedback) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMentionedIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -852,6 +888,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.MentionedCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMentionedIDs(); len(nodes) > 0 && !_u.mutation.MentionedCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MentionedIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -1179,6 +1260,21 @@ func (_u *UserUpdateOne) AddFeedback(v ...*Feedback) *UserUpdateOne {
 	return _u.AddFeedbackIDs(ids...)
 }
 
+// AddMentionedIDs adds the "mentioned" edge to the Feedback entity by IDs.
+func (_u *UserUpdateOne) AddMentionedIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.AddMentionedIDs(ids...)
+	return _u
+}
+
+// AddMentioned adds the "mentioned" edges to the Feedback entity.
+func (_u *UserUpdateOne) AddMentioned(v ...*Feedback) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMentionedIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
@@ -1293,6 +1389,27 @@ func (_u *UserUpdateOne) RemoveFeedback(v ...*Feedback) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFeedbackIDs(ids...)
+}
+
+// ClearMentioned clears all "mentioned" edges to the Feedback entity.
+func (_u *UserUpdateOne) ClearMentioned() *UserUpdateOne {
+	_u.mutation.ClearMentioned()
+	return _u
+}
+
+// RemoveMentionedIDs removes the "mentioned" edge to Feedback entities by IDs.
+func (_u *UserUpdateOne) RemoveMentionedIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.RemoveMentionedIDs(ids...)
+	return _u
+}
+
+// RemoveMentioned removes "mentioned" edges to Feedback entities.
+func (_u *UserUpdateOne) RemoveMentioned(v ...*Feedback) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMentionedIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -1709,6 +1826,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Inverse: false,
 			Table:   user.FeedbackTable,
 			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MentionedCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMentionedIDs(); len(nodes) > 0 && !_u.mutation.MentionedCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MentionedIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),

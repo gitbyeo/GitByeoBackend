@@ -65,9 +65,11 @@ type UserEdges struct {
 	Analysis []*Analysis `json:"analysis,omitempty"`
 	// Feedback holds the value of the feedback edge.
 	Feedback []*Feedback `json:"feedback,omitempty"`
+	// Mentioned holds the value of the mentioned edge.
+	Mentioned []*Feedback `json:"mentioned,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // FarmOrErr returns the Farm value or an error if the edge
@@ -124,6 +126,15 @@ func (e UserEdges) FeedbackOrErr() ([]*Feedback, error) {
 		return e.Feedback, nil
 	}
 	return nil, &NotLoadedError{edge: "feedback"}
+}
+
+// MentionedOrErr returns the Mentioned value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) MentionedOrErr() ([]*Feedback, error) {
+	if e.loadedTypes[6] {
+		return e.Mentioned, nil
+	}
+	return nil, &NotLoadedError{edge: "mentioned"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -282,6 +293,11 @@ func (_m *User) QueryAnalysis() *AnalysisQuery {
 // QueryFeedback queries the "feedback" edge of the User entity.
 func (_m *User) QueryFeedback() *FeedbackQuery {
 	return NewUserClient(_m.config).QueryFeedback(_m)
+}
+
+// QueryMentioned queries the "mentioned" edge of the User entity.
+func (_m *User) QueryMentioned() *FeedbackQuery {
+	return NewUserClient(_m.config).QueryMentioned(_m)
 }
 
 // Update returns a builder for updating this User.

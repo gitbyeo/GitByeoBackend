@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"github.com/gofiber/fiber/v2"
 	"github.com/janghanul090801/GitByeo/api/middleware"
 	"github.com/janghanul090801/GitByeo/api/presenter"
@@ -14,12 +15,18 @@ import (
 func NewUserHandler(app fiber.Router, service user.UseCase, eventService event.UseCase) {
 	app.Get("/", listUser(service))
 	app.Get("/commit", commitLoad(service, eventService))
+	app.Get("/:id", getUser(service))
 
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
-
-	private.Get("/:id", getUser(service))
 	private.Delete("/:id", deleteUser(service))
 }
+
+// @Summary 사용자 목록 조회
+// @Description 모든 사용자 목록을 조회합니다.
+// @Tags User
+// @Success 200 {array} presenter.User "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/ [get]
 func listUser(service user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
@@ -39,10 +46,22 @@ func listUser(service user.UseCase) fiber.Handler {
 		})
 	}
 }
+
+// @Summary 사용자 정보 조회
+// @Description 특정 사용자의 정보를 조회합니다.
+// @Tags User
+// @Security ApiKeyAuth
+// @Param id path string true "사용자 ID"
+// @Success 200 {object} presenter.User "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/{id} [get]
 func getUser(service user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
-		id := c.Locals("id").(entity.ID)
+		id, err := entity.StringToID(c.Params("id"))
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
 		u, err := service.Get(ctx, &id)
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
@@ -56,11 +75,31 @@ func getUser(service user.UseCase) fiber.Handler {
 		})
 	}
 }
+
+// @Summary 사용자 정보 삭제
+// @Description 특정 사용자의 정보를 삭제합니다.
+// @Tags User
+// @Security ApiKeyAuth
+// @Param id path string true "사용자 ID"
+// @Success 200 {object} presenter.SuccessResponse "Success"
+// @Failure 403 {object} presenter.ErrorResponse "Error"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/private/{id} [delete]
 func deleteUser(service user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
 		id := c.Locals("id").(entity.ID)
-		err := service.Delete(ctx, &id)
+
+		userID, err := entity.StringToID(c.Params("id"))
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		if id != userID {
+			return infra_util.NewError(c, fiber.StatusForbidden, errors.New("user is not allowed"))
+		}
+
+		err = service.Delete(ctx, &userID)
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
@@ -71,6 +110,12 @@ func deleteUser(service user.UseCase) fiber.Handler {
 		})
 	}
 }
+
+// @Summary 커밋 로드
+// @Description GitHub에서 커밋을 로드합니다.
+// @Tags User
+// @Success 200
+// @Router /users/commit [get]
 func commitLoad(service user.UseCase, eventService event.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()

@@ -7,6 +7,7 @@ import (
 	"github.com/janghanul090801/GitByeo/infrastructure/cron"
 	"github.com/janghanul090801/GitByeo/usecase/analysis"
 	"github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/janghanul090801/GitByeo/usecase/feedback"
 	"log"
 
 	"github.com/gofiber/swagger"
@@ -34,8 +35,8 @@ import (
 // @title			Fiber API
 // @version		1.0
 // @description	This is swagger for Fiber
-// @host			localhost:3030
-// @BasePath		/
+// @host			localhost:8000
+// @BasePath		/api
 func main() {
 
 	config.LoadEnvironmentFile(".env")
@@ -80,11 +81,13 @@ func main() {
 	repositoryRepository := repository.NewRepoRepositoryEnt(client)
 	analysisRepository := repository.NewAnalysisRepoEnt(client)
 	commitFileRepository := repository.NewCommitFileRepoEnt(client)
+	feedbackRepository := repository.NewFeedbackRepo(client)
 
 	// Create all of our services.
 	userService := user.NewService(userRepository)
 	eventService := event.NewService(eventRepository, repositoryRepository, userRepository, analysisRepository, commitFileRepository)
 	analysisService := analysis.NewService(analysisRepository, commitFileRepository)
+	feedbackService := feedback.NewService(feedbackRepository)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), eventService, userService)
@@ -96,7 +99,7 @@ func main() {
 	// Prepare our endpoints for the API.
 	handler.NewUserHandler(api.Group("/users"), userService, eventService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
-	handler.NewCommitHandler(api.Group("/commit"), analysisService, userService)
+	handler.NewCommitHandler(api.Group("/commit"), analysisService, feedbackService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

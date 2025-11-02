@@ -159,10 +159,12 @@ var (
 	// FeedbacksColumns holds the columns for the "feedbacks" table.
 	FeedbacksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "context", Type: field.TypeString},
-		{Name: "depth", Type: field.TypeInt, Default: 0},
+		{Name: "content", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "analysis_feedback", Type: field.TypeUUID},
 		{Name: "feedback_replies", Type: field.TypeUUID, Nullable: true},
+		{Name: "feedback_mention", Type: field.TypeUUID, Nullable: true},
 		{Name: "user_feedback", Type: field.TypeUUID},
 	}
 	// FeedbacksTable holds the schema information for the "feedbacks" table.
@@ -173,19 +175,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "feedbacks_analyses_feedback",
-				Columns:    []*schema.Column{FeedbacksColumns[3]},
+				Columns:    []*schema.Column{FeedbacksColumns[4]},
 				RefColumns: []*schema.Column{AnalysesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "feedbacks_feedbacks_replies",
-				Columns:    []*schema.Column{FeedbacksColumns[4]},
+				Columns:    []*schema.Column{FeedbacksColumns[5]},
 				RefColumns: []*schema.Column{FeedbacksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
+				Symbol:     "feedbacks_users_mention",
+				Columns:    []*schema.Column{FeedbacksColumns[6]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "feedbacks_users_feedback",
-				Columns:    []*schema.Column{FeedbacksColumns[5]},
+				Columns:    []*schema.Column{FeedbacksColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -346,6 +354,7 @@ func init() {
 	FeedbacksTable.ForeignKeys[0].RefTable = AnalysesTable
 	FeedbacksTable.ForeignKeys[1].RefTable = FeedbacksTable
 	FeedbacksTable.ForeignKeys[2].RefTable = UsersTable
+	FeedbacksTable.ForeignKeys[3].RefTable = UsersTable
 	PostsTable.ForeignKeys[0].RefTable = SubCommunitiesTable
 	PostsTable.ForeignKeys[1].RefTable = UsersTable
 	RiceTable.ForeignKeys[0].RefTable = FarmsTable

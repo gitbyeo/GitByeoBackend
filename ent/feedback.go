@@ -5,6 +5,7 @@ package ent
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
@@ -19,15 +20,18 @@ type Feedback struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// Context holds the value of the "context" field.
-	Context string `json:"context,omitempty"`
-	// Depth holds the value of the "depth" field.
-	Depth int `json:"depth,omitempty"`
+	// Content holds the value of the "content" field.
+	Content string `json:"content,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// UpdatedAt holds the value of the "updated_at" field.
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FeedbackQuery when eager-loading is set.
 	Edges             FeedbackEdges `json:"edges"`
 	analysis_feedback *uuid.UUID
 	feedback_replies  *uuid.UUID
+	feedback_mention  *uuid.UUID
 	user_feedback     *uuid.UUID
 	selectValues      sql.SelectValues
 }
@@ -42,9 +46,11 @@ type FeedbackEdges struct {
 	Replies []*Feedback `json:"replies,omitempty"`
 	// Analysis holds the value of the analysis edge.
 	Analysis *Analysis `json:"analysis,omitempty"`
+	// Mention holds the value of the mention edge.
+	Mention *User `json:"mention,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // AuthorOrErr returns the Author value or an error if the edge
@@ -89,22 +95,35 @@ func (e FeedbackEdges) AnalysisOrErr() (*Analysis, error) {
 	return nil, &NotLoadedError{edge: "analysis"}
 }
 
+// MentionOrErr returns the Mention value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e FeedbackEdges) MentionOrErr() (*User, error) {
+	if e.Mention != nil {
+		return e.Mention, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "mention"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Feedback) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case feedback.FieldDepth:
-			values[i] = new(sql.NullInt64)
-		case feedback.FieldContext:
+		case feedback.FieldContent:
 			values[i] = new(sql.NullString)
+		case feedback.FieldCreatedAt, feedback.FieldUpdatedAt:
+			values[i] = new(sql.NullTime)
 		case feedback.FieldID:
 			values[i] = new(uuid.UUID)
 		case feedback.ForeignKeys[0]: // analysis_feedback
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case feedback.ForeignKeys[1]: // feedback_replies
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case feedback.ForeignKeys[2]: // user_feedback
+		case feedback.ForeignKeys[2]: // feedback_mention
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case feedback.ForeignKeys[3]: // user_feedback
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -127,17 +146,23 @@ func (_m *Feedback) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case feedback.FieldContext:
+		case feedback.FieldContent:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field context", values[i])
+				return fmt.Errorf("unexpected type %T for field content", values[i])
 			} else if value.Valid {
-				_m.Context = value.String
+				_m.Content = value.String
 			}
-		case feedback.FieldDepth:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field depth", values[i])
+		case feedback.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
-				_m.Depth = int(value.Int64)
+				_m.CreatedAt = value.Time
+			}
+		case feedback.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
 			}
 		case feedback.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -154,6 +179,13 @@ func (_m *Feedback) assignValues(columns []string, values []any) error {
 				*_m.feedback_replies = *value.S.(*uuid.UUID)
 			}
 		case feedback.ForeignKeys[2]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field feedback_mention", values[i])
+			} else if value.Valid {
+				_m.feedback_mention = new(uuid.UUID)
+				*_m.feedback_mention = *value.S.(*uuid.UUID)
+			}
+		case feedback.ForeignKeys[3]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_feedback", values[i])
 			} else if value.Valid {
@@ -193,6 +225,11 @@ func (_m *Feedback) QueryAnalysis() *AnalysisQuery {
 	return NewFeedbackClient(_m.config).QueryAnalysis(_m)
 }
 
+// QueryMention queries the "mention" edge of the Feedback entity.
+func (_m *Feedback) QueryMention() *UserQuery {
+	return NewFeedbackClient(_m.config).QueryMention(_m)
+}
+
 // Update returns a builder for updating this Feedback.
 // Note that you need to call Feedback.Unwrap() before calling this method if this Feedback
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -216,11 +253,14 @@ func (_m *Feedback) String() string {
 	var builder strings.Builder
 	builder.WriteString("Feedback(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("context=")
-	builder.WriteString(_m.Context)
+	builder.WriteString("content=")
+	builder.WriteString(_m.Content)
 	builder.WriteString(", ")
-	builder.WriteString("depth=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Depth))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

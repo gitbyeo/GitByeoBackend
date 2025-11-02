@@ -22,6 +22,11 @@ func NewAuthHandler(app fiber.Router, userService user.UseCase) {
 	app.Get("/login", githubLogin())
 }
 
+// @Summary GitHub 로그인
+// @Description GitHub OAuth 로그인을 시작합니다.
+// @Tags Auth
+// @Success 307
+// @Router /auth/login [get]
 func githubLogin() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		redirectURL := fmt.Sprintf(
@@ -40,7 +45,7 @@ func githubLogin() fiber.Handler {
 // @Success 201 {object} presenter.User "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 500 {object} presenter.ErrorResponse "Error"
-// @Router /github/oauth/callback [get]
+// @Router /auth/github/oauth/callback [get]
 func githubOauthCallback(userService user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		// TODO: 아래 요청 로직 서비스로 빼기
@@ -91,7 +96,6 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 
 		githubCreatedAt, _ := time.Parse(time.RFC3339, ghUser["created_at"].(string))
 		u, err := userService.Create(ctx, int(ghUser["id"].(float64)), ghUser["login"].(string), ghUser["avatar_url"].(string), accessToken, ghUser["html_url"].(string), util.ToStringPtr(ghUser["name"]), util.ToStringPtr(ghUser["email"]), util.ToStringPtr(ghUser["bio"]), githubCreatedAt)
-
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}

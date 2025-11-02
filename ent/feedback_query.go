@@ -30,6 +30,7 @@ type FeedbackQuery struct {
 	withParent   *FeedbackQuery
 	withReplies  *FeedbackQuery
 	withAnalysis *AnalysisQuery
+	withMention  *UserQuery
 	withFKs      bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -148,6 +149,28 @@ func (_q *FeedbackQuery) QueryAnalysis() *AnalysisQuery {
 			sqlgraph.From(feedback.Table, feedback.FieldID, selector),
 			sqlgraph.To(analysis.Table, analysis.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, feedback.AnalysisTable, feedback.AnalysisColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryMention chains the current query on the "mention" edge.
+func (_q *FeedbackQuery) QueryMention() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(feedback.Table, feedback.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, feedback.MentionTable, feedback.MentionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -351,6 +374,7 @@ func (_q *FeedbackQuery) Clone() *FeedbackQuery {
 		withParent:   _q.withParent.Clone(),
 		withReplies:  _q.withReplies.Clone(),
 		withAnalysis: _q.withAnalysis.Clone(),
+		withMention:  _q.withMention.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -401,18 +425,29 @@ func (_q *FeedbackQuery) WithAnalysis(opts ...func(*AnalysisQuery)) *FeedbackQue
 	return _q
 }
 
+// WithMention tells the query-builder to eager-load the nodes that are connected to
+// the "mention" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FeedbackQuery) WithMention(opts ...func(*UserQuery)) *FeedbackQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMention = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
 // Example:
 //
 //	var v []struct {
-//		Context string `json:"context,omitempty"`
+//		Content string `json:"content,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Feedback.Query().
-//		GroupBy(feedback.FieldContext).
+//		GroupBy(feedback.FieldContent).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *FeedbackQuery) GroupBy(field string, fields ...string) *FeedbackGroupBy {
@@ -430,11 +465,11 @@ func (_q *FeedbackQuery) GroupBy(field string, fields ...string) *FeedbackGroupB
 // Example:
 //
 //	var v []struct {
-//		Context string `json:"context,omitempty"`
+//		Content string `json:"content,omitempty"`
 //	}
 //
 //	client.Feedback.Query().
-//		Select(feedback.FieldContext).
+//		Select(feedback.FieldContent).
 //		Scan(ctx, &v)
 func (_q *FeedbackQuery) Select(fields ...string) *FeedbackSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -480,14 +515,15 @@ func (_q *FeedbackQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Fee
 		nodes       = []*Feedback{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withAuthor != nil,
 			_q.withParent != nil,
 			_q.withReplies != nil,
 			_q.withAnalysis != nil,
+			_q.withMention != nil,
 		}
 	)
-	if _q.withAuthor != nil || _q.withParent != nil || _q.withAnalysis != nil {
+	if _q.withAuthor != nil || _q.withParent != nil || _q.withAnalysis != nil || _q.withMention != nil {
 		withFKs = true
 	}
 	if withFKs {
@@ -533,6 +569,12 @@ func (_q *FeedbackQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Fee
 	if query := _q.withAnalysis; query != nil {
 		if err := _q.loadAnalysis(ctx, query, nodes, nil,
 			func(n *Feedback, e *Analysis) { n.Edges.Analysis = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withMention; query != nil {
+		if err := _q.loadMention(ctx, query, nodes, nil,
+			func(n *Feedback, e *User) { n.Edges.Mention = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -659,6 +701,38 @@ func (_q *FeedbackQuery) loadAnalysis(ctx context.Context, query *AnalysisQuery,
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "analysis_feedback" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *FeedbackQuery) loadMention(ctx context.Context, query *UserQuery, nodes []*Feedback, init func(*Feedback), assign func(*Feedback, *User)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Feedback)
+	for i := range nodes {
+		if nodes[i].feedback_mention == nil {
+			continue
+		}
+		fk := *nodes[i].feedback_mention
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "feedback_mention" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

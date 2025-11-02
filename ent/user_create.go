@@ -272,6 +272,21 @@ func (_c *UserCreate) AddFeedback(v ...*Feedback) *UserCreate {
 	return _c.AddFeedbackIDs(ids...)
 }
 
+// AddMentionedIDs adds the "mentioned" edge to the Feedback entity by IDs.
+func (_c *UserCreate) AddMentionedIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddMentionedIDs(ids...)
+	return _c
+}
+
+// AddMentioned adds the "mentioned" edges to the Feedback entity.
+func (_c *UserCreate) AddMentioned(v ...*Feedback) *UserCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMentionedIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_c *UserCreate) Mutation() *UserMutation {
 	return _c.mutation
@@ -565,6 +580,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Inverse: false,
 			Table:   user.FeedbackTable,
 			Columns: []string{user.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MentionedIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.MentionedTable,
+			Columns: []string{user.MentionedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),

@@ -8,9 +8,15 @@ import (
 )
 
 func NewCommunityHandler(app fiber.Router, service rootcommunity.UseCase) {
-	app.Get("/")
+	app.Get("/", getList(service))
 }
 
+// @Summary 루트 커뮤니티 목록 조회
+// @Description 루트 커뮤니티 목록을 조회합니다.
+// @Tags Community
+// @Success 200 {array} presenter.RootCommunity "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /community/ [get]
 func getList(service rootcommunity.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()

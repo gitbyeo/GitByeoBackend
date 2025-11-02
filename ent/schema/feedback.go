@@ -5,6 +5,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"time"
 )
 
 // Feedback holds the schema definition for the Feedback entity.
@@ -16,8 +17,9 @@ type Feedback struct {
 func (Feedback) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
-		field.String("context").NotEmpty(),
-		field.Int("depth").Default(0).Min(0).Max(1),
+		field.String("content").NotEmpty(),
+		field.Time("created_at").Default(time.Now),
+		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
 }
 
@@ -39,5 +41,7 @@ func (Feedback) Edges() []ent.Edge {
 			Ref("feedback").
 			Unique().
 			Required(),
+
+		edge.To("mention", User.Type).Unique(),
 	}
 }

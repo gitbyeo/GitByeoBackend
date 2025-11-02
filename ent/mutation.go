@@ -3924,9 +3924,9 @@ type FeedbackMutation struct {
 	op              Op
 	typ             string
 	id              *uuid.UUID
-	context         *string
-	depth           *int
-	adddepth        *int
+	content         *string
+	created_at      *time.Time
+	updated_at      *time.Time
 	clearedFields   map[string]struct{}
 	author          *uuid.UUID
 	clearedauthor   bool
@@ -3937,6 +3937,8 @@ type FeedbackMutation struct {
 	clearedreplies  bool
 	analysis        *uuid.UUID
 	clearedanalysis bool
+	mention         *uuid.UUID
+	clearedmention  bool
 	done            bool
 	oldValue        func(context.Context) (*Feedback, error)
 	predicates      []predicate.Feedback
@@ -4046,96 +4048,112 @@ func (m *FeedbackMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	}
 }
 
-// SetContext sets the "context" field.
-func (m *FeedbackMutation) SetContext(s string) {
-	m.context = &s
+// SetContent sets the "content" field.
+func (m *FeedbackMutation) SetContent(s string) {
+	m.content = &s
 }
 
-// Context returns the value of the "context" field in the mutation.
-func (m *FeedbackMutation) Context() (r string, exists bool) {
-	v := m.context
+// Content returns the value of the "content" field in the mutation.
+func (m *FeedbackMutation) Content() (r string, exists bool) {
+	v := m.content
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldContext returns the old "context" field's value of the Feedback entity.
+// OldContent returns the old "content" field's value of the Feedback entity.
 // If the Feedback object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FeedbackMutation) OldContext(ctx context.Context) (v string, err error) {
+func (m *FeedbackMutation) OldContent(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldContext is only allowed on UpdateOne operations")
+		return v, errors.New("OldContent is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldContext requires an ID field in the mutation")
+		return v, errors.New("OldContent requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContext: %w", err)
+		return v, fmt.Errorf("querying old value for OldContent: %w", err)
 	}
-	return oldValue.Context, nil
+	return oldValue.Content, nil
 }
 
-// ResetContext resets all changes to the "context" field.
-func (m *FeedbackMutation) ResetContext() {
-	m.context = nil
+// ResetContent resets all changes to the "content" field.
+func (m *FeedbackMutation) ResetContent() {
+	m.content = nil
 }
 
-// SetDepth sets the "depth" field.
-func (m *FeedbackMutation) SetDepth(i int) {
-	m.depth = &i
-	m.adddepth = nil
+// SetCreatedAt sets the "created_at" field.
+func (m *FeedbackMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
 }
 
-// Depth returns the value of the "depth" field in the mutation.
-func (m *FeedbackMutation) Depth() (r int, exists bool) {
-	v := m.depth
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *FeedbackMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldDepth returns the old "depth" field's value of the Feedback entity.
+// OldCreatedAt returns the old "created_at" field's value of the Feedback entity.
 // If the Feedback object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FeedbackMutation) OldDepth(ctx context.Context) (v int, err error) {
+func (m *FeedbackMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDepth is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDepth requires an ID field in the mutation")
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDepth: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
 	}
-	return oldValue.Depth, nil
+	return oldValue.CreatedAt, nil
 }
 
-// AddDepth adds i to the "depth" field.
-func (m *FeedbackMutation) AddDepth(i int) {
-	if m.adddepth != nil {
-		*m.adddepth += i
-	} else {
-		m.adddepth = &i
-	}
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *FeedbackMutation) ResetCreatedAt() {
+	m.created_at = nil
 }
 
-// AddedDepth returns the value that was added to the "depth" field in this mutation.
-func (m *FeedbackMutation) AddedDepth() (r int, exists bool) {
-	v := m.adddepth
+// SetUpdatedAt sets the "updated_at" field.
+func (m *FeedbackMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *FeedbackMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetDepth resets all changes to the "depth" field.
-func (m *FeedbackMutation) ResetDepth() {
-	m.depth = nil
-	m.adddepth = nil
+// OldUpdatedAt returns the old "updated_at" field's value of the Feedback entity.
+// If the Feedback object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FeedbackMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *FeedbackMutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetAuthorID sets the "author" edge to the User entity by id.
@@ -4309,6 +4327,45 @@ func (m *FeedbackMutation) ResetAnalysis() {
 	m.clearedanalysis = false
 }
 
+// SetMentionID sets the "mention" edge to the User entity by id.
+func (m *FeedbackMutation) SetMentionID(id uuid.UUID) {
+	m.mention = &id
+}
+
+// ClearMention clears the "mention" edge to the User entity.
+func (m *FeedbackMutation) ClearMention() {
+	m.clearedmention = true
+}
+
+// MentionCleared reports if the "mention" edge to the User entity was cleared.
+func (m *FeedbackMutation) MentionCleared() bool {
+	return m.clearedmention
+}
+
+// MentionID returns the "mention" edge ID in the mutation.
+func (m *FeedbackMutation) MentionID() (id uuid.UUID, exists bool) {
+	if m.mention != nil {
+		return *m.mention, true
+	}
+	return
+}
+
+// MentionIDs returns the "mention" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// MentionID instead. It exists only for internal usage by the builders.
+func (m *FeedbackMutation) MentionIDs() (ids []uuid.UUID) {
+	if id := m.mention; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetMention resets all changes to the "mention" edge.
+func (m *FeedbackMutation) ResetMention() {
+	m.mention = nil
+	m.clearedmention = false
+}
+
 // Where appends a list predicates to the FeedbackMutation builder.
 func (m *FeedbackMutation) Where(ps ...predicate.Feedback) {
 	m.predicates = append(m.predicates, ps...)
@@ -4343,12 +4400,15 @@ func (m *FeedbackMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FeedbackMutation) Fields() []string {
-	fields := make([]string, 0, 2)
-	if m.context != nil {
-		fields = append(fields, feedback.FieldContext)
+	fields := make([]string, 0, 3)
+	if m.content != nil {
+		fields = append(fields, feedback.FieldContent)
 	}
-	if m.depth != nil {
-		fields = append(fields, feedback.FieldDepth)
+	if m.created_at != nil {
+		fields = append(fields, feedback.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, feedback.FieldUpdatedAt)
 	}
 	return fields
 }
@@ -4358,10 +4418,12 @@ func (m *FeedbackMutation) Fields() []string {
 // schema.
 func (m *FeedbackMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case feedback.FieldContext:
-		return m.Context()
-	case feedback.FieldDepth:
-		return m.Depth()
+	case feedback.FieldContent:
+		return m.Content()
+	case feedback.FieldCreatedAt:
+		return m.CreatedAt()
+	case feedback.FieldUpdatedAt:
+		return m.UpdatedAt()
 	}
 	return nil, false
 }
@@ -4371,10 +4433,12 @@ func (m *FeedbackMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *FeedbackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case feedback.FieldContext:
-		return m.OldContext(ctx)
-	case feedback.FieldDepth:
-		return m.OldDepth(ctx)
+	case feedback.FieldContent:
+		return m.OldContent(ctx)
+	case feedback.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case feedback.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Feedback field %s", name)
 }
@@ -4384,19 +4448,26 @@ func (m *FeedbackMutation) OldField(ctx context.Context, name string) (ent.Value
 // type.
 func (m *FeedbackMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case feedback.FieldContext:
+	case feedback.FieldContent:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetContext(v)
+		m.SetContent(v)
 		return nil
-	case feedback.FieldDepth:
-		v, ok := value.(int)
+	case feedback.FieldCreatedAt:
+		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDepth(v)
+		m.SetCreatedAt(v)
+		return nil
+	case feedback.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Feedback field %s", name)
@@ -4405,21 +4476,13 @@ func (m *FeedbackMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *FeedbackMutation) AddedFields() []string {
-	var fields []string
-	if m.adddepth != nil {
-		fields = append(fields, feedback.FieldDepth)
-	}
-	return fields
+	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *FeedbackMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case feedback.FieldDepth:
-		return m.AddedDepth()
-	}
 	return nil, false
 }
 
@@ -4428,13 +4491,6 @@ func (m *FeedbackMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *FeedbackMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case feedback.FieldDepth:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddDepth(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Feedback numeric field %s", name)
 }
@@ -4462,11 +4518,14 @@ func (m *FeedbackMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *FeedbackMutation) ResetField(name string) error {
 	switch name {
-	case feedback.FieldContext:
-		m.ResetContext()
+	case feedback.FieldContent:
+		m.ResetContent()
 		return nil
-	case feedback.FieldDepth:
-		m.ResetDepth()
+	case feedback.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case feedback.FieldUpdatedAt:
+		m.ResetUpdatedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Feedback field %s", name)
@@ -4474,7 +4533,7 @@ func (m *FeedbackMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FeedbackMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.author != nil {
 		edges = append(edges, feedback.EdgeAuthor)
 	}
@@ -4486,6 +4545,9 @@ func (m *FeedbackMutation) AddedEdges() []string {
 	}
 	if m.analysis != nil {
 		edges = append(edges, feedback.EdgeAnalysis)
+	}
+	if m.mention != nil {
+		edges = append(edges, feedback.EdgeMention)
 	}
 	return edges
 }
@@ -4512,13 +4574,17 @@ func (m *FeedbackMutation) AddedIDs(name string) []ent.Value {
 		if id := m.analysis; id != nil {
 			return []ent.Value{*id}
 		}
+	case feedback.EdgeMention:
+		if id := m.mention; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FeedbackMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedreplies != nil {
 		edges = append(edges, feedback.EdgeReplies)
 	}
@@ -4541,7 +4607,7 @@ func (m *FeedbackMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FeedbackMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedauthor {
 		edges = append(edges, feedback.EdgeAuthor)
 	}
@@ -4553,6 +4619,9 @@ func (m *FeedbackMutation) ClearedEdges() []string {
 	}
 	if m.clearedanalysis {
 		edges = append(edges, feedback.EdgeAnalysis)
+	}
+	if m.clearedmention {
+		edges = append(edges, feedback.EdgeMention)
 	}
 	return edges
 }
@@ -4569,6 +4638,8 @@ func (m *FeedbackMutation) EdgeCleared(name string) bool {
 		return m.clearedreplies
 	case feedback.EdgeAnalysis:
 		return m.clearedanalysis
+	case feedback.EdgeMention:
+		return m.clearedmention
 	}
 	return false
 }
@@ -4585,6 +4656,9 @@ func (m *FeedbackMutation) ClearEdge(name string) error {
 		return nil
 	case feedback.EdgeAnalysis:
 		m.ClearAnalysis()
+		return nil
+	case feedback.EdgeMention:
+		m.ClearMention()
 		return nil
 	}
 	return fmt.Errorf("unknown Feedback unique edge %s", name)
@@ -4605,6 +4679,9 @@ func (m *FeedbackMutation) ResetEdge(name string) error {
 		return nil
 	case feedback.EdgeAnalysis:
 		m.ResetAnalysis()
+		return nil
+	case feedback.EdgeMention:
+		m.ResetMention()
 		return nil
 	}
 	return fmt.Errorf("unknown Feedback edge %s", name)
@@ -7758,6 +7835,9 @@ type UserMutation struct {
 	feedback            map[uuid.UUID]struct{}
 	removedfeedback     map[uuid.UUID]struct{}
 	clearedfeedback     bool
+	mentioned           map[uuid.UUID]struct{}
+	removedmentioned    map[uuid.UUID]struct{}
+	clearedmentioned    bool
 	done                bool
 	oldValue            func(context.Context) (*User, error)
 	predicates          []predicate.User
@@ -8743,6 +8823,60 @@ func (m *UserMutation) ResetFeedback() {
 	m.removedfeedback = nil
 }
 
+// AddMentionedIDs adds the "mentioned" edge to the Feedback entity by ids.
+func (m *UserMutation) AddMentionedIDs(ids ...uuid.UUID) {
+	if m.mentioned == nil {
+		m.mentioned = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.mentioned[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMentioned clears the "mentioned" edge to the Feedback entity.
+func (m *UserMutation) ClearMentioned() {
+	m.clearedmentioned = true
+}
+
+// MentionedCleared reports if the "mentioned" edge to the Feedback entity was cleared.
+func (m *UserMutation) MentionedCleared() bool {
+	return m.clearedmentioned
+}
+
+// RemoveMentionedIDs removes the "mentioned" edge to the Feedback entity by IDs.
+func (m *UserMutation) RemoveMentionedIDs(ids ...uuid.UUID) {
+	if m.removedmentioned == nil {
+		m.removedmentioned = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.mentioned, ids[i])
+		m.removedmentioned[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMentioned returns the removed IDs of the "mentioned" edge to the Feedback entity.
+func (m *UserMutation) RemovedMentionedIDs() (ids []uuid.UUID) {
+	for id := range m.removedmentioned {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MentionedIDs returns the "mentioned" edge IDs in the mutation.
+func (m *UserMutation) MentionedIDs() (ids []uuid.UUID) {
+	for id := range m.mentioned {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMentioned resets all changes to the "mentioned" edge.
+func (m *UserMutation) ResetMentioned() {
+	m.mentioned = nil
+	m.clearedmentioned = false
+	m.removedmentioned = nil
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -9140,7 +9274,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.farm != nil {
 		edges = append(edges, user.EdgeFarm)
 	}
@@ -9158,6 +9292,9 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.feedback != nil {
 		edges = append(edges, user.EdgeFeedback)
+	}
+	if m.mentioned != nil {
+		edges = append(edges, user.EdgeMentioned)
 	}
 	return edges
 }
@@ -9200,13 +9337,19 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeMentioned:
+		ids := make([]ent.Value, 0, len(m.mentioned))
+		for id := range m.mentioned {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedevents != nil {
 		edges = append(edges, user.EdgeEvents)
 	}
@@ -9221,6 +9364,9 @@ func (m *UserMutation) RemovedEdges() []string {
 	}
 	if m.removedfeedback != nil {
 		edges = append(edges, user.EdgeFeedback)
+	}
+	if m.removedmentioned != nil {
+		edges = append(edges, user.EdgeMentioned)
 	}
 	return edges
 }
@@ -9259,13 +9405,19 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeMentioned:
+		ids := make([]ent.Value, 0, len(m.removedmentioned))
+		for id := range m.removedmentioned {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedfarm {
 		edges = append(edges, user.EdgeFarm)
 	}
@@ -9283,6 +9435,9 @@ func (m *UserMutation) ClearedEdges() []string {
 	}
 	if m.clearedfeedback {
 		edges = append(edges, user.EdgeFeedback)
+	}
+	if m.clearedmentioned {
+		edges = append(edges, user.EdgeMentioned)
 	}
 	return edges
 }
@@ -9303,6 +9458,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedanalysis
 	case user.EdgeFeedback:
 		return m.clearedfeedback
+	case user.EdgeMentioned:
+		return m.clearedmentioned
 	}
 	return false
 }
@@ -9339,6 +9496,9 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgeFeedback:
 		m.ResetFeedback()
+		return nil
+	case user.EdgeMentioned:
+		m.ResetMentioned()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)

@@ -3,6 +3,8 @@
 package feedback
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
@@ -13,10 +15,12 @@ const (
 	Label = "feedback"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldContext holds the string denoting the context field in the database.
-	FieldContext = "context"
-	// FieldDepth holds the string denoting the depth field in the database.
-	FieldDepth = "depth"
+	// FieldContent holds the string denoting the content field in the database.
+	FieldContent = "content"
+	// FieldCreatedAt holds the string denoting the created_at field in the database.
+	FieldCreatedAt = "created_at"
+	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
+	FieldUpdatedAt = "updated_at"
 	// EdgeAuthor holds the string denoting the author edge name in mutations.
 	EdgeAuthor = "author"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
@@ -25,6 +29,8 @@ const (
 	EdgeReplies = "replies"
 	// EdgeAnalysis holds the string denoting the analysis edge name in mutations.
 	EdgeAnalysis = "analysis"
+	// EdgeMention holds the string denoting the mention edge name in mutations.
+	EdgeMention = "mention"
 	// Table holds the table name of the feedback in the database.
 	Table = "feedbacks"
 	// AuthorTable is the table that holds the author relation/edge.
@@ -49,13 +55,21 @@ const (
 	AnalysisInverseTable = "analyses"
 	// AnalysisColumn is the table column denoting the analysis relation/edge.
 	AnalysisColumn = "analysis_feedback"
+	// MentionTable is the table that holds the mention relation/edge.
+	MentionTable = "feedbacks"
+	// MentionInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	MentionInverseTable = "users"
+	// MentionColumn is the table column denoting the mention relation/edge.
+	MentionColumn = "feedback_mention"
 )
 
 // Columns holds all SQL columns for feedback fields.
 var Columns = []string{
 	FieldID,
-	FieldContext,
-	FieldDepth,
+	FieldContent,
+	FieldCreatedAt,
+	FieldUpdatedAt,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "feedbacks"
@@ -63,6 +77,7 @@ var Columns = []string{
 var ForeignKeys = []string{
 	"analysis_feedback",
 	"feedback_replies",
+	"feedback_mention",
 	"user_feedback",
 }
 
@@ -82,12 +97,14 @@ func ValidColumn(column string) bool {
 }
 
 var (
-	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
-	ContextValidator func(string) error
-	// DefaultDepth holds the default value on creation for the "depth" field.
-	DefaultDepth int
-	// DepthValidator is a validator for the "depth" field. It is called by the builders before save.
-	DepthValidator func(int) error
+	// ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	ContentValidator func(string) error
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt func() time.Time
+	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
+	DefaultUpdatedAt func() time.Time
+	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
+	UpdateDefaultUpdatedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -100,14 +117,19 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByContext orders the results by the context field.
-func ByContext(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldContext, opts...).ToFunc()
+// ByContent orders the results by the content field.
+func ByContent(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContent, opts...).ToFunc()
 }
 
-// ByDepth orders the results by the depth field.
-func ByDepth(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDepth, opts...).ToFunc()
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUpdatedAt orders the results by the updated_at field.
+func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
 // ByAuthorField orders the results by author field.
@@ -144,6 +166,13 @@ func ByAnalysisField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAnalysisStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByMentionField orders the results by mention field.
+func ByMentionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMentionStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newAuthorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -170,5 +199,12 @@ func newAnalysisStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AnalysisInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, AnalysisTable, AnalysisColumn),
+	)
+}
+func newMentionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MentionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, MentionTable, MentionColumn),
 	)
 }
