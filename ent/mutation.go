@@ -21,7 +21,6 @@ import (
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/repository"
-	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -44,7 +43,6 @@ const (
 	TypeFeedback      = "Feedback"
 	TypePost          = "Post"
 	TypeRepository    = "Repository"
-	TypeRice          = "Rice"
 	TypeRootCommunity = "RootCommunity"
 	TypeSubCommunity  = "SubCommunity"
 	TypeUser          = "User"
@@ -65,6 +63,7 @@ type AnalysisMutation struct {
 	deletions         *int
 	adddeletions      *int
 	is_public         *bool
+	is_analyzed       *bool
 	github_created_at *time.Time
 	created_at        *time.Time
 	clearedFields     map[string]struct{}
@@ -479,6 +478,42 @@ func (m *AnalysisMutation) ResetIsPublic() {
 	m.is_public = nil
 }
 
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (m *AnalysisMutation) SetIsAnalyzed(b bool) {
+	m.is_analyzed = &b
+}
+
+// IsAnalyzed returns the value of the "is_analyzed" field in the mutation.
+func (m *AnalysisMutation) IsAnalyzed() (r bool, exists bool) {
+	v := m.is_analyzed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsAnalyzed returns the old "is_analyzed" field's value of the Analysis entity.
+// If the Analysis object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalysisMutation) OldIsAnalyzed(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsAnalyzed is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsAnalyzed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsAnalyzed: %w", err)
+	}
+	return oldValue.IsAnalyzed, nil
+}
+
+// ResetIsAnalyzed resets all changes to the "is_analyzed" field.
+func (m *AnalysisMutation) ResetIsAnalyzed() {
+	m.is_analyzed = nil
+}
+
 // SetGithubCreatedAt sets the "github_created_at" field.
 func (m *AnalysisMutation) SetGithubCreatedAt(t time.Time) {
 	m.github_created_at = &t
@@ -771,7 +806,7 @@ func (m *AnalysisMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AnalysisMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.context != nil {
 		fields = append(fields, analysis.FieldContext)
 	}
@@ -792,6 +827,9 @@ func (m *AnalysisMutation) Fields() []string {
 	}
 	if m.is_public != nil {
 		fields = append(fields, analysis.FieldIsPublic)
+	}
+	if m.is_analyzed != nil {
+		fields = append(fields, analysis.FieldIsAnalyzed)
 	}
 	if m.github_created_at != nil {
 		fields = append(fields, analysis.FieldGithubCreatedAt)
@@ -821,6 +859,8 @@ func (m *AnalysisMutation) Field(name string) (ent.Value, bool) {
 		return m.Deletions()
 	case analysis.FieldIsPublic:
 		return m.IsPublic()
+	case analysis.FieldIsAnalyzed:
+		return m.IsAnalyzed()
 	case analysis.FieldGithubCreatedAt:
 		return m.GithubCreatedAt()
 	case analysis.FieldCreatedAt:
@@ -848,6 +888,8 @@ func (m *AnalysisMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldDeletions(ctx)
 	case analysis.FieldIsPublic:
 		return m.OldIsPublic(ctx)
+	case analysis.FieldIsAnalyzed:
+		return m.OldIsAnalyzed(ctx)
 	case analysis.FieldGithubCreatedAt:
 		return m.OldGithubCreatedAt(ctx)
 	case analysis.FieldCreatedAt:
@@ -909,6 +951,13 @@ func (m *AnalysisMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIsPublic(v)
+		return nil
+	case analysis.FieldIsAnalyzed:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsAnalyzed(v)
 		return nil
 	case analysis.FieldGithubCreatedAt:
 		v, ok := value.(time.Time)
@@ -1020,6 +1069,9 @@ func (m *AnalysisMutation) ResetField(name string) error {
 		return nil
 	case analysis.FieldIsPublic:
 		m.ResetIsPublic()
+		return nil
+	case analysis.FieldIsAnalyzed:
+		m.ResetIsAnalyzed()
 		return nil
 	case analysis.FieldGithubCreatedAt:
 		m.ResetGithubCreatedAt()
@@ -3507,13 +3559,15 @@ type FarmMutation struct {
 	config
 	op            Op
 	typ           string
-	id            *int
+	id            *uuid.UUID
+	rices         *[]byte
+	year          *int8
+	addyear       *int8
+	month         *int8
+	addmonth      *int8
 	clearedFields map[string]struct{}
 	user          *uuid.UUID
 	cleareduser   bool
-	rices         map[uuid.UUID]struct{}
-	removedrices  map[uuid.UUID]struct{}
-	clearedrices  bool
 	done          bool
 	oldValue      func(context.Context) (*Farm, error)
 	predicates    []predicate.Farm
@@ -3539,7 +3593,7 @@ func newFarmMutation(c config, op Op, opts ...farmOption) *FarmMutation {
 }
 
 // withFarmID sets the ID field of the mutation.
-func withFarmID(id int) farmOption {
+func withFarmID(id uuid.UUID) farmOption {
 	return func(m *FarmMutation) {
 		var (
 			err   error
@@ -3589,9 +3643,15 @@ func (m FarmMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Farm entities.
+func (m *FarmMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *FarmMutation) ID() (id int, exists bool) {
+func (m *FarmMutation) ID() (id uuid.UUID, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -3602,12 +3662,12 @@ func (m *FarmMutation) ID() (id int, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *FarmMutation) IDs(ctx context.Context) ([]int, error) {
+func (m *FarmMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int{id}, nil
+			return []uuid.UUID{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -3615,6 +3675,154 @@ func (m *FarmMutation) IDs(ctx context.Context) ([]int, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetRices sets the "rices" field.
+func (m *FarmMutation) SetRices(b []byte) {
+	m.rices = &b
+}
+
+// Rices returns the value of the "rices" field in the mutation.
+func (m *FarmMutation) Rices() (r []byte, exists bool) {
+	v := m.rices
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRices returns the old "rices" field's value of the Farm entity.
+// If the Farm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FarmMutation) OldRices(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRices is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRices requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRices: %w", err)
+	}
+	return oldValue.Rices, nil
+}
+
+// ResetRices resets all changes to the "rices" field.
+func (m *FarmMutation) ResetRices() {
+	m.rices = nil
+}
+
+// SetYear sets the "year" field.
+func (m *FarmMutation) SetYear(i int8) {
+	m.year = &i
+	m.addyear = nil
+}
+
+// Year returns the value of the "year" field in the mutation.
+func (m *FarmMutation) Year() (r int8, exists bool) {
+	v := m.year
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldYear returns the old "year" field's value of the Farm entity.
+// If the Farm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FarmMutation) OldYear(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldYear is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldYear requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldYear: %w", err)
+	}
+	return oldValue.Year, nil
+}
+
+// AddYear adds i to the "year" field.
+func (m *FarmMutation) AddYear(i int8) {
+	if m.addyear != nil {
+		*m.addyear += i
+	} else {
+		m.addyear = &i
+	}
+}
+
+// AddedYear returns the value that was added to the "year" field in this mutation.
+func (m *FarmMutation) AddedYear() (r int8, exists bool) {
+	v := m.addyear
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetYear resets all changes to the "year" field.
+func (m *FarmMutation) ResetYear() {
+	m.year = nil
+	m.addyear = nil
+}
+
+// SetMonth sets the "month" field.
+func (m *FarmMutation) SetMonth(i int8) {
+	m.month = &i
+	m.addmonth = nil
+}
+
+// Month returns the value of the "month" field in the mutation.
+func (m *FarmMutation) Month() (r int8, exists bool) {
+	v := m.month
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMonth returns the old "month" field's value of the Farm entity.
+// If the Farm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FarmMutation) OldMonth(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMonth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMonth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMonth: %w", err)
+	}
+	return oldValue.Month, nil
+}
+
+// AddMonth adds i to the "month" field.
+func (m *FarmMutation) AddMonth(i int8) {
+	if m.addmonth != nil {
+		*m.addmonth += i
+	} else {
+		m.addmonth = &i
+	}
+}
+
+// AddedMonth returns the value that was added to the "month" field in this mutation.
+func (m *FarmMutation) AddedMonth() (r int8, exists bool) {
+	v := m.addmonth
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMonth resets all changes to the "month" field.
+func (m *FarmMutation) ResetMonth() {
+	m.month = nil
+	m.addmonth = nil
 }
 
 // SetUserID sets the "user" edge to the User entity by id.
@@ -3656,60 +3864,6 @@ func (m *FarmMutation) ResetUser() {
 	m.cleareduser = false
 }
 
-// AddRiceIDs adds the "rices" edge to the Rice entity by ids.
-func (m *FarmMutation) AddRiceIDs(ids ...uuid.UUID) {
-	if m.rices == nil {
-		m.rices = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.rices[ids[i]] = struct{}{}
-	}
-}
-
-// ClearRices clears the "rices" edge to the Rice entity.
-func (m *FarmMutation) ClearRices() {
-	m.clearedrices = true
-}
-
-// RicesCleared reports if the "rices" edge to the Rice entity was cleared.
-func (m *FarmMutation) RicesCleared() bool {
-	return m.clearedrices
-}
-
-// RemoveRiceIDs removes the "rices" edge to the Rice entity by IDs.
-func (m *FarmMutation) RemoveRiceIDs(ids ...uuid.UUID) {
-	if m.removedrices == nil {
-		m.removedrices = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.rices, ids[i])
-		m.removedrices[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedRices returns the removed IDs of the "rices" edge to the Rice entity.
-func (m *FarmMutation) RemovedRicesIDs() (ids []uuid.UUID) {
-	for id := range m.removedrices {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// RicesIDs returns the "rices" edge IDs in the mutation.
-func (m *FarmMutation) RicesIDs() (ids []uuid.UUID) {
-	for id := range m.rices {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetRices resets all changes to the "rices" edge.
-func (m *FarmMutation) ResetRices() {
-	m.rices = nil
-	m.clearedrices = false
-	m.removedrices = nil
-}
-
 // Where appends a list predicates to the FarmMutation builder.
 func (m *FarmMutation) Where(ps ...predicate.Farm) {
 	m.predicates = append(m.predicates, ps...)
@@ -3744,7 +3898,16 @@ func (m *FarmMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FarmMutation) Fields() []string {
-	fields := make([]string, 0, 0)
+	fields := make([]string, 0, 3)
+	if m.rices != nil {
+		fields = append(fields, farm.FieldRices)
+	}
+	if m.year != nil {
+		fields = append(fields, farm.FieldYear)
+	}
+	if m.month != nil {
+		fields = append(fields, farm.FieldMonth)
+	}
 	return fields
 }
 
@@ -3752,6 +3915,14 @@ func (m *FarmMutation) Fields() []string {
 // return value indicates that this field was not set, or was not defined in the
 // schema.
 func (m *FarmMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case farm.FieldRices:
+		return m.Rices()
+	case farm.FieldYear:
+		return m.Year()
+	case farm.FieldMonth:
+		return m.Month()
+	}
 	return nil, false
 }
 
@@ -3759,6 +3930,14 @@ func (m *FarmMutation) Field(name string) (ent.Value, bool) {
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
 func (m *FarmMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case farm.FieldRices:
+		return m.OldRices(ctx)
+	case farm.FieldYear:
+		return m.OldYear(ctx)
+	case farm.FieldMonth:
+		return m.OldMonth(ctx)
+	}
 	return nil, fmt.Errorf("unknown Farm field %s", name)
 }
 
@@ -3767,6 +3946,27 @@ func (m *FarmMutation) OldField(ctx context.Context, name string) (ent.Value, er
 // type.
 func (m *FarmMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case farm.FieldRices:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRices(v)
+		return nil
+	case farm.FieldYear:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetYear(v)
+		return nil
+	case farm.FieldMonth:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMonth(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Farm field %s", name)
 }
@@ -3774,13 +3974,26 @@ func (m *FarmMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *FarmMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.addyear != nil {
+		fields = append(fields, farm.FieldYear)
+	}
+	if m.addmonth != nil {
+		fields = append(fields, farm.FieldMonth)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *FarmMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case farm.FieldYear:
+		return m.AddedYear()
+	case farm.FieldMonth:
+		return m.AddedMonth()
+	}
 	return nil, false
 }
 
@@ -3788,6 +4001,22 @@ func (m *FarmMutation) AddedField(name string) (ent.Value, bool) {
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
 func (m *FarmMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case farm.FieldYear:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddYear(v)
+		return nil
+	case farm.FieldMonth:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMonth(v)
+		return nil
+	}
 	return fmt.Errorf("unknown Farm numeric field %s", name)
 }
 
@@ -3813,17 +4042,25 @@ func (m *FarmMutation) ClearField(name string) error {
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
 func (m *FarmMutation) ResetField(name string) error {
+	switch name {
+	case farm.FieldRices:
+		m.ResetRices()
+		return nil
+	case farm.FieldYear:
+		m.ResetYear()
+		return nil
+	case farm.FieldMonth:
+		m.ResetMonth()
+		return nil
+	}
 	return fmt.Errorf("unknown Farm field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FarmMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 1)
 	if m.user != nil {
 		edges = append(edges, farm.EdgeUser)
-	}
-	if m.rices != nil {
-		edges = append(edges, farm.EdgeRices)
 	}
 	return edges
 }
@@ -3836,47 +4073,27 @@ func (m *FarmMutation) AddedIDs(name string) []ent.Value {
 		if id := m.user; id != nil {
 			return []ent.Value{*id}
 		}
-	case farm.EdgeRices:
-		ids := make([]ent.Value, 0, len(m.rices))
-		for id := range m.rices {
-			ids = append(ids, id)
-		}
-		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FarmMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.removedrices != nil {
-		edges = append(edges, farm.EdgeRices)
-	}
+	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *FarmMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case farm.EdgeRices:
-		ids := make([]ent.Value, 0, len(m.removedrices))
-		for id := range m.removedrices {
-			ids = append(ids, id)
-		}
-		return ids
-	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FarmMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 1)
 	if m.cleareduser {
 		edges = append(edges, farm.EdgeUser)
-	}
-	if m.clearedrices {
-		edges = append(edges, farm.EdgeRices)
 	}
 	return edges
 }
@@ -3887,8 +4104,6 @@ func (m *FarmMutation) EdgeCleared(name string) bool {
 	switch name {
 	case farm.EdgeUser:
 		return m.cleareduser
-	case farm.EdgeRices:
-		return m.clearedrices
 	}
 	return false
 }
@@ -3910,9 +4125,6 @@ func (m *FarmMutation) ResetEdge(name string) error {
 	switch name {
 	case farm.EdgeUser:
 		m.ResetUser()
-		return nil
-	case farm.EdgeRices:
-		m.ResetRices()
 		return nil
 	}
 	return fmt.Errorf("unknown Farm edge %s", name)
@@ -6073,495 +6285,6 @@ func (m *RepositoryMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Repository edge %s", name)
 }
 
-// RiceMutation represents an operation that mutates the Rice nodes in the graph.
-type RiceMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *uuid.UUID
-	grade         *int
-	addgrade      *int
-	created_at    *time.Time
-	clearedFields map[string]struct{}
-	farm          *int
-	clearedfarm   bool
-	done          bool
-	oldValue      func(context.Context) (*Rice, error)
-	predicates    []predicate.Rice
-}
-
-var _ ent.Mutation = (*RiceMutation)(nil)
-
-// riceOption allows management of the mutation configuration using functional options.
-type riceOption func(*RiceMutation)
-
-// newRiceMutation creates new mutation for the Rice entity.
-func newRiceMutation(c config, op Op, opts ...riceOption) *RiceMutation {
-	m := &RiceMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeRice,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withRiceID sets the ID field of the mutation.
-func withRiceID(id uuid.UUID) riceOption {
-	return func(m *RiceMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *Rice
-		)
-		m.oldValue = func(ctx context.Context) (*Rice, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().Rice.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withRice sets the old Rice of the mutation.
-func withRice(node *Rice) riceOption {
-	return func(m *RiceMutation) {
-		m.oldValue = func(context.Context) (*Rice, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m RiceMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m RiceMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of Rice entities.
-func (m *RiceMutation) SetID(id uuid.UUID) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *RiceMutation) ID() (id uuid.UUID, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *RiceMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uuid.UUID{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Rice.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetGrade sets the "grade" field.
-func (m *RiceMutation) SetGrade(i int) {
-	m.grade = &i
-	m.addgrade = nil
-}
-
-// Grade returns the value of the "grade" field in the mutation.
-func (m *RiceMutation) Grade() (r int, exists bool) {
-	v := m.grade
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGrade returns the old "grade" field's value of the Rice entity.
-// If the Rice object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiceMutation) OldGrade(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGrade is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGrade requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGrade: %w", err)
-	}
-	return oldValue.Grade, nil
-}
-
-// AddGrade adds i to the "grade" field.
-func (m *RiceMutation) AddGrade(i int) {
-	if m.addgrade != nil {
-		*m.addgrade += i
-	} else {
-		m.addgrade = &i
-	}
-}
-
-// AddedGrade returns the value that was added to the "grade" field in this mutation.
-func (m *RiceMutation) AddedGrade() (r int, exists bool) {
-	v := m.addgrade
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetGrade resets all changes to the "grade" field.
-func (m *RiceMutation) ResetGrade() {
-	m.grade = nil
-	m.addgrade = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *RiceMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *RiceMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the Rice entity.
-// If the Rice object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *RiceMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetFarmID sets the "farm" edge to the Farm entity by id.
-func (m *RiceMutation) SetFarmID(id int) {
-	m.farm = &id
-}
-
-// ClearFarm clears the "farm" edge to the Farm entity.
-func (m *RiceMutation) ClearFarm() {
-	m.clearedfarm = true
-}
-
-// FarmCleared reports if the "farm" edge to the Farm entity was cleared.
-func (m *RiceMutation) FarmCleared() bool {
-	return m.clearedfarm
-}
-
-// FarmID returns the "farm" edge ID in the mutation.
-func (m *RiceMutation) FarmID() (id int, exists bool) {
-	if m.farm != nil {
-		return *m.farm, true
-	}
-	return
-}
-
-// FarmIDs returns the "farm" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// FarmID instead. It exists only for internal usage by the builders.
-func (m *RiceMutation) FarmIDs() (ids []int) {
-	if id := m.farm; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetFarm resets all changes to the "farm" edge.
-func (m *RiceMutation) ResetFarm() {
-	m.farm = nil
-	m.clearedfarm = false
-}
-
-// Where appends a list predicates to the RiceMutation builder.
-func (m *RiceMutation) Where(ps ...predicate.Rice) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the RiceMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *RiceMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Rice, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *RiceMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *RiceMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (Rice).
-func (m *RiceMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *RiceMutation) Fields() []string {
-	fields := make([]string, 0, 2)
-	if m.grade != nil {
-		fields = append(fields, rice.FieldGrade)
-	}
-	if m.created_at != nil {
-		fields = append(fields, rice.FieldCreatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *RiceMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case rice.FieldGrade:
-		return m.Grade()
-	case rice.FieldCreatedAt:
-		return m.CreatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *RiceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case rice.FieldGrade:
-		return m.OldGrade(ctx)
-	case rice.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown Rice field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *RiceMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case rice.FieldGrade:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGrade(v)
-		return nil
-	case rice.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown Rice field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *RiceMutation) AddedFields() []string {
-	var fields []string
-	if m.addgrade != nil {
-		fields = append(fields, rice.FieldGrade)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *RiceMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case rice.FieldGrade:
-		return m.AddedGrade()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *RiceMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case rice.FieldGrade:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddGrade(v)
-		return nil
-	}
-	return fmt.Errorf("unknown Rice numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *RiceMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *RiceMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *RiceMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown Rice nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *RiceMutation) ResetField(name string) error {
-	switch name {
-	case rice.FieldGrade:
-		m.ResetGrade()
-		return nil
-	case rice.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown Rice field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *RiceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.farm != nil {
-		edges = append(edges, rice.EdgeFarm)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *RiceMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case rice.EdgeFarm:
-		if id := m.farm; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *RiceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *RiceMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *RiceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedfarm {
-		edges = append(edges, rice.EdgeFarm)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *RiceMutation) EdgeCleared(name string) bool {
-	switch name {
-	case rice.EdgeFarm:
-		return m.clearedfarm
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *RiceMutation) ClearEdge(name string) error {
-	switch name {
-	case rice.EdgeFarm:
-		m.ClearFarm()
-		return nil
-	}
-	return fmt.Errorf("unknown Rice unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *RiceMutation) ResetEdge(name string) error {
-	switch name {
-	case rice.EdgeFarm:
-		m.ResetFarm()
-		return nil
-	}
-	return fmt.Errorf("unknown Rice edge %s", name)
-}
-
 // RootCommunityMutation represents an operation that mutates the RootCommunity nodes in the graph.
 type RootCommunityMutation struct {
 	config
@@ -7818,7 +7541,7 @@ type UserMutation struct {
 	created_at          *time.Time
 	updated_at          *time.Time
 	clearedFields       map[string]struct{}
-	farm                *int
+	farm                *uuid.UUID
 	clearedfarm         bool
 	events              map[uuid.UUID]struct{}
 	removedevents       map[uuid.UUID]struct{}
@@ -8515,7 +8238,7 @@ func (m *UserMutation) ResetUpdatedAt() {
 }
 
 // SetFarmID sets the "farm" edge to the Farm entity by id.
-func (m *UserMutation) SetFarmID(id int) {
+func (m *UserMutation) SetFarmID(id uuid.UUID) {
 	m.farm = &id
 }
 
@@ -8530,7 +8253,7 @@ func (m *UserMutation) FarmCleared() bool {
 }
 
 // FarmID returns the "farm" edge ID in the mutation.
-func (m *UserMutation) FarmID() (id int, exists bool) {
+func (m *UserMutation) FarmID() (id uuid.UUID, exists bool) {
 	if m.farm != nil {
 		return *m.farm, true
 	}
@@ -8540,7 +8263,7 @@ func (m *UserMutation) FarmID() (id int, exists bool) {
 // FarmIDs returns the "farm" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // FarmID instead. It exists only for internal usage by the builders.
-func (m *UserMutation) FarmIDs() (ids []int) {
+func (m *UserMutation) FarmIDs() (ids []uuid.UUID) {
 	if id := m.farm; id != nil {
 		ids = append(ids, *id)
 	}

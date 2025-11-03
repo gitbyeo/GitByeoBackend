@@ -179,13 +179,13 @@ func (_c *UserCreate) SetNillableID(v *uuid.UUID) *UserCreate {
 }
 
 // SetFarmID sets the "farm" edge to the Farm entity by ID.
-func (_c *UserCreate) SetFarmID(id int) *UserCreate {
+func (_c *UserCreate) SetFarmID(id uuid.UUID) *UserCreate {
 	_c.mutation.SetFarmID(id)
 	return _c
 }
 
 // SetNillableFarmID sets the "farm" edge to the Farm entity by ID if the given value is not nil.
-func (_c *UserCreate) SetNillableFarmID(id *int) *UserCreate {
+func (_c *UserCreate) SetNillableFarmID(id *uuid.UUID) *UserCreate {
 	if id != nil {
 		_c = _c.SetFarmID(*id)
 	}
@@ -502,7 +502,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Columns: []string{user.FarmColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

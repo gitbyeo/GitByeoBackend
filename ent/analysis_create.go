@@ -78,6 +78,20 @@ func (_c *AnalysisCreate) SetNillableIsPublic(v *bool) *AnalysisCreate {
 	return _c
 }
 
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (_c *AnalysisCreate) SetIsAnalyzed(v bool) *AnalysisCreate {
+	_c.mutation.SetIsAnalyzed(v)
+	return _c
+}
+
+// SetNillableIsAnalyzed sets the "is_analyzed" field if the given value is not nil.
+func (_c *AnalysisCreate) SetNillableIsAnalyzed(v *bool) *AnalysisCreate {
+	if v != nil {
+		_c.SetIsAnalyzed(*v)
+	}
+	return _c
+}
+
 // SetGithubCreatedAt sets the "github_created_at" field.
 func (_c *AnalysisCreate) SetGithubCreatedAt(v time.Time) *AnalysisCreate {
 	_c.mutation.SetGithubCreatedAt(v)
@@ -203,6 +217,10 @@ func (_c *AnalysisCreate) defaults() {
 		v := analysis.DefaultIsPublic
 		_c.mutation.SetIsPublic(v)
 	}
+	if _, ok := _c.mutation.IsAnalyzed(); !ok {
+		v := analysis.DefaultIsAnalyzed
+		_c.mutation.SetIsAnalyzed(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := analysis.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -260,6 +278,9 @@ func (_c *AnalysisCreate) check() error {
 	}
 	if _, ok := _c.mutation.IsPublic(); !ok {
 		return &ValidationError{Name: "is_public", err: errors.New(`ent: missing required field "Analysis.is_public"`)}
+	}
+	if _, ok := _c.mutation.IsAnalyzed(); !ok {
+		return &ValidationError{Name: "is_analyzed", err: errors.New(`ent: missing required field "Analysis.is_analyzed"`)}
 	}
 	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
 		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "Analysis.github_created_at"`)}
@@ -336,6 +357,10 @@ func (_c *AnalysisCreate) createSpec() (*Analysis, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.IsPublic(); ok {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
 		_node.IsPublic = value
+	}
+	if value, ok := _c.mutation.IsAnalyzed(); ok {
+		_spec.SetField(analysis.FieldIsAnalyzed, field.TypeBool, value)
+		_node.IsAnalyzed = value
 	}
 	if value, ok := _c.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
@@ -558,6 +583,18 @@ func (u *AnalysisUpsert) UpdateIsPublic() *AnalysisUpsert {
 	return u
 }
 
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *AnalysisUpsert) SetIsAnalyzed(v bool) *AnalysisUpsert {
+	u.Set(analysis.FieldIsAnalyzed, v)
+	return u
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateIsAnalyzed() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldIsAnalyzed)
+	return u
+}
+
 // SetGithubCreatedAt sets the "github_created_at" field.
 func (u *AnalysisUpsert) SetGithubCreatedAt(v time.Time) *AnalysisUpsert {
 	u.Set(analysis.FieldGithubCreatedAt, v)
@@ -739,6 +776,20 @@ func (u *AnalysisUpsertOne) SetIsPublic(v bool) *AnalysisUpsertOne {
 func (u *AnalysisUpsertOne) UpdateIsPublic() *AnalysisUpsertOne {
 	return u.Update(func(s *AnalysisUpsert) {
 		s.UpdateIsPublic()
+	})
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *AnalysisUpsertOne) SetIsAnalyzed(v bool) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetIsAnalyzed(v)
+	})
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateIsAnalyzed() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateIsAnalyzed()
 	})
 }
 
@@ -1094,6 +1145,20 @@ func (u *AnalysisUpsertBulk) SetIsPublic(v bool) *AnalysisUpsertBulk {
 func (u *AnalysisUpsertBulk) UpdateIsPublic() *AnalysisUpsertBulk {
 	return u.Update(func(s *AnalysisUpsert) {
 		s.UpdateIsPublic()
+	})
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *AnalysisUpsertBulk) SetIsAnalyzed(v bool) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetIsAnalyzed(v)
+	})
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateIsAnalyzed() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateIsAnalyzed()
 	})
 }
 

@@ -249,13 +249,13 @@ func (_u *UserUpdate) SetUpdatedAt(v time.Time) *UserUpdate {
 }
 
 // SetFarmID sets the "farm" edge to the Farm entity by ID.
-func (_u *UserUpdate) SetFarmID(id int) *UserUpdate {
+func (_u *UserUpdate) SetFarmID(id uuid.UUID) *UserUpdate {
 	_u.mutation.SetFarmID(id)
 	return _u
 }
 
 // SetNillableFarmID sets the "farm" edge to the Farm entity by ID if the given value is not nil.
-func (_u *UserUpdate) SetNillableFarmID(id *int) *UserUpdate {
+func (_u *UserUpdate) SetNillableFarmID(id *uuid.UUID) *UserUpdate {
 	if id != nil {
 		_u = _u.SetFarmID(*id)
 	}
@@ -642,7 +642,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.FarmColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -655,7 +655,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.FarmColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1167,13 +1167,13 @@ func (_u *UserUpdateOne) SetUpdatedAt(v time.Time) *UserUpdateOne {
 }
 
 // SetFarmID sets the "farm" edge to the Farm entity by ID.
-func (_u *UserUpdateOne) SetFarmID(id int) *UserUpdateOne {
+func (_u *UserUpdateOne) SetFarmID(id uuid.UUID) *UserUpdateOne {
 	_u.mutation.SetFarmID(id)
 	return _u
 }
 
 // SetNillableFarmID sets the "farm" edge to the Farm entity by ID if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableFarmID(id *int) *UserUpdateOne {
+func (_u *UserUpdateOne) SetNillableFarmID(id *uuid.UUID) *UserUpdateOne {
 	if id != nil {
 		_u = _u.SetFarmID(*id)
 	}
@@ -1590,7 +1590,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.FarmColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1603,7 +1603,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.FarmColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

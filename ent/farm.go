@@ -15,9 +15,15 @@ import (
 
 // Farm is the model entity for the Farm schema.
 type Farm struct {
-	config
+	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
+	ID uuid.UUID `json:"id,omitempty"`
+	// Rices holds the value of the "rices" field.
+	Rices []byte `json:"rices,omitempty"`
+	// Year holds the value of the "year" field.
+	Year int8 `json:"year,omitempty"`
+	// Month holds the value of the "month" field.
+	Month int8 `json:"month,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FarmQuery when eager-loading is set.
 	Edges        FarmEdges `json:"edges"`
@@ -29,11 +35,9 @@ type Farm struct {
 type FarmEdges struct {
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
-	// Rices holds the value of the rices edge.
-	Rices []*Rice `json:"rices,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [1]bool
 }
 
 // UserOrErr returns the User value or an error if the edge
@@ -47,22 +51,17 @@ func (e FarmEdges) UserOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "user"}
 }
 
-// RicesOrErr returns the Rices value or an error if the edge
-// was not loaded in eager-loading.
-func (e FarmEdges) RicesOrErr() ([]*Rice, error) {
-	if e.loadedTypes[1] {
-		return e.Rices, nil
-	}
-	return nil, &NotLoadedError{edge: "rices"}
-}
-
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Farm) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case farm.FieldID:
+		case farm.FieldRices:
+			values[i] = new([]byte)
+		case farm.FieldYear, farm.FieldMonth:
 			values[i] = new(sql.NullInt64)
+		case farm.FieldID:
+			values[i] = new(uuid.UUID)
 		case farm.ForeignKeys[0]: // user_farm
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
@@ -81,11 +80,29 @@ func (_m *Farm) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case farm.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field id", values[i])
+			} else if value != nil {
+				_m.ID = *value
 			}
-			_m.ID = int(value.Int64)
+		case farm.FieldRices:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field rices", values[i])
+			} else if value != nil {
+				_m.Rices = *value
+			}
+		case farm.FieldYear:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field year", values[i])
+			} else if value.Valid {
+				_m.Year = int8(value.Int64)
+			}
+		case farm.FieldMonth:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field month", values[i])
+			} else if value.Valid {
+				_m.Month = int8(value.Int64)
+			}
 		case farm.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_farm", values[i])
@@ -111,11 +128,6 @@ func (_m *Farm) QueryUser() *UserQuery {
 	return NewFarmClient(_m.config).QueryUser(_m)
 }
 
-// QueryRices queries the "rices" edge of the Farm entity.
-func (_m *Farm) QueryRices() *RiceQuery {
-	return NewFarmClient(_m.config).QueryRices(_m)
-}
-
 // Update returns a builder for updating this Farm.
 // Note that you need to call Farm.Unwrap() before calling this method if this Farm
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -138,7 +150,15 @@ func (_m *Farm) Unwrap() *Farm {
 func (_m *Farm) String() string {
 	var builder strings.Builder
 	builder.WriteString("Farm(")
-	builder.WriteString(fmt.Sprintf("id=%v", _m.ID))
+	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("rices=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Rices))
+	builder.WriteString(", ")
+	builder.WriteString("year=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Year))
+	builder.WriteString(", ")
+	builder.WriteString("month=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Month))
 	builder.WriteByte(')')
 	return builder.String()
 }

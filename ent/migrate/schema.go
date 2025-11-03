@@ -18,6 +18,7 @@ var (
 		{Name: "additions", Type: field.TypeInt},
 		{Name: "deletions", Type: field.TypeInt},
 		{Name: "is_public", Type: field.TypeBool, Default: true},
+		{Name: "is_analyzed", Type: field.TypeBool, Default: false},
 		{Name: "github_created_at", Type: field.TypeTime},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "user_analysis", Type: field.TypeUUID},
@@ -30,7 +31,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "analyses_users_analysis",
-				Columns:    []*schema.Column{AnalysesColumns[10]},
+				Columns:    []*schema.Column{AnalysesColumns[11]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -139,7 +140,10 @@ var (
 	}
 	// FarmsColumns holds the columns for the "farms" table.
 	FarmsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "rices", Type: field.TypeBytes},
+		{Name: "year", Type: field.TypeInt8},
+		{Name: "month", Type: field.TypeInt8},
 		{Name: "user_farm", Type: field.TypeUUID, Unique: true},
 	}
 	// FarmsTable holds the schema information for the "farms" table.
@@ -150,7 +154,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "farms_users_farm",
-				Columns:    []*schema.Column{FarmsColumns[1]},
+				Columns:    []*schema.Column{FarmsColumns[4]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -243,27 +247,6 @@ var (
 		Columns:    RepositoriesColumns,
 		PrimaryKey: []*schema.Column{RepositoriesColumns[0]},
 	}
-	// RiceColumns holds the columns for the "rice" table.
-	RiceColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
-		{Name: "grade", Type: field.TypeInt},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "farm_rices", Type: field.TypeInt},
-	}
-	// RiceTable holds the schema information for the "rice" table.
-	RiceTable = &schema.Table{
-		Name:       "rice",
-		Columns:    RiceColumns,
-		PrimaryKey: []*schema.Column{RiceColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "rice_farms_rices",
-				Columns:    []*schema.Column{RiceColumns[3]},
-				RefColumns: []*schema.Column{FarmsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-	}
 	// RootCommunitiesColumns holds the columns for the "root_communities" table.
 	RootCommunitiesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -334,7 +317,6 @@ var (
 		FeedbacksTable,
 		PostsTable,
 		RepositoriesTable,
-		RiceTable,
 		RootCommunitiesTable,
 		SubCommunitiesTable,
 		UsersTable,
@@ -357,6 +339,5 @@ func init() {
 	FeedbacksTable.ForeignKeys[3].RefTable = UsersTable
 	PostsTable.ForeignKeys[0].RefTable = SubCommunitiesTable
 	PostsTable.ForeignKeys[1].RefTable = UsersTable
-	RiceTable.ForeignKeys[0].RefTable = FarmsTable
 	SubCommunitiesTable.ForeignKeys[0].RefTable = RootCommunitiesTable
 }

@@ -20,7 +20,6 @@ import (
 	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
-	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -92,7 +91,6 @@ func checkColumn(t, c string) error {
 			feedback.Table:      feedback.ValidColumn,
 			post.Table:          post.ValidColumn,
 			repository.Table:    repository.ValidColumn,
-			rice.Table:          rice.ValidColumn,
 			rootcommunity.Table: rootcommunity.ValidColumn,
 			subcommunity.Table:  subcommunity.ValidColumn,
 			user.Table:          user.ValidColumn,

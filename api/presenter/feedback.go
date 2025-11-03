@@ -6,20 +6,20 @@ import (
 )
 
 type Feedback struct {
-	ID        entity.ID `json:"id"`
-	Content   string    `json:"content"`
-	Author    User      `json:"author"`
-	Mention   *User     `json:"mention"`
-	Parent    *Feedback `json:"parent"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        entity.ID  `json:"id"`
+	Content   string     `json:"content"`
+	Author    User       `json:"author"`
+	Mention   *User      `json:"mention"`
+	Parent    *entity.ID `json:"parent"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 }
 
 func ToFeedbackResponse(f *entity.Feedback) *Feedback {
 
-	var parent *Feedback
+	var parent *entity.ID
 	if f.Edges.Parent != nil {
-		parent = ToFeedbackResponse(&entity.Feedback{Feedback: *f.Edges.Parent})
+		parent = &ToFeedbackResponse(&entity.Feedback{Feedback: *f.Edges.Parent}).ID
 	} else {
 		parent = nil
 	}

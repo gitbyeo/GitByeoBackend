@@ -15,7 +15,7 @@ type CommitFile struct {
 // Fields of the CommitFile.
 func (CommitFile) Fields() []ent.Field {
 	return []ent.Field{
-		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
+		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable().StorageKey("id"),
 		field.String("filename").NotEmpty(),
 		field.String("status").NotEmpty(),
 		field.Int("addition").NonNegative(),

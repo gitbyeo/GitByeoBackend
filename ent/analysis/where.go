@@ -91,6 +91,11 @@ func IsPublic(v bool) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldIsPublic, v))
 }
 
+// IsAnalyzed applies equality check predicate on the "is_analyzed" field. It's identical to IsAnalyzedEQ.
+func IsAnalyzed(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldIsAnalyzed, v))
+}
+
 // GithubCreatedAt applies equality check predicate on the "github_created_at" field. It's identical to GithubCreatedAtEQ.
 func GithubCreatedAt(v time.Time) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldGithubCreatedAt, v))
@@ -449,6 +454,16 @@ func IsPublicEQ(v bool) predicate.Analysis {
 // IsPublicNEQ applies the NEQ predicate on the "is_public" field.
 func IsPublicNEQ(v bool) predicate.Analysis {
 	return predicate.Analysis(sql.FieldNEQ(FieldIsPublic, v))
+}
+
+// IsAnalyzedEQ applies the EQ predicate on the "is_analyzed" field.
+func IsAnalyzedEQ(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldIsAnalyzed, v))
+}
+
+// IsAnalyzedNEQ applies the NEQ predicate on the "is_analyzed" field.
+func IsAnalyzedNEQ(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldIsAnalyzed, v))
 }
 
 // GithubCreatedAtEQ applies the EQ predicate on the "github_created_at" field.

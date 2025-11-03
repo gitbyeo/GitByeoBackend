@@ -7,12 +7,12 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/farm"
-	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -22,6 +22,38 @@ type FarmCreate struct {
 	mutation *FarmMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
+}
+
+// SetRices sets the "rices" field.
+func (_c *FarmCreate) SetRices(v []byte) *FarmCreate {
+	_c.mutation.SetRices(v)
+	return _c
+}
+
+// SetYear sets the "year" field.
+func (_c *FarmCreate) SetYear(v int8) *FarmCreate {
+	_c.mutation.SetYear(v)
+	return _c
+}
+
+// SetMonth sets the "month" field.
+func (_c *FarmCreate) SetMonth(v int8) *FarmCreate {
+	_c.mutation.SetMonth(v)
+	return _c
+}
+
+// SetID sets the "id" field.
+func (_c *FarmCreate) SetID(v uuid.UUID) *FarmCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
+// SetNillableID sets the "id" field if the given value is not nil.
+func (_c *FarmCreate) SetNillableID(v *uuid.UUID) *FarmCreate {
+	if v != nil {
+		_c.SetID(*v)
+	}
+	return _c
 }
 
 // SetUserID sets the "user" edge to the User entity by ID.
@@ -35,21 +67,6 @@ func (_c *FarmCreate) SetUser(v *User) *FarmCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// AddRiceIDs adds the "rices" edge to the Rice entity by IDs.
-func (_c *FarmCreate) AddRiceIDs(ids ...uuid.UUID) *FarmCreate {
-	_c.mutation.AddRiceIDs(ids...)
-	return _c
-}
-
-// AddRices adds the "rices" edges to the Rice entity.
-func (_c *FarmCreate) AddRices(v ...*Rice) *FarmCreate {
-	ids := make([]uuid.UUID, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddRiceIDs(ids...)
-}
-
 // Mutation returns the FarmMutation object of the builder.
 func (_c *FarmCreate) Mutation() *FarmMutation {
 	return _c.mutation
@@ -57,6 +74,7 @@ func (_c *FarmCreate) Mutation() *FarmMutation {
 
 // Save creates the Farm in the database.
 func (_c *FarmCreate) Save(ctx context.Context) (*Farm, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -82,8 +100,44 @@ func (_c *FarmCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *FarmCreate) defaults() {
+	if _, ok := _c.mutation.Rices(); !ok {
+		v := farm.DefaultRices
+		_c.mutation.SetRices(v)
+	}
+	if _, ok := _c.mutation.ID(); !ok {
+		v := farm.DefaultID()
+		_c.mutation.SetID(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *FarmCreate) check() error {
+	if _, ok := _c.mutation.Rices(); !ok {
+		return &ValidationError{Name: "rices", err: errors.New(`ent: missing required field "Farm.rices"`)}
+	}
+	if v, ok := _c.mutation.Rices(); ok {
+		if err := farm.RicesValidator(v); err != nil {
+			return &ValidationError{Name: "rices", err: fmt.Errorf(`ent: validator failed for field "Farm.rices": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Year(); !ok {
+		return &ValidationError{Name: "year", err: errors.New(`ent: missing required field "Farm.year"`)}
+	}
+	if v, ok := _c.mutation.Year(); ok {
+		if err := farm.YearValidator(v); err != nil {
+			return &ValidationError{Name: "year", err: fmt.Errorf(`ent: validator failed for field "Farm.year": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Month(); !ok {
+		return &ValidationError{Name: "month", err: errors.New(`ent: missing required field "Farm.month"`)}
+	}
+	if v, ok := _c.mutation.Month(); ok {
+		if err := farm.MonthValidator(v); err != nil {
+			return &ValidationError{Name: "month", err: fmt.Errorf(`ent: validator failed for field "Farm.month": %w`, err)}
+		}
+	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "Farm.user"`)}
 	}
@@ -101,8 +155,13 @@ func (_c *FarmCreate) sqlSave(ctx context.Context) (*Farm, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	if _spec.ID.Value != nil {
+		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
+			_node.ID = *id
+		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
+			return nil, err
+		}
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -111,9 +170,25 @@ func (_c *FarmCreate) sqlSave(ctx context.Context) (*Farm, error) {
 func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Farm{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(farm.Table, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(farm.Table, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = &id
+	}
+	if value, ok := _c.mutation.Rices(); ok {
+		_spec.SetField(farm.FieldRices, field.TypeBytes, value)
+		_node.Rices = value
+	}
+	if value, ok := _c.mutation.Year(); ok {
+		_spec.SetField(farm.FieldYear, field.TypeInt8, value)
+		_node.Year = value
+	}
+	if value, ok := _c.mutation.Month(); ok {
+		_spec.SetField(farm.FieldMonth, field.TypeInt8, value)
+		_node.Month = value
+	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -131,22 +206,6 @@ func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 		_node.user_farm = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.RicesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   farm.RicesTable,
-			Columns: []string{farm.RicesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(rice.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	return _node, _spec
 }
 
@@ -154,11 +213,17 @@ func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Farm.Create().
+//		SetRices(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
 //			sql.ResolveWithNewValues(),
 //		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.FarmUpsert) {
+//			SetRices(v+v).
+//		}).
 //		Exec(ctx)
 func (_c *FarmCreate) OnConflict(opts ...sql.ConflictOption) *FarmUpsertOne {
 	_c.conflict = opts
@@ -193,16 +258,72 @@ type (
 	}
 )
 
-// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// SetRices sets the "rices" field.
+func (u *FarmUpsert) SetRices(v []byte) *FarmUpsert {
+	u.Set(farm.FieldRices, v)
+	return u
+}
+
+// UpdateRices sets the "rices" field to the value that was provided on create.
+func (u *FarmUpsert) UpdateRices() *FarmUpsert {
+	u.SetExcluded(farm.FieldRices)
+	return u
+}
+
+// SetYear sets the "year" field.
+func (u *FarmUpsert) SetYear(v int8) *FarmUpsert {
+	u.Set(farm.FieldYear, v)
+	return u
+}
+
+// UpdateYear sets the "year" field to the value that was provided on create.
+func (u *FarmUpsert) UpdateYear() *FarmUpsert {
+	u.SetExcluded(farm.FieldYear)
+	return u
+}
+
+// AddYear adds v to the "year" field.
+func (u *FarmUpsert) AddYear(v int8) *FarmUpsert {
+	u.Add(farm.FieldYear, v)
+	return u
+}
+
+// SetMonth sets the "month" field.
+func (u *FarmUpsert) SetMonth(v int8) *FarmUpsert {
+	u.Set(farm.FieldMonth, v)
+	return u
+}
+
+// UpdateMonth sets the "month" field to the value that was provided on create.
+func (u *FarmUpsert) UpdateMonth() *FarmUpsert {
+	u.SetExcluded(farm.FieldMonth)
+	return u
+}
+
+// AddMonth adds v to the "month" field.
+func (u *FarmUpsert) AddMonth(v int8) *FarmUpsert {
+	u.Add(farm.FieldMonth, v)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
 //	client.Farm.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(farm.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *FarmUpsertOne) UpdateNewValues() *FarmUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(farm.FieldID)
+		}
+	}))
 	return u
 }
 
@@ -233,6 +354,62 @@ func (u *FarmUpsertOne) Update(set func(*FarmUpsert)) *FarmUpsertOne {
 	return u
 }
 
+// SetRices sets the "rices" field.
+func (u *FarmUpsertOne) SetRices(v []byte) *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetRices(v)
+	})
+}
+
+// UpdateRices sets the "rices" field to the value that was provided on create.
+func (u *FarmUpsertOne) UpdateRices() *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateRices()
+	})
+}
+
+// SetYear sets the "year" field.
+func (u *FarmUpsertOne) SetYear(v int8) *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetYear(v)
+	})
+}
+
+// AddYear adds v to the "year" field.
+func (u *FarmUpsertOne) AddYear(v int8) *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.AddYear(v)
+	})
+}
+
+// UpdateYear sets the "year" field to the value that was provided on create.
+func (u *FarmUpsertOne) UpdateYear() *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateYear()
+	})
+}
+
+// SetMonth sets the "month" field.
+func (u *FarmUpsertOne) SetMonth(v int8) *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetMonth(v)
+	})
+}
+
+// AddMonth adds v to the "month" field.
+func (u *FarmUpsertOne) AddMonth(v int8) *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.AddMonth(v)
+	})
+}
+
+// UpdateMonth sets the "month" field to the value that was provided on create.
+func (u *FarmUpsertOne) UpdateMonth() *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateMonth()
+	})
+}
+
 // Exec executes the query.
 func (u *FarmUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -249,7 +426,12 @@ func (u *FarmUpsertOne) ExecX(ctx context.Context) {
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *FarmUpsertOne) ID(ctx context.Context) (id int, err error) {
+func (u *FarmUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: FarmUpsertOne.ID is not supported by MySQL driver. Use FarmUpsertOne.Exec instead")
+	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -258,7 +440,7 @@ func (u *FarmUpsertOne) ID(ctx context.Context) (id int, err error) {
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *FarmUpsertOne) IDX(ctx context.Context) int {
+func (u *FarmUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -285,6 +467,7 @@ func (_c *FarmCreateBulk) Save(ctx context.Context) ([]*Farm, error) {
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*FarmMutation)
 				if !ok {
@@ -312,10 +495,6 @@ func (_c *FarmCreateBulk) Save(ctx context.Context) ([]*Farm, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
-					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
-				}
 				mutation.done = true
 				return nodes[i], nil
 			})
@@ -364,6 +543,11 @@ func (_c *FarmCreateBulk) ExecX(ctx context.Context) {
 //			// the was proposed for insertion.
 //			sql.ResolveWithNewValues(),
 //		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.FarmUpsert) {
+//			SetRices(v+v).
+//		}).
 //		Exec(ctx)
 func (_c *FarmCreateBulk) OnConflict(opts ...sql.ConflictOption) *FarmUpsertBulk {
 	_c.conflict = opts
@@ -397,10 +581,20 @@ type FarmUpsertBulk struct {
 //	client.Farm.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(farm.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *FarmUpsertBulk) UpdateNewValues() *FarmUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(farm.FieldID)
+			}
+		}
+	}))
 	return u
 }
 
@@ -429,6 +623,62 @@ func (u *FarmUpsertBulk) Update(set func(*FarmUpsert)) *FarmUpsertBulk {
 		set(&FarmUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetRices sets the "rices" field.
+func (u *FarmUpsertBulk) SetRices(v []byte) *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetRices(v)
+	})
+}
+
+// UpdateRices sets the "rices" field to the value that was provided on create.
+func (u *FarmUpsertBulk) UpdateRices() *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateRices()
+	})
+}
+
+// SetYear sets the "year" field.
+func (u *FarmUpsertBulk) SetYear(v int8) *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetYear(v)
+	})
+}
+
+// AddYear adds v to the "year" field.
+func (u *FarmUpsertBulk) AddYear(v int8) *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.AddYear(v)
+	})
+}
+
+// UpdateYear sets the "year" field to the value that was provided on create.
+func (u *FarmUpsertBulk) UpdateYear() *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateYear()
+	})
+}
+
+// SetMonth sets the "month" field.
+func (u *FarmUpsertBulk) SetMonth(v int8) *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetMonth(v)
+	})
+}
+
+// AddMonth adds v to the "month" field.
+func (u *FarmUpsertBulk) AddMonth(v int8) *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.AddMonth(v)
+	})
+}
+
+// UpdateMonth sets the "month" field to the value that was provided on create.
+func (u *FarmUpsertBulk) UpdateMonth() *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateMonth()
+	})
 }
 
 // Exec executes the query.

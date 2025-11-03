@@ -5,6 +5,7 @@ package farm
 import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 )
 
 const (
@@ -12,10 +13,14 @@ const (
 	Label = "farm"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldRices holds the string denoting the rices field in the database.
+	FieldRices = "rices"
+	// FieldYear holds the string denoting the year field in the database.
+	FieldYear = "year"
+	// FieldMonth holds the string denoting the month field in the database.
+	FieldMonth = "month"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
-	// EdgeRices holds the string denoting the rices edge name in mutations.
-	EdgeRices = "rices"
 	// Table holds the table name of the farm in the database.
 	Table = "farms"
 	// UserTable is the table that holds the user relation/edge.
@@ -25,18 +30,14 @@ const (
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_farm"
-	// RicesTable is the table that holds the rices relation/edge.
-	RicesTable = "rice"
-	// RicesInverseTable is the table name for the Rice entity.
-	// It exists in this package in order to avoid circular dependency with the "rice" package.
-	RicesInverseTable = "rice"
-	// RicesColumn is the table column denoting the rices relation/edge.
-	RicesColumn = "farm_rices"
 )
 
 // Columns holds all SQL columns for farm fields.
 var Columns = []string{
 	FieldID,
+	FieldRices,
+	FieldYear,
+	FieldMonth,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "farms"
@@ -60,6 +61,19 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+var (
+	// DefaultRices holds the default value on creation for the "rices" field.
+	DefaultRices []byte
+	// RicesValidator is a validator for the "rices" field. It is called by the builders before save.
+	RicesValidator func([]byte) error
+	// YearValidator is a validator for the "year" field. It is called by the builders before save.
+	YearValidator func(int8) error
+	// MonthValidator is a validator for the "month" field. It is called by the builders before save.
+	MonthValidator func(int8) error
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
+)
+
 // OrderOption defines the ordering options for the Farm queries.
 type OrderOption func(*sql.Selector)
 
@@ -68,24 +82,20 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
+// ByYear orders the results by the year field.
+func ByYear(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldYear, opts...).ToFunc()
+}
+
+// ByMonth orders the results by the month field.
+func ByMonth(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMonth, opts...).ToFunc()
+}
+
 // ByUserField orders the results by user field.
 func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByRicesCount orders the results by rices count.
-func ByRicesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newRicesStep(), opts...)
-	}
-}
-
-// ByRices orders the results by rices terms.
-func ByRices(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newRicesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 func newUserStep() *sqlgraph.Step {
@@ -93,12 +103,5 @@ func newUserStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(UserInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, true, UserTable, UserColumn),
-	)
-}
-func newRicesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(RicesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, RicesTable, RicesColumn),
 	)
 }

@@ -2,21 +2,21 @@ package jobs
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/janghanul090801/GitByeo/usecase/github"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
 )
 
-func LoadEventsFromGithub(ctx context.Context, eventService event.UseCase, userService user.UseCase) {
+func LoadEventsFromGithub(ctx context.Context, githubService github.UseCase, userService user.UseCase) {
 	users, _ := userService.List(ctx)
-	for _, user := range users {
-		err := eventService.LoadFromGithub(ctx, user)
+	for _, u := range users {
+		err := githubService.LoadFromGithub(ctx, u)
 		if err != nil {
 			log.Printf("Failed to load events: %v", err)
 		}
 	}
 
-	err := eventService.SaveCommitDetail(ctx)
+	err := githubService.SaveCommitDetail(ctx)
 	if err != nil {
 		log.Printf("Failed to save commit: %v", err)
 	}

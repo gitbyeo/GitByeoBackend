@@ -16,7 +16,7 @@ type Analysis struct {
 // Fields of the Analysis.
 func (Analysis) Fields() []ent.Field {
 	return []ent.Field{
-		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
+		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable().StorageKey("id"),
 		field.String("context").NotEmpty(), // ai 설명
 		field.String("commit_message"),
 		field.String("repository_name").NotEmpty(),
@@ -24,6 +24,7 @@ func (Analysis) Fields() []ent.Field {
 		field.Int("additions").NonNegative(),
 		field.Int("deletions").NonNegative(),
 		field.Bool("is_public").Default(true),
+		field.Bool("is_analyzed").Default(false),
 		field.Time("github_created_at"),
 		field.Time("created_at").Default(time.Now).StorageKey("created_at"),
 	}

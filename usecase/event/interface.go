@@ -31,6 +31,4 @@ type UseCase interface {
 	GetCommitsByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Event, error)
 	List(ctx context.Context) ([]*entity.Event, error)
 	ListUserEvents(ctx context.Context, userID *entity.ID) ([]*entity.Event, error)
-	LoadFromGithub(ctx context.Context, user *entity.User) error
-	SaveCommitDetail(ctx context.Context) error
 }

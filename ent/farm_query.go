@@ -4,7 +4,6 @@ package ent
 
 import (
 	"context"
-	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -15,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -27,7 +25,6 @@ type FarmQuery struct {
 	inters     []Interceptor
 	predicates []predicate.Farm
 	withUser   *UserQuery
-	withRices  *RiceQuery
 	withFKs    bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -87,28 +84,6 @@ func (_q *FarmQuery) QueryUser() *UserQuery {
 	return query
 }
 
-// QueryRices chains the current query on the "rices" edge.
-func (_q *FarmQuery) QueryRices() *RiceQuery {
-	query := (&RiceClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(farm.Table, farm.FieldID, selector),
-			sqlgraph.To(rice.Table, rice.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, farm.RicesTable, farm.RicesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // First returns the first Farm entity from the query.
 // Returns a *NotFoundError when no Farm was found.
 func (_q *FarmQuery) First(ctx context.Context) (*Farm, error) {
@@ -133,8 +108,8 @@ func (_q *FarmQuery) FirstX(ctx context.Context) *Farm {
 
 // FirstID returns the first Farm ID from the query.
 // Returns a *NotFoundError when no Farm ID was found.
-func (_q *FarmQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *FarmQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -146,7 +121,7 @@ func (_q *FarmQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *FarmQuery) FirstIDX(ctx context.Context) int {
+func (_q *FarmQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -184,8 +159,8 @@ func (_q *FarmQuery) OnlyX(ctx context.Context) *Farm {
 // OnlyID is like Only, but returns the only Farm ID in the query.
 // Returns a *NotSingularError when more than one Farm ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *FarmQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *FarmQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -201,7 +176,7 @@ func (_q *FarmQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *FarmQuery) OnlyIDX(ctx context.Context) int {
+func (_q *FarmQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -229,7 +204,7 @@ func (_q *FarmQuery) AllX(ctx context.Context) []*Farm {
 }
 
 // IDs executes the query and returns a list of Farm IDs.
-func (_q *FarmQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (_q *FarmQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -241,7 +216,7 @@ func (_q *FarmQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *FarmQuery) IDsX(ctx context.Context) []int {
+func (_q *FarmQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -302,7 +277,6 @@ func (_q *FarmQuery) Clone() *FarmQuery {
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Farm{}, _q.predicates...),
 		withUser:   _q.withUser.Clone(),
-		withRices:  _q.withRices.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -320,19 +294,20 @@ func (_q *FarmQuery) WithUser(opts ...func(*UserQuery)) *FarmQuery {
 	return _q
 }
 
-// WithRices tells the query-builder to eager-load the nodes that are connected to
-// the "rices" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *FarmQuery) WithRices(opts ...func(*RiceQuery)) *FarmQuery {
-	query := (&RiceClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withRices = query
-	return _q
-}
-
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
+//
+// Example:
+//
+//	var v []struct {
+//		Rices []byte `json:"rices,omitempty"`
+//		Count int `json:"count,omitempty"`
+//	}
+//
+//	client.Farm.Query().
+//		GroupBy(farm.FieldRices).
+//		Aggregate(ent.Count()).
+//		Scan(ctx, &v)
 func (_q *FarmQuery) GroupBy(field string, fields ...string) *FarmGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &FarmGroupBy{build: _q}
@@ -344,6 +319,16 @@ func (_q *FarmQuery) GroupBy(field string, fields ...string) *FarmGroupBy {
 
 // Select allows the selection one or more fields/columns for the given query,
 // instead of selecting all fields in the entity.
+//
+// Example:
+//
+//	var v []struct {
+//		Rices []byte `json:"rices,omitempty"`
+//	}
+//
+//	client.Farm.Query().
+//		Select(farm.FieldRices).
+//		Scan(ctx, &v)
 func (_q *FarmQuery) Select(fields ...string) *FarmSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &FarmSelect{FarmQuery: _q}
@@ -388,9 +373,8 @@ func (_q *FarmQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Farm, e
 		nodes       = []*Farm{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [1]bool{
 			_q.withUser != nil,
-			_q.withRices != nil,
 		}
 	)
 	if _q.withUser != nil {
@@ -420,13 +404,6 @@ func (_q *FarmQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Farm, e
 	if query := _q.withUser; query != nil {
 		if err := _q.loadUser(ctx, query, nodes, nil,
 			func(n *Farm, e *User) { n.Edges.User = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withRices; query != nil {
-		if err := _q.loadRices(ctx, query, nodes,
-			func(n *Farm) { n.Edges.Rices = []*Rice{} },
-			func(n *Farm, e *Rice) { n.Edges.Rices = append(n.Edges.Rices, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -465,37 +442,6 @@ func (_q *FarmQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Fa
 	}
 	return nil
 }
-func (_q *FarmQuery) loadRices(ctx context.Context, query *RiceQuery, nodes []*Farm, init func(*Farm), assign func(*Farm, *Rice)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int]*Farm)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	query.withFKs = true
-	query.Where(predicate.Rice(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(farm.RicesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.farm_rices
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "farm_rices" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "farm_rices" returned %v for node %v`, *fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 
 func (_q *FarmQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -507,7 +453,7 @@ func (_q *FarmQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *FarmQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

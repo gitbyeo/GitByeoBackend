@@ -30,9 +30,6 @@ type Post func(*sql.Selector)
 // Repository is the predicate function for repository builders.
 type Repository func(*sql.Selector)
 
-// Rice is the predicate function for rice builders.
-type Rice func(*sql.Selector)
-
 // RootCommunity is the predicate function for rootcommunity builders.
 type RootCommunity func(*sql.Selector)
 

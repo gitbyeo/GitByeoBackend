@@ -28,8 +28,6 @@ type Tx struct {
 	Post *PostClient
 	// Repository is the client for interacting with the Repository builders.
 	Repository *RepositoryClient
-	// Rice is the client for interacting with the Rice builders.
-	Rice *RiceClient
 	// RootCommunity is the client for interacting with the RootCommunity builders.
 	RootCommunity *RootCommunityClient
 	// SubCommunity is the client for interacting with the SubCommunity builders.
@@ -175,7 +173,6 @@ func (tx *Tx) init() {
 	tx.Feedback = NewFeedbackClient(tx.config)
 	tx.Post = NewPostClient(tx.config)
 	tx.Repository = NewRepositoryClient(tx.config)
-	tx.Rice = NewRiceClient(tx.config)
 	tx.RootCommunity = NewRootCommunityClient(tx.config)
 	tx.SubCommunity = NewSubCommunityClient(tx.config)
 	tx.User = NewUserClient(tx.config)

@@ -5,52 +5,188 @@ package farm
 import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int) predicate.Farm {
+func ID(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.Farm {
+func IDEQ(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.Farm {
+func IDNEQ(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.Farm {
+func IDIn(ids ...uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.Farm {
+func IDNotIn(ids ...uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.Farm {
+func IDGT(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.Farm {
+func IDGTE(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.Farm {
+func IDLT(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.Farm {
+func IDLTE(id uuid.UUID) predicate.Farm {
 	return predicate.Farm(sql.FieldLTE(FieldID, id))
+}
+
+// Rices applies equality check predicate on the "rices" field. It's identical to RicesEQ.
+func Rices(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldRices, v))
+}
+
+// Year applies equality check predicate on the "year" field. It's identical to YearEQ.
+func Year(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldYear, v))
+}
+
+// Month applies equality check predicate on the "month" field. It's identical to MonthEQ.
+func Month(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldMonth, v))
+}
+
+// RicesEQ applies the EQ predicate on the "rices" field.
+func RicesEQ(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldRices, v))
+}
+
+// RicesNEQ applies the NEQ predicate on the "rices" field.
+func RicesNEQ(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldNEQ(FieldRices, v))
+}
+
+// RicesIn applies the In predicate on the "rices" field.
+func RicesIn(vs ...[]byte) predicate.Farm {
+	return predicate.Farm(sql.FieldIn(FieldRices, vs...))
+}
+
+// RicesNotIn applies the NotIn predicate on the "rices" field.
+func RicesNotIn(vs ...[]byte) predicate.Farm {
+	return predicate.Farm(sql.FieldNotIn(FieldRices, vs...))
+}
+
+// RicesGT applies the GT predicate on the "rices" field.
+func RicesGT(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldGT(FieldRices, v))
+}
+
+// RicesGTE applies the GTE predicate on the "rices" field.
+func RicesGTE(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldGTE(FieldRices, v))
+}
+
+// RicesLT applies the LT predicate on the "rices" field.
+func RicesLT(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldLT(FieldRices, v))
+}
+
+// RicesLTE applies the LTE predicate on the "rices" field.
+func RicesLTE(v []byte) predicate.Farm {
+	return predicate.Farm(sql.FieldLTE(FieldRices, v))
+}
+
+// YearEQ applies the EQ predicate on the "year" field.
+func YearEQ(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldYear, v))
+}
+
+// YearNEQ applies the NEQ predicate on the "year" field.
+func YearNEQ(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldNEQ(FieldYear, v))
+}
+
+// YearIn applies the In predicate on the "year" field.
+func YearIn(vs ...int8) predicate.Farm {
+	return predicate.Farm(sql.FieldIn(FieldYear, vs...))
+}
+
+// YearNotIn applies the NotIn predicate on the "year" field.
+func YearNotIn(vs ...int8) predicate.Farm {
+	return predicate.Farm(sql.FieldNotIn(FieldYear, vs...))
+}
+
+// YearGT applies the GT predicate on the "year" field.
+func YearGT(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldGT(FieldYear, v))
+}
+
+// YearGTE applies the GTE predicate on the "year" field.
+func YearGTE(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldGTE(FieldYear, v))
+}
+
+// YearLT applies the LT predicate on the "year" field.
+func YearLT(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldLT(FieldYear, v))
+}
+
+// YearLTE applies the LTE predicate on the "year" field.
+func YearLTE(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldLTE(FieldYear, v))
+}
+
+// MonthEQ applies the EQ predicate on the "month" field.
+func MonthEQ(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldMonth, v))
+}
+
+// MonthNEQ applies the NEQ predicate on the "month" field.
+func MonthNEQ(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldNEQ(FieldMonth, v))
+}
+
+// MonthIn applies the In predicate on the "month" field.
+func MonthIn(vs ...int8) predicate.Farm {
+	return predicate.Farm(sql.FieldIn(FieldMonth, vs...))
+}
+
+// MonthNotIn applies the NotIn predicate on the "month" field.
+func MonthNotIn(vs ...int8) predicate.Farm {
+	return predicate.Farm(sql.FieldNotIn(FieldMonth, vs...))
+}
+
+// MonthGT applies the GT predicate on the "month" field.
+func MonthGT(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldGT(FieldMonth, v))
+}
+
+// MonthGTE applies the GTE predicate on the "month" field.
+func MonthGTE(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldGTE(FieldMonth, v))
+}
+
+// MonthLT applies the LT predicate on the "month" field.
+func MonthLT(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldLT(FieldMonth, v))
+}
+
+// MonthLTE applies the LTE predicate on the "month" field.
+func MonthLTE(v int8) predicate.Farm {
+	return predicate.Farm(sql.FieldLTE(FieldMonth, v))
 }
 
 // HasUser applies the HasEdge predicate on the "user" edge.
@@ -68,29 +204,6 @@ func HasUser() predicate.Farm {
 func HasUserWith(preds ...predicate.User) predicate.Farm {
 	return predicate.Farm(func(s *sql.Selector) {
 		step := newUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasRices applies the HasEdge predicate on the "rices" edge.
-func HasRices() predicate.Farm {
-	return predicate.Farm(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, RicesTable, RicesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasRicesWith applies the HasEdge predicate on the "rices" edge with a given conditions (other predicates).
-func HasRicesWith(preds ...predicate.Rice) predicate.Farm {
-	return predicate.Farm(func(s *sql.Selector) {
-		step := newRicesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

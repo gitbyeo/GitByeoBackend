@@ -29,6 +29,8 @@ const (
 	FieldDeletions = "deletions"
 	// FieldIsPublic holds the string denoting the is_public field in the database.
 	FieldIsPublic = "is_public"
+	// FieldIsAnalyzed holds the string denoting the is_analyzed field in the database.
+	FieldIsAnalyzed = "is_analyzed"
 	// FieldGithubCreatedAt holds the string denoting the github_created_at field in the database.
 	FieldGithubCreatedAt = "github_created_at"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -83,6 +85,7 @@ var Columns = []string{
 	FieldAdditions,
 	FieldDeletions,
 	FieldIsPublic,
+	FieldIsAnalyzed,
 	FieldGithubCreatedAt,
 	FieldCreatedAt,
 }
@@ -121,6 +124,8 @@ var (
 	DeletionsValidator func(int) error
 	// DefaultIsPublic holds the default value on creation for the "is_public" field.
 	DefaultIsPublic bool
+	// DefaultIsAnalyzed holds the default value on creation for the "is_analyzed" field.
+	DefaultIsAnalyzed bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
@@ -168,6 +173,11 @@ func ByDeletions(opts ...sql.OrderTermOption) OrderOption {
 // ByIsPublic orders the results by the is_public field.
 func ByIsPublic(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIsPublic, opts...).ToFunc()
+}
+
+// ByIsAnalyzed orders the results by the is_analyzed field.
+func ByIsAnalyzed(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsAnalyzed, opts...).ToFunc()
 }
 
 // ByGithubCreatedAt orders the results by the github_created_at field.

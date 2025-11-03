@@ -16,7 +16,7 @@ type Answer struct {
 // Fields of the Answer.
 func (Answer) Fields() []ent.Field {
 	return []ent.Field{
-		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
+		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable().StorageKey("id"),
 		field.String("context").NotEmpty(),
 		field.Int("depth").Default(0).Min(0).Max(1),
 		field.Bool("is_selected").Default(false),

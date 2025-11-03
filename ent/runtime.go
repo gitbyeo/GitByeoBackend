@@ -10,10 +10,10 @@ import (
 	"github.com/janghanul090801/GitByeo/ent/answer"
 	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
+	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/feedback"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
-	"github.com/janghanul090801/GitByeo/ent/rice"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/schema"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
@@ -50,8 +50,12 @@ func init() {
 	analysisDescIsPublic := analysisFields[7].Descriptor()
 	// analysis.DefaultIsPublic holds the default value on creation for the is_public field.
 	analysis.DefaultIsPublic = analysisDescIsPublic.Default.(bool)
+	// analysisDescIsAnalyzed is the schema descriptor for is_analyzed field.
+	analysisDescIsAnalyzed := analysisFields[8].Descriptor()
+	// analysis.DefaultIsAnalyzed holds the default value on creation for the is_analyzed field.
+	analysis.DefaultIsAnalyzed = analysisDescIsAnalyzed.Default.(bool)
 	// analysisDescCreatedAt is the schema descriptor for created_at field.
-	analysisDescCreatedAt := analysisFields[9].Descriptor()
+	analysisDescCreatedAt := analysisFields[10].Descriptor()
 	// analysis.DefaultCreatedAt holds the default value on creation for the created_at field.
 	analysis.DefaultCreatedAt = analysisDescCreatedAt.Default.(func() time.Time)
 	// analysisDescID is the schema descriptor for id field.
@@ -142,6 +146,26 @@ func init() {
 	eventDescID := eventFields[0].Descriptor()
 	// event.DefaultID holds the default value on creation for the id field.
 	event.DefaultID = eventDescID.Default.(func() uuid.UUID)
+	farmFields := schema.Farm{}.Fields()
+	_ = farmFields
+	// farmDescRices is the schema descriptor for rices field.
+	farmDescRices := farmFields[1].Descriptor()
+	// farm.DefaultRices holds the default value on creation for the rices field.
+	farm.DefaultRices = farmDescRices.Default.([]byte)
+	// farm.RicesValidator is a validator for the "rices" field. It is called by the builders before save.
+	farm.RicesValidator = farmDescRices.Validators[0].(func([]byte) error)
+	// farmDescYear is the schema descriptor for year field.
+	farmDescYear := farmFields[2].Descriptor()
+	// farm.YearValidator is a validator for the "year" field. It is called by the builders before save.
+	farm.YearValidator = farmDescYear.Validators[0].(func(int8) error)
+	// farmDescMonth is the schema descriptor for month field.
+	farmDescMonth := farmFields[3].Descriptor()
+	// farm.MonthValidator is a validator for the "month" field. It is called by the builders before save.
+	farm.MonthValidator = farmDescMonth.Validators[0].(func(int8) error)
+	// farmDescID is the schema descriptor for id field.
+	farmDescID := farmFields[0].Descriptor()
+	// farm.DefaultID holds the default value on creation for the id field.
+	farm.DefaultID = farmDescID.Default.(func() uuid.UUID)
 	feedbackFields := schema.Feedback{}.Fields()
 	_ = feedbackFields
 	// feedbackDescContent is the schema descriptor for content field.
@@ -202,34 +226,6 @@ func init() {
 	repositoryDescID := repositoryFields[0].Descriptor()
 	// repository.DefaultID holds the default value on creation for the id field.
 	repository.DefaultID = repositoryDescID.Default.(func() uuid.UUID)
-	riceFields := schema.Rice{}.Fields()
-	_ = riceFields
-	// riceDescGrade is the schema descriptor for grade field.
-	riceDescGrade := riceFields[1].Descriptor()
-	// rice.GradeValidator is a validator for the "grade" field. It is called by the builders before save.
-	rice.GradeValidator = func() func(int) error {
-		validators := riceDescGrade.Validators
-		fns := [...]func(int) error{
-			validators[0].(func(int) error),
-			validators[1].(func(int) error),
-		}
-		return func(grade int) error {
-			for _, fn := range fns {
-				if err := fn(grade); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// riceDescCreatedAt is the schema descriptor for created_at field.
-	riceDescCreatedAt := riceFields[2].Descriptor()
-	// rice.DefaultCreatedAt holds the default value on creation for the created_at field.
-	rice.DefaultCreatedAt = riceDescCreatedAt.Default.(func() time.Time)
-	// riceDescID is the schema descriptor for id field.
-	riceDescID := riceFields[0].Descriptor()
-	// rice.DefaultID holds the default value on creation for the id field.
-	rice.DefaultID = riceDescID.Default.(func() uuid.UUID)
 	rootcommunityFields := schema.RootCommunity{}.Fields()
 	_ = rootcommunityFields
 	// rootcommunityDescLanguage is the schema descriptor for language field.

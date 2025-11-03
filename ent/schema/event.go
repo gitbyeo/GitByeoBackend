@@ -16,7 +16,7 @@ type Event struct {
 // Fields of the Event.
 func (Event) Fields() []ent.Field {
 	return []ent.Field{
-		field.UUID("id", uuid.UUID{}).Default(uuid.New).StorageKey("id"),
+		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable().StorageKey("id"),
 		field.String("event_id").Unique(),
 		field.String("type").NotEmpty(),
 		field.JSON("payload", map[string]any{}),

@@ -105,18 +105,6 @@ func (f RepositoryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RepositoryMutation", m)
 }
 
-// The RiceFunc type is an adapter to allow the use of ordinary
-// function as Rice mutator.
-type RiceFunc func(context.Context, *ent.RiceMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f RiceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.RiceMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RiceMutation", m)
-}
-
 // The RootCommunityFunc type is an adapter to allow the use of ordinary
 // function as RootCommunity mutator.
 type RootCommunityFunc func(context.Context, *ent.RootCommunityMutation) (ent.Value, error)

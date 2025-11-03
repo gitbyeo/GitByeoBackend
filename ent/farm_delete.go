@@ -40,7 +40,7 @@ func (_d *FarmDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *FarmDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(farm.Table, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewDeleteSpec(farm.Table, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
