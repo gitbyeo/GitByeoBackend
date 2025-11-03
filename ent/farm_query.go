@@ -108,8 +108,8 @@ func (_q *FarmQuery) FirstX(ctx context.Context) *Farm {
 
 // FirstID returns the first Farm ID from the query.
 // Returns a *NotFoundError when no Farm ID was found.
-func (_q *FarmQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *FarmQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -121,7 +121,7 @@ func (_q *FarmQuery) FirstID(ctx context.Context) (id int, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *FarmQuery) FirstIDX(ctx context.Context) int {
+func (_q *FarmQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -159,8 +159,8 @@ func (_q *FarmQuery) OnlyX(ctx context.Context) *Farm {
 // OnlyID is like Only, but returns the only Farm ID in the query.
 // Returns a *NotSingularError when more than one Farm ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *FarmQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *FarmQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -176,7 +176,7 @@ func (_q *FarmQuery) OnlyID(ctx context.Context) (id int, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *FarmQuery) OnlyIDX(ctx context.Context) int {
+func (_q *FarmQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -204,7 +204,7 @@ func (_q *FarmQuery) AllX(ctx context.Context) []*Farm {
 }
 
 // IDs executes the query and returns a list of Farm IDs.
-func (_q *FarmQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (_q *FarmQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -216,7 +216,7 @@ func (_q *FarmQuery) IDs(ctx context.Context) (ids []int, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *FarmQuery) IDsX(ctx context.Context) []int {
+func (_q *FarmQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -296,6 +296,18 @@ func (_q *FarmQuery) WithUser(opts ...func(*UserQuery)) *FarmQuery {
 
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
+//
+// Example:
+//
+//	var v []struct {
+//		Rices []byte `json:"rices,omitempty"`
+//		Count int `json:"count,omitempty"`
+//	}
+//
+//	client.Farm.Query().
+//		GroupBy(farm.FieldRices).
+//		Aggregate(ent.Count()).
+//		Scan(ctx, &v)
 func (_q *FarmQuery) GroupBy(field string, fields ...string) *FarmGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &FarmGroupBy{build: _q}
@@ -307,6 +319,16 @@ func (_q *FarmQuery) GroupBy(field string, fields ...string) *FarmGroupBy {
 
 // Select allows the selection one or more fields/columns for the given query,
 // instead of selecting all fields in the entity.
+//
+// Example:
+//
+//	var v []struct {
+//		Rices []byte `json:"rices,omitempty"`
+//	}
+//
+//	client.Farm.Query().
+//		Select(farm.FieldRices).
+//		Scan(ctx, &v)
 func (_q *FarmQuery) Select(fields ...string) *FarmSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &FarmSelect{FarmQuery: _q}
@@ -431,7 +453,7 @@ func (_q *FarmQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *FarmQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

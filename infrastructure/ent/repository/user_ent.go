@@ -36,7 +36,7 @@ func (r *userRepoEnt) Update(ctx context.Context, e *entity.User) (*entity.User,
 		Save(ctx)
 
 	if err != nil {
-		return nil, entity.ErrInvalidEntity
+		return nil, err
 	}
 	return &entity.User{User: *u}, nil
 }
@@ -56,7 +56,7 @@ func (r *userRepoEnt) Create(ctx context.Context, e *entity.User) (*entity.User,
 		Save(ctx)
 
 	if err != nil {
-		return nil, entity.ErrCannotBeCreated
+		return nil, err
 	}
 
 	return &entity.User{User: *u}, nil
@@ -70,7 +70,7 @@ func (r *userRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.User, err
 		Only(ctx) // `Only` fails if no user found, or more than 1 user returned.
 
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 	return &entity.User{User: *u}, nil
 }
@@ -91,14 +91,9 @@ func (r *userRepoEnt) GetByGithubID(ctx context.Context, id int) (*entity.User, 
 
 // Delete a user
 func (r *userRepoEnt) Delete(ctx context.Context, id *entity.ID) error {
-	err := r.client.User.
+	return r.client.User.
 		DeleteOneID(*id).
 		Exec(ctx)
-
-	if err != nil {
-		return entity.ErrCannotBeDeleted
-	}
-	return nil
 }
 
 // List users
@@ -108,7 +103,7 @@ func (r *userRepoEnt) List(ctx context.Context) ([]*entity.User, error) {
 		All(ctx)
 
 	if err != nil {
-		return nil, entity.ErrNotFound
+		return nil, err
 	}
 
 	users := make([]*entity.User, len(entUsers))

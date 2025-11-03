@@ -5,6 +5,7 @@ package farm
 import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/google/uuid"
 )
 
 const (
@@ -12,6 +13,12 @@ const (
 	Label = "farm"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldRices holds the string denoting the rices field in the database.
+	FieldRices = "rices"
+	// FieldYear holds the string denoting the year field in the database.
+	FieldYear = "year"
+	// FieldMonth holds the string denoting the month field in the database.
+	FieldMonth = "month"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
 	// Table holds the table name of the farm in the database.
@@ -28,6 +35,9 @@ const (
 // Columns holds all SQL columns for farm fields.
 var Columns = []string{
 	FieldID,
+	FieldRices,
+	FieldYear,
+	FieldMonth,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "farms"
@@ -51,12 +61,35 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+var (
+	// DefaultRices holds the default value on creation for the "rices" field.
+	DefaultRices []byte
+	// RicesValidator is a validator for the "rices" field. It is called by the builders before save.
+	RicesValidator func([]byte) error
+	// YearValidator is a validator for the "year" field. It is called by the builders before save.
+	YearValidator func(int8) error
+	// MonthValidator is a validator for the "month" field. It is called by the builders before save.
+	MonthValidator func(int8) error
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
+)
+
 // OrderOption defines the ordering options for the Farm queries.
 type OrderOption func(*sql.Selector)
 
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByYear orders the results by the year field.
+func ByYear(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldYear, opts...).ToFunc()
+}
+
+// ByMonth orders the results by the month field.
+func ByMonth(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMonth, opts...).ToFunc()
 }
 
 // ByUserField orders the results by user field.

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/repository"
@@ -62,6 +63,20 @@ func (_u *EventUpdate) SetNillableType(v *string) *EventUpdate {
 // SetPayload sets the "payload" field.
 func (_u *EventUpdate) SetPayload(v map[string]interface{}) *EventUpdate {
 	_u.mutation.SetPayload(v)
+	return _u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_u *EventUpdate) SetGithubCreatedAt(v time.Time) *EventUpdate {
+	_u.mutation.SetGithubCreatedAt(v)
+	return _u
+}
+
+// SetNillableGithubCreatedAt sets the "github_created_at" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableGithubCreatedAt(v *time.Time) *EventUpdate {
+	if v != nil {
+		_u.SetGithubCreatedAt(*v)
+	}
 	return _u
 }
 
@@ -131,6 +146,25 @@ func (_u *EventUpdate) SetRepo(v *Repository) *EventUpdate {
 	return _u.SetRepoID(v.ID)
 }
 
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by ID.
+func (_u *EventUpdate) SetAnalysisID(id uuid.UUID) *EventUpdate {
+	_u.mutation.SetAnalysisID(id)
+	return _u
+}
+
+// SetNillableAnalysisID sets the "analysis" edge to the Analysis entity by ID if the given value is not nil.
+func (_u *EventUpdate) SetNillableAnalysisID(id *uuid.UUID) *EventUpdate {
+	if id != nil {
+		_u = _u.SetAnalysisID(*id)
+	}
+	return _u
+}
+
+// SetAnalysis sets the "analysis" edge to the Analysis entity.
+func (_u *EventUpdate) SetAnalysis(v *Analysis) *EventUpdate {
+	return _u.SetAnalysisID(v.ID)
+}
+
 // Mutation returns the EventMutation object of the builder.
 func (_u *EventUpdate) Mutation() *EventMutation {
 	return _u.mutation
@@ -145,6 +179,12 @@ func (_u *EventUpdate) ClearActor() *EventUpdate {
 // ClearRepo clears the "repo" edge to the Repository entity.
 func (_u *EventUpdate) ClearRepo() *EventUpdate {
 	_u.mutation.ClearRepo()
+	return _u
+}
+
+// ClearAnalysis clears the "analysis" edge to the Analysis entity.
+func (_u *EventUpdate) ClearAnalysis() *EventUpdate {
+	_u.mutation.ClearAnalysis()
 	return _u
 }
 
@@ -175,7 +215,20 @@ func (_u *EventUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *EventUpdate) check() error {
+	if v, ok := _u.mutation.GetType(); ok {
+		if err := event.TypeValidator(v); err != nil {
+			return &ValidationError{Name: "type", err: fmt.Errorf(`ent: validator failed for field "Event.type": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(event.Table, event.Columns, sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -192,6 +245,9 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Payload(); ok {
 		_spec.SetField(event.FieldPayload, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(event.FieldGithubCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(event.FieldCreatedAt, field.TypeTime, value)
@@ -257,6 +313,35 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   event.AnalysisTable,
+			Columns: []string{event.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   event.AnalysisTable,
+			Columns: []string{event.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{event.Label}
@@ -308,6 +393,20 @@ func (_u *EventUpdateOne) SetNillableType(v *string) *EventUpdateOne {
 // SetPayload sets the "payload" field.
 func (_u *EventUpdateOne) SetPayload(v map[string]interface{}) *EventUpdateOne {
 	_u.mutation.SetPayload(v)
+	return _u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_u *EventUpdateOne) SetGithubCreatedAt(v time.Time) *EventUpdateOne {
+	_u.mutation.SetGithubCreatedAt(v)
+	return _u
+}
+
+// SetNillableGithubCreatedAt sets the "github_created_at" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableGithubCreatedAt(v *time.Time) *EventUpdateOne {
+	if v != nil {
+		_u.SetGithubCreatedAt(*v)
+	}
 	return _u
 }
 
@@ -377,6 +476,25 @@ func (_u *EventUpdateOne) SetRepo(v *Repository) *EventUpdateOne {
 	return _u.SetRepoID(v.ID)
 }
 
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by ID.
+func (_u *EventUpdateOne) SetAnalysisID(id uuid.UUID) *EventUpdateOne {
+	_u.mutation.SetAnalysisID(id)
+	return _u
+}
+
+// SetNillableAnalysisID sets the "analysis" edge to the Analysis entity by ID if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableAnalysisID(id *uuid.UUID) *EventUpdateOne {
+	if id != nil {
+		_u = _u.SetAnalysisID(*id)
+	}
+	return _u
+}
+
+// SetAnalysis sets the "analysis" edge to the Analysis entity.
+func (_u *EventUpdateOne) SetAnalysis(v *Analysis) *EventUpdateOne {
+	return _u.SetAnalysisID(v.ID)
+}
+
 // Mutation returns the EventMutation object of the builder.
 func (_u *EventUpdateOne) Mutation() *EventMutation {
 	return _u.mutation
@@ -391,6 +509,12 @@ func (_u *EventUpdateOne) ClearActor() *EventUpdateOne {
 // ClearRepo clears the "repo" edge to the Repository entity.
 func (_u *EventUpdateOne) ClearRepo() *EventUpdateOne {
 	_u.mutation.ClearRepo()
+	return _u
+}
+
+// ClearAnalysis clears the "analysis" edge to the Analysis entity.
+func (_u *EventUpdateOne) ClearAnalysis() *EventUpdateOne {
+	_u.mutation.ClearAnalysis()
 	return _u
 }
 
@@ -434,7 +558,20 @@ func (_u *EventUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *EventUpdateOne) check() error {
+	if v, ok := _u.mutation.GetType(); ok {
+		if err := event.TypeValidator(v); err != nil {
+			return &ValidationError{Name: "type", err: fmt.Errorf(`ent: validator failed for field "Event.type": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(event.Table, event.Columns, sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -468,6 +605,9 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if value, ok := _u.mutation.Payload(); ok {
 		_spec.SetField(event.FieldPayload, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(event.FieldGithubCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(event.FieldCreatedAt, field.TypeTime, value)
@@ -526,6 +666,35 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(repository.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AnalysisCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   event.AnalysisTable,
+			Columns: []string{event.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   event.AnalysisTable,
+			Columns: []string{event.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

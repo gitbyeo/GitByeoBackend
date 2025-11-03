@@ -13,9 +13,15 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
+	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
+	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
+	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
+	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -77,11 +83,17 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			analysis.Table:   analysis.ValidColumn,
-			event.Table:      event.ValidColumn,
-			farm.Table:       farm.ValidColumn,
-			repository.Table: repository.ValidColumn,
-			user.Table:       user.ValidColumn,
+			analysis.Table:      analysis.ValidColumn,
+			answer.Table:        answer.ValidColumn,
+			commitfile.Table:    commitfile.ValidColumn,
+			event.Table:         event.ValidColumn,
+			farm.Table:          farm.ValidColumn,
+			feedback.Table:      feedback.ValidColumn,
+			post.Table:          post.ValidColumn,
+			repository.Table:    repository.ValidColumn,
+			rootcommunity.Table: rootcommunity.ValidColumn,
+			subcommunity.Table:  subcommunity.ValidColumn,
+			user.Table:          user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

@@ -6,11 +6,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
+	"github.com/janghanul090801/GitByeo/ent/commitfile"
+	"github.com/janghanul090801/GitByeo/ent/event"
+	"github.com/janghanul090801/GitByeo/ent/feedback"
+	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
 // AnalysisCreate is the builder for creating a Analysis entity.
@@ -21,6 +28,156 @@ type AnalysisCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetContext sets the "context" field.
+func (_c *AnalysisCreate) SetContext(v string) *AnalysisCreate {
+	_c.mutation.SetContext(v)
+	return _c
+}
+
+// SetCommitMessage sets the "commit_message" field.
+func (_c *AnalysisCreate) SetCommitMessage(v string) *AnalysisCreate {
+	_c.mutation.SetCommitMessage(v)
+	return _c
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (_c *AnalysisCreate) SetRepositoryName(v string) *AnalysisCreate {
+	_c.mutation.SetRepositoryName(v)
+	return _c
+}
+
+// SetBranchName sets the "branch_name" field.
+func (_c *AnalysisCreate) SetBranchName(v string) *AnalysisCreate {
+	_c.mutation.SetBranchName(v)
+	return _c
+}
+
+// SetAdditions sets the "additions" field.
+func (_c *AnalysisCreate) SetAdditions(v int) *AnalysisCreate {
+	_c.mutation.SetAdditions(v)
+	return _c
+}
+
+// SetDeletions sets the "deletions" field.
+func (_c *AnalysisCreate) SetDeletions(v int) *AnalysisCreate {
+	_c.mutation.SetDeletions(v)
+	return _c
+}
+
+// SetIsPublic sets the "is_public" field.
+func (_c *AnalysisCreate) SetIsPublic(v bool) *AnalysisCreate {
+	_c.mutation.SetIsPublic(v)
+	return _c
+}
+
+// SetNillableIsPublic sets the "is_public" field if the given value is not nil.
+func (_c *AnalysisCreate) SetNillableIsPublic(v *bool) *AnalysisCreate {
+	if v != nil {
+		_c.SetIsPublic(*v)
+	}
+	return _c
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (_c *AnalysisCreate) SetIsAnalyzed(v bool) *AnalysisCreate {
+	_c.mutation.SetIsAnalyzed(v)
+	return _c
+}
+
+// SetNillableIsAnalyzed sets the "is_analyzed" field if the given value is not nil.
+func (_c *AnalysisCreate) SetNillableIsAnalyzed(v *bool) *AnalysisCreate {
+	if v != nil {
+		_c.SetIsAnalyzed(*v)
+	}
+	return _c
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_c *AnalysisCreate) SetGithubCreatedAt(v time.Time) *AnalysisCreate {
+	_c.mutation.SetGithubCreatedAt(v)
+	return _c
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_c *AnalysisCreate) SetCreatedAt(v time.Time) *AnalysisCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *AnalysisCreate) SetNillableCreatedAt(v *time.Time) *AnalysisCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetID sets the "id" field.
+func (_c *AnalysisCreate) SetID(v uuid.UUID) *AnalysisCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
+// SetNillableID sets the "id" field if the given value is not nil.
+func (_c *AnalysisCreate) SetNillableID(v *uuid.UUID) *AnalysisCreate {
+	if v != nil {
+		_c.SetID(*v)
+	}
+	return _c
+}
+
+// SetUserID sets the "user" edge to the User entity by ID.
+func (_c *AnalysisCreate) SetUserID(id uuid.UUID) *AnalysisCreate {
+	_c.mutation.SetUserID(id)
+	return _c
+}
+
+// SetUser sets the "user" edge to the User entity.
+func (_c *AnalysisCreate) SetUser(v *User) *AnalysisCreate {
+	return _c.SetUserID(v.ID)
+}
+
+// SetEventID sets the "event" edge to the Event entity by ID.
+func (_c *AnalysisCreate) SetEventID(id uuid.UUID) *AnalysisCreate {
+	_c.mutation.SetEventID(id)
+	return _c
+}
+
+// SetEvent sets the "event" edge to the Event entity.
+func (_c *AnalysisCreate) SetEvent(v *Event) *AnalysisCreate {
+	return _c.SetEventID(v.ID)
+}
+
+// AddFileIDs adds the "files" edge to the CommitFile entity by IDs.
+func (_c *AnalysisCreate) AddFileIDs(ids ...uuid.UUID) *AnalysisCreate {
+	_c.mutation.AddFileIDs(ids...)
+	return _c
+}
+
+// AddFiles adds the "files" edges to the CommitFile entity.
+func (_c *AnalysisCreate) AddFiles(v ...*CommitFile) *AnalysisCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddFileIDs(ids...)
+}
+
+// AddFeedbackIDs adds the "feedback" edge to the Feedback entity by IDs.
+func (_c *AnalysisCreate) AddFeedbackIDs(ids ...uuid.UUID) *AnalysisCreate {
+	_c.mutation.AddFeedbackIDs(ids...)
+	return _c
+}
+
+// AddFeedback adds the "feedback" edges to the Feedback entity.
+func (_c *AnalysisCreate) AddFeedback(v ...*Feedback) *AnalysisCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddFeedbackIDs(ids...)
+}
+
 // Mutation returns the AnalysisMutation object of the builder.
 func (_c *AnalysisCreate) Mutation() *AnalysisMutation {
 	return _c.mutation
@@ -28,6 +185,7 @@ func (_c *AnalysisCreate) Mutation() *AnalysisMutation {
 
 // Save creates the Analysis in the database.
 func (_c *AnalysisCreate) Save(ctx context.Context) (*Analysis, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -53,8 +211,89 @@ func (_c *AnalysisCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *AnalysisCreate) defaults() {
+	if _, ok := _c.mutation.IsPublic(); !ok {
+		v := analysis.DefaultIsPublic
+		_c.mutation.SetIsPublic(v)
+	}
+	if _, ok := _c.mutation.IsAnalyzed(); !ok {
+		v := analysis.DefaultIsAnalyzed
+		_c.mutation.SetIsAnalyzed(v)
+	}
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := analysis.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.ID(); !ok {
+		v := analysis.DefaultID()
+		_c.mutation.SetID(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *AnalysisCreate) check() error {
+	if _, ok := _c.mutation.Context(); !ok {
+		return &ValidationError{Name: "context", err: errors.New(`ent: missing required field "Analysis.context"`)}
+	}
+	if v, ok := _c.mutation.Context(); ok {
+		if err := analysis.ContextValidator(v); err != nil {
+			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Analysis.context": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.CommitMessage(); !ok {
+		return &ValidationError{Name: "commit_message", err: errors.New(`ent: missing required field "Analysis.commit_message"`)}
+	}
+	if _, ok := _c.mutation.RepositoryName(); !ok {
+		return &ValidationError{Name: "repository_name", err: errors.New(`ent: missing required field "Analysis.repository_name"`)}
+	}
+	if v, ok := _c.mutation.RepositoryName(); ok {
+		if err := analysis.RepositoryNameValidator(v); err != nil {
+			return &ValidationError{Name: "repository_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.repository_name": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.BranchName(); !ok {
+		return &ValidationError{Name: "branch_name", err: errors.New(`ent: missing required field "Analysis.branch_name"`)}
+	}
+	if v, ok := _c.mutation.BranchName(); ok {
+		if err := analysis.BranchNameValidator(v); err != nil {
+			return &ValidationError{Name: "branch_name", err: fmt.Errorf(`ent: validator failed for field "Analysis.branch_name": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Additions(); !ok {
+		return &ValidationError{Name: "additions", err: errors.New(`ent: missing required field "Analysis.additions"`)}
+	}
+	if v, ok := _c.mutation.Additions(); ok {
+		if err := analysis.AdditionsValidator(v); err != nil {
+			return &ValidationError{Name: "additions", err: fmt.Errorf(`ent: validator failed for field "Analysis.additions": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Deletions(); !ok {
+		return &ValidationError{Name: "deletions", err: errors.New(`ent: missing required field "Analysis.deletions"`)}
+	}
+	if v, ok := _c.mutation.Deletions(); ok {
+		if err := analysis.DeletionsValidator(v); err != nil {
+			return &ValidationError{Name: "deletions", err: fmt.Errorf(`ent: validator failed for field "Analysis.deletions": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.IsPublic(); !ok {
+		return &ValidationError{Name: "is_public", err: errors.New(`ent: missing required field "Analysis.is_public"`)}
+	}
+	if _, ok := _c.mutation.IsAnalyzed(); !ok {
+		return &ValidationError{Name: "is_analyzed", err: errors.New(`ent: missing required field "Analysis.is_analyzed"`)}
+	}
+	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
+		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "Analysis.github_created_at"`)}
+	}
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Analysis.created_at"`)}
+	}
+	if len(_c.mutation.UserIDs()) == 0 {
+		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "Analysis.user"`)}
+	}
+	if len(_c.mutation.EventIDs()) == 0 {
+		return &ValidationError{Name: "event", err: errors.New(`ent: missing required edge "Analysis.event"`)}
+	}
 	return nil
 }
 
@@ -69,8 +308,13 @@ func (_c *AnalysisCreate) sqlSave(ctx context.Context) (*Analysis, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	if _spec.ID.Value != nil {
+		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
+			_node.ID = *id
+		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
+			return nil, err
+		}
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -79,9 +323,118 @@ func (_c *AnalysisCreate) sqlSave(ctx context.Context) (*Analysis, error) {
 func (_c *AnalysisCreate) createSpec() (*Analysis, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Analysis{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(analysis.Table, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(analysis.Table, sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = &id
+	}
+	if value, ok := _c.mutation.Context(); ok {
+		_spec.SetField(analysis.FieldContext, field.TypeString, value)
+		_node.Context = value
+	}
+	if value, ok := _c.mutation.CommitMessage(); ok {
+		_spec.SetField(analysis.FieldCommitMessage, field.TypeString, value)
+		_node.CommitMessage = value
+	}
+	if value, ok := _c.mutation.RepositoryName(); ok {
+		_spec.SetField(analysis.FieldRepositoryName, field.TypeString, value)
+		_node.RepositoryName = value
+	}
+	if value, ok := _c.mutation.BranchName(); ok {
+		_spec.SetField(analysis.FieldBranchName, field.TypeString, value)
+		_node.BranchName = value
+	}
+	if value, ok := _c.mutation.Additions(); ok {
+		_spec.SetField(analysis.FieldAdditions, field.TypeInt, value)
+		_node.Additions = value
+	}
+	if value, ok := _c.mutation.Deletions(); ok {
+		_spec.SetField(analysis.FieldDeletions, field.TypeInt, value)
+		_node.Deletions = value
+	}
+	if value, ok := _c.mutation.IsPublic(); ok {
+		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
+		_node.IsPublic = value
+	}
+	if value, ok := _c.mutation.IsAnalyzed(); ok {
+		_spec.SetField(analysis.FieldIsAnalyzed, field.TypeBool, value)
+		_node.IsAnalyzed = value
+	}
+	if value, ok := _c.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
+		_node.GithubCreatedAt = value
+	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(analysis.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   analysis.UserTable,
+			Columns: []string{analysis.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.user_analysis = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   analysis.EventTable,
+			Columns: []string{analysis.EventColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.FilesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FilesTable,
+			Columns: []string{analysis.FilesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(commitfile.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.FeedbackIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   analysis.FeedbackTable,
+			Columns: []string{analysis.FeedbackColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(feedback.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -89,11 +442,17 @@ func (_c *AnalysisCreate) createSpec() (*Analysis, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Analysis.Create().
+//		SetContext(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
 //			sql.ResolveWithNewValues(),
 //		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AnalysisUpsert) {
+//			SetContext(v+v).
+//		}).
 //		Exec(ctx)
 func (_c *AnalysisCreate) OnConflict(opts ...sql.ConflictOption) *AnalysisUpsertOne {
 	_c.conflict = opts
@@ -128,16 +487,156 @@ type (
 	}
 )
 
-// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// SetContext sets the "context" field.
+func (u *AnalysisUpsert) SetContext(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldContext, v)
+	return u
+}
+
+// UpdateContext sets the "context" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateContext() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldContext)
+	return u
+}
+
+// SetCommitMessage sets the "commit_message" field.
+func (u *AnalysisUpsert) SetCommitMessage(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldCommitMessage, v)
+	return u
+}
+
+// UpdateCommitMessage sets the "commit_message" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateCommitMessage() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldCommitMessage)
+	return u
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (u *AnalysisUpsert) SetRepositoryName(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldRepositoryName, v)
+	return u
+}
+
+// UpdateRepositoryName sets the "repository_name" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateRepositoryName() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldRepositoryName)
+	return u
+}
+
+// SetBranchName sets the "branch_name" field.
+func (u *AnalysisUpsert) SetBranchName(v string) *AnalysisUpsert {
+	u.Set(analysis.FieldBranchName, v)
+	return u
+}
+
+// UpdateBranchName sets the "branch_name" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateBranchName() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldBranchName)
+	return u
+}
+
+// SetAdditions sets the "additions" field.
+func (u *AnalysisUpsert) SetAdditions(v int) *AnalysisUpsert {
+	u.Set(analysis.FieldAdditions, v)
+	return u
+}
+
+// UpdateAdditions sets the "additions" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateAdditions() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldAdditions)
+	return u
+}
+
+// AddAdditions adds v to the "additions" field.
+func (u *AnalysisUpsert) AddAdditions(v int) *AnalysisUpsert {
+	u.Add(analysis.FieldAdditions, v)
+	return u
+}
+
+// SetDeletions sets the "deletions" field.
+func (u *AnalysisUpsert) SetDeletions(v int) *AnalysisUpsert {
+	u.Set(analysis.FieldDeletions, v)
+	return u
+}
+
+// UpdateDeletions sets the "deletions" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateDeletions() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldDeletions)
+	return u
+}
+
+// AddDeletions adds v to the "deletions" field.
+func (u *AnalysisUpsert) AddDeletions(v int) *AnalysisUpsert {
+	u.Add(analysis.FieldDeletions, v)
+	return u
+}
+
+// SetIsPublic sets the "is_public" field.
+func (u *AnalysisUpsert) SetIsPublic(v bool) *AnalysisUpsert {
+	u.Set(analysis.FieldIsPublic, v)
+	return u
+}
+
+// UpdateIsPublic sets the "is_public" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateIsPublic() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldIsPublic)
+	return u
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *AnalysisUpsert) SetIsAnalyzed(v bool) *AnalysisUpsert {
+	u.Set(analysis.FieldIsAnalyzed, v)
+	return u
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateIsAnalyzed() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldIsAnalyzed)
+	return u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *AnalysisUpsert) SetGithubCreatedAt(v time.Time) *AnalysisUpsert {
+	u.Set(analysis.FieldGithubCreatedAt, v)
+	return u
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateGithubCreatedAt() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldGithubCreatedAt)
+	return u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *AnalysisUpsert) SetCreatedAt(v time.Time) *AnalysisUpsert {
+	u.Set(analysis.FieldCreatedAt, v)
+	return u
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateCreatedAt() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldCreatedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
 //	client.Analysis.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(analysis.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *AnalysisUpsertOne) UpdateNewValues() *AnalysisUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(analysis.FieldID)
+		}
+	}))
 	return u
 }
 
@@ -168,6 +667,160 @@ func (u *AnalysisUpsertOne) Update(set func(*AnalysisUpsert)) *AnalysisUpsertOne
 	return u
 }
 
+// SetContext sets the "context" field.
+func (u *AnalysisUpsertOne) SetContext(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetContext(v)
+	})
+}
+
+// UpdateContext sets the "context" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateContext() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateContext()
+	})
+}
+
+// SetCommitMessage sets the "commit_message" field.
+func (u *AnalysisUpsertOne) SetCommitMessage(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetCommitMessage(v)
+	})
+}
+
+// UpdateCommitMessage sets the "commit_message" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateCommitMessage() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateCommitMessage()
+	})
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (u *AnalysisUpsertOne) SetRepositoryName(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetRepositoryName(v)
+	})
+}
+
+// UpdateRepositoryName sets the "repository_name" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateRepositoryName() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateRepositoryName()
+	})
+}
+
+// SetBranchName sets the "branch_name" field.
+func (u *AnalysisUpsertOne) SetBranchName(v string) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetBranchName(v)
+	})
+}
+
+// UpdateBranchName sets the "branch_name" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateBranchName() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateBranchName()
+	})
+}
+
+// SetAdditions sets the "additions" field.
+func (u *AnalysisUpsertOne) SetAdditions(v int) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetAdditions(v)
+	})
+}
+
+// AddAdditions adds v to the "additions" field.
+func (u *AnalysisUpsertOne) AddAdditions(v int) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.AddAdditions(v)
+	})
+}
+
+// UpdateAdditions sets the "additions" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateAdditions() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateAdditions()
+	})
+}
+
+// SetDeletions sets the "deletions" field.
+func (u *AnalysisUpsertOne) SetDeletions(v int) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetDeletions(v)
+	})
+}
+
+// AddDeletions adds v to the "deletions" field.
+func (u *AnalysisUpsertOne) AddDeletions(v int) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.AddDeletions(v)
+	})
+}
+
+// UpdateDeletions sets the "deletions" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateDeletions() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateDeletions()
+	})
+}
+
+// SetIsPublic sets the "is_public" field.
+func (u *AnalysisUpsertOne) SetIsPublic(v bool) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetIsPublic(v)
+	})
+}
+
+// UpdateIsPublic sets the "is_public" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateIsPublic() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateIsPublic()
+	})
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *AnalysisUpsertOne) SetIsAnalyzed(v bool) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetIsAnalyzed(v)
+	})
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateIsAnalyzed() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateIsAnalyzed()
+	})
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *AnalysisUpsertOne) SetGithubCreatedAt(v time.Time) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetGithubCreatedAt(v)
+	})
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateGithubCreatedAt() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateGithubCreatedAt()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *AnalysisUpsertOne) SetCreatedAt(v time.Time) *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateCreatedAt() *AnalysisUpsertOne {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
 // Exec executes the query.
 func (u *AnalysisUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -184,7 +837,12 @@ func (u *AnalysisUpsertOne) ExecX(ctx context.Context) {
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *AnalysisUpsertOne) ID(ctx context.Context) (id int, err error) {
+func (u *AnalysisUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+	if u.create.driver.Dialect() == dialect.MySQL {
+		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
+		// fields from the database since MySQL does not support the RETURNING clause.
+		return id, errors.New("ent: AnalysisUpsertOne.ID is not supported by MySQL driver. Use AnalysisUpsertOne.Exec instead")
+	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -193,7 +851,7 @@ func (u *AnalysisUpsertOne) ID(ctx context.Context) (id int, err error) {
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *AnalysisUpsertOne) IDX(ctx context.Context) int {
+func (u *AnalysisUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -220,6 +878,7 @@ func (_c *AnalysisCreateBulk) Save(ctx context.Context) ([]*Analysis, error) {
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*AnalysisMutation)
 				if !ok {
@@ -247,10 +906,6 @@ func (_c *AnalysisCreateBulk) Save(ctx context.Context) ([]*Analysis, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
-					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
-				}
 				mutation.done = true
 				return nodes[i], nil
 			})
@@ -299,6 +954,11 @@ func (_c *AnalysisCreateBulk) ExecX(ctx context.Context) {
 //			// the was proposed for insertion.
 //			sql.ResolveWithNewValues(),
 //		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AnalysisUpsert) {
+//			SetContext(v+v).
+//		}).
 //		Exec(ctx)
 func (_c *AnalysisCreateBulk) OnConflict(opts ...sql.ConflictOption) *AnalysisUpsertBulk {
 	_c.conflict = opts
@@ -332,10 +992,20 @@ type AnalysisUpsertBulk struct {
 //	client.Analysis.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(analysis.FieldID)
+//			}),
 //		).
 //		Exec(ctx)
 func (u *AnalysisUpsertBulk) UpdateNewValues() *AnalysisUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(analysis.FieldID)
+			}
+		}
+	}))
 	return u
 }
 
@@ -364,6 +1034,160 @@ func (u *AnalysisUpsertBulk) Update(set func(*AnalysisUpsert)) *AnalysisUpsertBu
 		set(&AnalysisUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetContext sets the "context" field.
+func (u *AnalysisUpsertBulk) SetContext(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetContext(v)
+	})
+}
+
+// UpdateContext sets the "context" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateContext() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateContext()
+	})
+}
+
+// SetCommitMessage sets the "commit_message" field.
+func (u *AnalysisUpsertBulk) SetCommitMessage(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetCommitMessage(v)
+	})
+}
+
+// UpdateCommitMessage sets the "commit_message" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateCommitMessage() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateCommitMessage()
+	})
+}
+
+// SetRepositoryName sets the "repository_name" field.
+func (u *AnalysisUpsertBulk) SetRepositoryName(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetRepositoryName(v)
+	})
+}
+
+// UpdateRepositoryName sets the "repository_name" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateRepositoryName() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateRepositoryName()
+	})
+}
+
+// SetBranchName sets the "branch_name" field.
+func (u *AnalysisUpsertBulk) SetBranchName(v string) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetBranchName(v)
+	})
+}
+
+// UpdateBranchName sets the "branch_name" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateBranchName() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateBranchName()
+	})
+}
+
+// SetAdditions sets the "additions" field.
+func (u *AnalysisUpsertBulk) SetAdditions(v int) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetAdditions(v)
+	})
+}
+
+// AddAdditions adds v to the "additions" field.
+func (u *AnalysisUpsertBulk) AddAdditions(v int) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.AddAdditions(v)
+	})
+}
+
+// UpdateAdditions sets the "additions" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateAdditions() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateAdditions()
+	})
+}
+
+// SetDeletions sets the "deletions" field.
+func (u *AnalysisUpsertBulk) SetDeletions(v int) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetDeletions(v)
+	})
+}
+
+// AddDeletions adds v to the "deletions" field.
+func (u *AnalysisUpsertBulk) AddDeletions(v int) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.AddDeletions(v)
+	})
+}
+
+// UpdateDeletions sets the "deletions" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateDeletions() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateDeletions()
+	})
+}
+
+// SetIsPublic sets the "is_public" field.
+func (u *AnalysisUpsertBulk) SetIsPublic(v bool) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetIsPublic(v)
+	})
+}
+
+// UpdateIsPublic sets the "is_public" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateIsPublic() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateIsPublic()
+	})
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *AnalysisUpsertBulk) SetIsAnalyzed(v bool) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetIsAnalyzed(v)
+	})
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateIsAnalyzed() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateIsAnalyzed()
+	})
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *AnalysisUpsertBulk) SetGithubCreatedAt(v time.Time) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetGithubCreatedAt(v)
+	})
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateGithubCreatedAt() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateGithubCreatedAt()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *AnalysisUpsertBulk) SetCreatedAt(v time.Time) *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateCreatedAt() *AnalysisUpsertBulk {
+	return u.Update(func(s *AnalysisUpsert) {
+		s.UpdateCreatedAt()
+	})
 }
 
 // Exec executes the query.

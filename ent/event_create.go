@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/repository"
 	"github.com/janghanul090801/GitByeo/ent/user"
@@ -44,9 +45,23 @@ func (_c *EventCreate) SetPayload(v map[string]interface{}) *EventCreate {
 	return _c
 }
 
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (_c *EventCreate) SetGithubCreatedAt(v time.Time) *EventCreate {
+	_c.mutation.SetGithubCreatedAt(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *EventCreate) SetCreatedAt(v time.Time) *EventCreate {
 	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *EventCreate) SetNillableCreatedAt(v *time.Time) *EventCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
 	return _c
 }
 
@@ -108,6 +123,25 @@ func (_c *EventCreate) SetRepo(v *Repository) *EventCreate {
 	return _c.SetRepoID(v.ID)
 }
 
+// SetAnalysisID sets the "analysis" edge to the Analysis entity by ID.
+func (_c *EventCreate) SetAnalysisID(id uuid.UUID) *EventCreate {
+	_c.mutation.SetAnalysisID(id)
+	return _c
+}
+
+// SetNillableAnalysisID sets the "analysis" edge to the Analysis entity by ID if the given value is not nil.
+func (_c *EventCreate) SetNillableAnalysisID(id *uuid.UUID) *EventCreate {
+	if id != nil {
+		_c = _c.SetAnalysisID(*id)
+	}
+	return _c
+}
+
+// SetAnalysis sets the "analysis" edge to the Analysis entity.
+func (_c *EventCreate) SetAnalysis(v *Analysis) *EventCreate {
+	return _c.SetAnalysisID(v.ID)
+}
+
 // Mutation returns the EventMutation object of the builder.
 func (_c *EventCreate) Mutation() *EventMutation {
 	return _c.mutation
@@ -143,6 +177,10 @@ func (_c *EventCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *EventCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := event.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := event.DefaultID()
 		_c.mutation.SetID(v)
@@ -157,8 +195,16 @@ func (_c *EventCreate) check() error {
 	if _, ok := _c.mutation.GetType(); !ok {
 		return &ValidationError{Name: "type", err: errors.New(`ent: missing required field "Event.type"`)}
 	}
+	if v, ok := _c.mutation.GetType(); ok {
+		if err := event.TypeValidator(v); err != nil {
+			return &ValidationError{Name: "type", err: fmt.Errorf(`ent: validator failed for field "Event.type": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Payload(); !ok {
 		return &ValidationError{Name: "payload", err: errors.New(`ent: missing required field "Event.payload"`)}
+	}
+	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
+		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "Event.github_created_at"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Event.created_at"`)}
@@ -214,6 +260,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_spec.SetField(event.FieldPayload, field.TypeJSON, value)
 		_node.Payload = value
 	}
+	if value, ok := _c.mutation.GithubCreatedAt(); ok {
+		_spec.SetField(event.FieldGithubCreatedAt, field.TypeTime, value)
+		_node.GithubCreatedAt = value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(event.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -254,6 +304,23 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.repository_events = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AnalysisIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   event.AnalysisTable,
+			Columns: []string{event.AnalysisColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(analysis.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.analysis_event = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -341,6 +408,18 @@ func (u *EventUpsert) SetPayload(v map[string]interface{}) *EventUpsert {
 // UpdatePayload sets the "payload" field to the value that was provided on create.
 func (u *EventUpsert) UpdatePayload() *EventUpsert {
 	u.SetExcluded(event.FieldPayload)
+	return u
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *EventUpsert) SetGithubCreatedAt(v time.Time) *EventUpsert {
+	u.Set(event.FieldGithubCreatedAt, v)
+	return u
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *EventUpsert) UpdateGithubCreatedAt() *EventUpsert {
+	u.SetExcluded(event.FieldGithubCreatedAt)
 	return u
 }
 
@@ -455,6 +534,20 @@ func (u *EventUpsertOne) SetPayload(v map[string]interface{}) *EventUpsertOne {
 func (u *EventUpsertOne) UpdatePayload() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdatePayload()
+	})
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *EventUpsertOne) SetGithubCreatedAt(v time.Time) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetGithubCreatedAt(v)
+	})
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateGithubCreatedAt() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateGithubCreatedAt()
 	})
 }
 
@@ -740,6 +833,20 @@ func (u *EventUpsertBulk) SetPayload(v map[string]interface{}) *EventUpsertBulk 
 func (u *EventUpsertBulk) UpdatePayload() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdatePayload()
+	})
+}
+
+// SetGithubCreatedAt sets the "github_created_at" field.
+func (u *EventUpsertBulk) SetGithubCreatedAt(v time.Time) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetGithubCreatedAt(v)
+	})
+}
+
+// UpdateGithubCreatedAt sets the "github_created_at" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateGithubCreatedAt() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateGithubCreatedAt()
 	})
 }
 

@@ -5,18 +5,101 @@ package ent
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
+	"github.com/janghanul090801/GitByeo/ent/event"
+	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
 // Analysis is the model entity for the Analysis schema.
 type Analysis struct {
-	config
+	config `json:"-"`
 	// ID of the ent.
-	ID           int `json:"id,omitempty"`
-	selectValues sql.SelectValues
+	ID uuid.UUID `json:"id,omitempty"`
+	// Context holds the value of the "context" field.
+	Context string `json:"context,omitempty"`
+	// CommitMessage holds the value of the "commit_message" field.
+	CommitMessage string `json:"commit_message,omitempty"`
+	// RepositoryName holds the value of the "repository_name" field.
+	RepositoryName string `json:"repository_name,omitempty"`
+	// BranchName holds the value of the "branch_name" field.
+	BranchName string `json:"branch_name,omitempty"`
+	// Additions holds the value of the "additions" field.
+	Additions int `json:"additions,omitempty"`
+	// Deletions holds the value of the "deletions" field.
+	Deletions int `json:"deletions,omitempty"`
+	// IsPublic holds the value of the "is_public" field.
+	IsPublic bool `json:"is_public,omitempty"`
+	// IsAnalyzed holds the value of the "is_analyzed" field.
+	IsAnalyzed bool `json:"is_analyzed,omitempty"`
+	// GithubCreatedAt holds the value of the "github_created_at" field.
+	GithubCreatedAt time.Time `json:"github_created_at,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the AnalysisQuery when eager-loading is set.
+	Edges         AnalysisEdges `json:"edges"`
+	user_analysis *uuid.UUID
+	selectValues  sql.SelectValues
+}
+
+// AnalysisEdges holds the relations/edges for other nodes in the graph.
+type AnalysisEdges struct {
+	// User holds the value of the user edge.
+	User *User `json:"user,omitempty"`
+	// Event holds the value of the event edge.
+	Event *Event `json:"event,omitempty"`
+	// Files holds the value of the files edge.
+	Files []*CommitFile `json:"files,omitempty"`
+	// Feedback holds the value of the feedback edge.
+	Feedback []*Feedback `json:"feedback,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [4]bool
+}
+
+// UserOrErr returns the User value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AnalysisEdges) UserOrErr() (*User, error) {
+	if e.User != nil {
+		return e.User, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "user"}
+}
+
+// EventOrErr returns the Event value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AnalysisEdges) EventOrErr() (*Event, error) {
+	if e.Event != nil {
+		return e.Event, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: event.Label}
+	}
+	return nil, &NotLoadedError{edge: "event"}
+}
+
+// FilesOrErr returns the Files value or an error if the edge
+// was not loaded in eager-loading.
+func (e AnalysisEdges) FilesOrErr() ([]*CommitFile, error) {
+	if e.loadedTypes[2] {
+		return e.Files, nil
+	}
+	return nil, &NotLoadedError{edge: "files"}
+}
+
+// FeedbackOrErr returns the Feedback value or an error if the edge
+// was not loaded in eager-loading.
+func (e AnalysisEdges) FeedbackOrErr() ([]*Feedback, error) {
+	if e.loadedTypes[3] {
+		return e.Feedback, nil
+	}
+	return nil, &NotLoadedError{edge: "feedback"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -24,8 +107,18 @@ func (*Analysis) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case analysis.FieldID:
+		case analysis.FieldIsPublic, analysis.FieldIsAnalyzed:
+			values[i] = new(sql.NullBool)
+		case analysis.FieldAdditions, analysis.FieldDeletions:
 			values[i] = new(sql.NullInt64)
+		case analysis.FieldContext, analysis.FieldCommitMessage, analysis.FieldRepositoryName, analysis.FieldBranchName:
+			values[i] = new(sql.NullString)
+		case analysis.FieldGithubCreatedAt, analysis.FieldCreatedAt:
+			values[i] = new(sql.NullTime)
+		case analysis.FieldID:
+			values[i] = new(uuid.UUID)
+		case analysis.ForeignKeys[0]: // user_analysis
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -42,11 +135,78 @@ func (_m *Analysis) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case analysis.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field id", values[i])
+			} else if value != nil {
+				_m.ID = *value
 			}
-			_m.ID = int(value.Int64)
+		case analysis.FieldContext:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field context", values[i])
+			} else if value.Valid {
+				_m.Context = value.String
+			}
+		case analysis.FieldCommitMessage:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field commit_message", values[i])
+			} else if value.Valid {
+				_m.CommitMessage = value.String
+			}
+		case analysis.FieldRepositoryName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field repository_name", values[i])
+			} else if value.Valid {
+				_m.RepositoryName = value.String
+			}
+		case analysis.FieldBranchName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field branch_name", values[i])
+			} else if value.Valid {
+				_m.BranchName = value.String
+			}
+		case analysis.FieldAdditions:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field additions", values[i])
+			} else if value.Valid {
+				_m.Additions = int(value.Int64)
+			}
+		case analysis.FieldDeletions:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field deletions", values[i])
+			} else if value.Valid {
+				_m.Deletions = int(value.Int64)
+			}
+		case analysis.FieldIsPublic:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_public", values[i])
+			} else if value.Valid {
+				_m.IsPublic = value.Bool
+			}
+		case analysis.FieldIsAnalyzed:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_analyzed", values[i])
+			} else if value.Valid {
+				_m.IsAnalyzed = value.Bool
+			}
+		case analysis.FieldGithubCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field github_created_at", values[i])
+			} else if value.Valid {
+				_m.GithubCreatedAt = value.Time
+			}
+		case analysis.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case analysis.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field user_analysis", values[i])
+			} else if value.Valid {
+				_m.user_analysis = new(uuid.UUID)
+				*_m.user_analysis = *value.S.(*uuid.UUID)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -58,6 +218,26 @@ func (_m *Analysis) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *Analysis) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
+}
+
+// QueryUser queries the "user" edge of the Analysis entity.
+func (_m *Analysis) QueryUser() *UserQuery {
+	return NewAnalysisClient(_m.config).QueryUser(_m)
+}
+
+// QueryEvent queries the "event" edge of the Analysis entity.
+func (_m *Analysis) QueryEvent() *EventQuery {
+	return NewAnalysisClient(_m.config).QueryEvent(_m)
+}
+
+// QueryFiles queries the "files" edge of the Analysis entity.
+func (_m *Analysis) QueryFiles() *CommitFileQuery {
+	return NewAnalysisClient(_m.config).QueryFiles(_m)
+}
+
+// QueryFeedback queries the "feedback" edge of the Analysis entity.
+func (_m *Analysis) QueryFeedback() *FeedbackQuery {
+	return NewAnalysisClient(_m.config).QueryFeedback(_m)
 }
 
 // Update returns a builder for updating this Analysis.
@@ -82,7 +262,36 @@ func (_m *Analysis) Unwrap() *Analysis {
 func (_m *Analysis) String() string {
 	var builder strings.Builder
 	builder.WriteString("Analysis(")
-	builder.WriteString(fmt.Sprintf("id=%v", _m.ID))
+	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("context=")
+	builder.WriteString(_m.Context)
+	builder.WriteString(", ")
+	builder.WriteString("commit_message=")
+	builder.WriteString(_m.CommitMessage)
+	builder.WriteString(", ")
+	builder.WriteString("repository_name=")
+	builder.WriteString(_m.RepositoryName)
+	builder.WriteString(", ")
+	builder.WriteString("branch_name=")
+	builder.WriteString(_m.BranchName)
+	builder.WriteString(", ")
+	builder.WriteString("additions=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Additions))
+	builder.WriteString(", ")
+	builder.WriteString("deletions=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Deletions))
+	builder.WriteString(", ")
+	builder.WriteString("is_public=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsPublic))
+	builder.WriteString(", ")
+	builder.WriteString("is_analyzed=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsAnalyzed))
+	builder.WriteString(", ")
+	builder.WriteString("github_created_at=")
+	builder.WriteString(_m.GithubCreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

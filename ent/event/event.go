@@ -3,6 +3,8 @@
 package event
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
@@ -19,6 +21,8 @@ const (
 	FieldType = "type"
 	// FieldPayload holds the string denoting the payload field in the database.
 	FieldPayload = "payload"
+	// FieldGithubCreatedAt holds the string denoting the github_created_at field in the database.
+	FieldGithubCreatedAt = "github_created_at"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldPublic holds the string denoting the public field in the database.
@@ -27,6 +31,8 @@ const (
 	EdgeActor = "actor"
 	// EdgeRepo holds the string denoting the repo edge name in mutations.
 	EdgeRepo = "repo"
+	// EdgeAnalysis holds the string denoting the analysis edge name in mutations.
+	EdgeAnalysis = "analysis"
 	// Table holds the table name of the event in the database.
 	Table = "events"
 	// ActorTable is the table that holds the actor relation/edge.
@@ -43,6 +49,13 @@ const (
 	RepoInverseTable = "repositories"
 	// RepoColumn is the table column denoting the repo relation/edge.
 	RepoColumn = "repository_events"
+	// AnalysisTable is the table that holds the analysis relation/edge.
+	AnalysisTable = "events"
+	// AnalysisInverseTable is the table name for the Analysis entity.
+	// It exists in this package in order to avoid circular dependency with the "analysis" package.
+	AnalysisInverseTable = "analyses"
+	// AnalysisColumn is the table column denoting the analysis relation/edge.
+	AnalysisColumn = "analysis_event"
 )
 
 // Columns holds all SQL columns for event fields.
@@ -51,6 +64,7 @@ var Columns = []string{
 	FieldEventID,
 	FieldType,
 	FieldPayload,
+	FieldGithubCreatedAt,
 	FieldCreatedAt,
 	FieldPublic,
 }
@@ -58,6 +72,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "events"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
+	"analysis_event",
 	"repository_events",
 	"user_events",
 }
@@ -78,6 +93,10 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// TypeValidator is a validator for the "type" field. It is called by the builders before save.
+	TypeValidator func(string) error
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -98,6 +117,11 @@ func ByEventID(opts ...sql.OrderTermOption) OrderOption {
 // ByType orders the results by the type field.
 func ByType(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldType, opts...).ToFunc()
+}
+
+// ByGithubCreatedAt orders the results by the github_created_at field.
+func ByGithubCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGithubCreatedAt, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.
@@ -123,6 +147,13 @@ func ByRepoField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newRepoStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAnalysisField orders the results by analysis field.
+func ByAnalysisField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAnalysisStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newActorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -135,5 +166,12 @@ func newRepoStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RepoInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, RepoTable, RepoColumn),
+	)
+}
+func newAnalysisStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AnalysisInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, true, AnalysisTable, AnalysisColumn),
 	)
 }

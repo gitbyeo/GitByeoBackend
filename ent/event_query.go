@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
 	"github.com/janghanul090801/GitByeo/ent/repository"
@@ -21,13 +22,14 @@ import (
 // EventQuery is the builder for querying Event entities.
 type EventQuery struct {
 	config
-	ctx        *QueryContext
-	order      []event.OrderOption
-	inters     []Interceptor
-	predicates []predicate.Event
-	withActor  *UserQuery
-	withRepo   *RepositoryQuery
-	withFKs    bool
+	ctx          *QueryContext
+	order        []event.OrderOption
+	inters       []Interceptor
+	predicates   []predicate.Event
+	withActor    *UserQuery
+	withRepo     *RepositoryQuery
+	withAnalysis *AnalysisQuery
+	withFKs      bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -101,6 +103,28 @@ func (_q *EventQuery) QueryRepo() *RepositoryQuery {
 			sqlgraph.From(event.Table, event.FieldID, selector),
 			sqlgraph.To(repository.Table, repository.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, event.RepoTable, event.RepoColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAnalysis chains the current query on the "analysis" edge.
+func (_q *EventQuery) QueryAnalysis() *AnalysisQuery {
+	query := (&AnalysisClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, selector),
+			sqlgraph.To(analysis.Table, analysis.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, event.AnalysisTable, event.AnalysisColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -295,13 +319,14 @@ func (_q *EventQuery) Clone() *EventQuery {
 		return nil
 	}
 	return &EventQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]event.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.Event{}, _q.predicates...),
-		withActor:  _q.withActor.Clone(),
-		withRepo:   _q.withRepo.Clone(),
+		config:       _q.config,
+		ctx:          _q.ctx.Clone(),
+		order:        append([]event.OrderOption{}, _q.order...),
+		inters:       append([]Interceptor{}, _q.inters...),
+		predicates:   append([]predicate.Event{}, _q.predicates...),
+		withActor:    _q.withActor.Clone(),
+		withRepo:     _q.withRepo.Clone(),
+		withAnalysis: _q.withAnalysis.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -327,6 +352,17 @@ func (_q *EventQuery) WithRepo(opts ...func(*RepositoryQuery)) *EventQuery {
 		opt(query)
 	}
 	_q.withRepo = query
+	return _q
+}
+
+// WithAnalysis tells the query-builder to eager-load the nodes that are connected to
+// the "analysis" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EventQuery) WithAnalysis(opts ...func(*AnalysisQuery)) *EventQuery {
+	query := (&AnalysisClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAnalysis = query
 	return _q
 }
 
@@ -409,12 +445,13 @@ func (_q *EventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Event,
 		nodes       = []*Event{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withActor != nil,
 			_q.withRepo != nil,
+			_q.withAnalysis != nil,
 		}
 	)
-	if _q.withActor != nil || _q.withRepo != nil {
+	if _q.withActor != nil || _q.withRepo != nil || _q.withAnalysis != nil {
 		withFKs = true
 	}
 	if withFKs {
@@ -447,6 +484,12 @@ func (_q *EventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Event,
 	if query := _q.withRepo; query != nil {
 		if err := _q.loadRepo(ctx, query, nodes, nil,
 			func(n *Event, e *Repository) { n.Edges.Repo = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAnalysis; query != nil {
+		if err := _q.loadAnalysis(ctx, query, nodes, nil,
+			func(n *Event, e *Analysis) { n.Edges.Analysis = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -510,6 +553,38 @@ func (_q *EventQuery) loadRepo(ctx context.Context, query *RepositoryQuery, node
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "repository_events" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *EventQuery) loadAnalysis(ctx context.Context, query *AnalysisQuery, nodes []*Event, init func(*Event), assign func(*Event, *Analysis)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Event)
+	for i := range nodes {
+		if nodes[i].analysis_event == nil {
+			continue
+		}
+		fk := *nodes[i].analysis_event
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(analysis.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "analysis_event" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

@@ -9,14 +9,32 @@ import (
 // Analysis is the predicate function for analysis builders.
 type Analysis func(*sql.Selector)
 
+// Answer is the predicate function for answer builders.
+type Answer func(*sql.Selector)
+
+// CommitFile is the predicate function for commitfile builders.
+type CommitFile func(*sql.Selector)
+
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
 
 // Farm is the predicate function for farm builders.
 type Farm func(*sql.Selector)
 
+// Feedback is the predicate function for feedback builders.
+type Feedback func(*sql.Selector)
+
+// Post is the predicate function for post builders.
+type Post func(*sql.Selector)
+
 // Repository is the predicate function for repository builders.
 type Repository func(*sql.Selector)
+
+// RootCommunity is the predicate function for rootcommunity builders.
+type RootCommunity func(*sql.Selector)
+
+// SubCommunity is the predicate function for subcommunity builders.
+type SubCommunity func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

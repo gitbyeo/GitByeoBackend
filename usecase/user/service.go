@@ -19,48 +19,43 @@ func NewService(r Repository) UseCase {
 	}
 }
 
-// GetUser Get a user by ID
-func (s *Service) GetUser(ctx context.Context, id *entity.ID) (*entity.User, error) {
+// Get a user by ID
+func (s *Service) Get(ctx context.Context, id *entity.ID) (*entity.User, error) {
 	return s.repo.Get(ctx, id)
 }
 
-// GetUserByGithubID Get a user by GitHub ID
-func (s *Service) GetUserByGithubID(ctx context.Context, id int) (*entity.User, error) {
+// GetByGithubID Get a user by GitHub ID
+func (s *Service) GetByGithubID(ctx context.Context, id int) (*entity.User, error) {
 	return s.repo.GetByGithubID(ctx, id)
 }
 
-// ListUsers List users
-func (s *Service) ListUsers(ctx context.Context) ([]*entity.User, error) {
+// List users
+func (s *Service) List(ctx context.Context) ([]*entity.User, error) {
 	return s.repo.List(ctx)
 }
 
-// CreateUser Create a user
-func (s *Service) CreateUser(ctx context.Context, githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*entity.User, error) {
+// Create a user
+func (s *Service) Create(ctx context.Context, githubID int, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl string, githubName, githubEmail, githubBio *string, githubCreatedAt time.Time) (*entity.User, error) {
 
-	_, err := s.repo.GetByGithubID(ctx, githubID)
+	ex, err := s.repo.GetByGithubID(ctx, githubID)
 	if err == nil {
-		return nil, entity.ErrGithubIDAlreadyRegistered
+		return ex, err
 	}
 
-	e, err := entity.NewUser(githubID, githubLogin, githubAvatarUrl, githubAccessToken, githubHtmlUrl, githubName, githubEmail, githubBio, githubCreatedAt)
-	if err != nil {
-		return e, err
-	}
+	e := entity.NewUser(githubID, githubLogin, githubName, githubEmail, githubAvatarUrl, githubAccessToken, githubBio, githubHtmlUrl, githubCreatedAt)
 	return s.repo.Create(ctx, e)
 }
 
-// UpdateUser Update a user
-func (s *Service) UpdateUser(ctx context.Context, e *entity.User) (*entity.User, error) {
-
-	e.UpdatedAt = time.Now()
+// Update a user
+func (s *Service) Update(ctx context.Context, e *entity.User) (*entity.User, error) {
 	return s.repo.Update(ctx, e)
 }
 
-// DeleteUser Delete a user
-func (s *Service) DeleteUser(ctx context.Context, id *entity.ID) error {
-	u, err := s.GetUser(ctx, id)
+// Delete a user
+func (s *Service) Delete(ctx context.Context, id *entity.ID) error {
+	u, err := s.Get(ctx, id)
 	if u == nil {
-		return entity.ErrNotFound
+		return err
 	}
 	if err != nil {
 		return err

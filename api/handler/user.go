@@ -1,32 +1,43 @@
 package handler
 
 import (
-	"github.com/janghanul090801/GitByeo/api/presenter"
-
-	"github.com/janghanul090801/GitByeo/usecase/user"
-
+	"errors"
 	"github.com/gofiber/fiber/v2"
+	"github.com/janghanul090801/GitByeo/api/middleware"
+	"github.com/janghanul090801/GitByeo/api/presenter"
+	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/usecase/github"
+	"github.com/janghanul090801/GitByeo/usecase/user"
+	"log"
 )
 
-func NewUserHandler(app fiber.Router, service user.UseCase) {
+func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase) {
 	app.Get("/", listUser(service))
-	app.Delete("/:id", deleteUser(service))
+	app.Get("/commit", commitLoad(service, githubService))
 	app.Get("/:id", getUser(service))
+
+	private := app.Group("/private").Use(middleware.JwtMiddleware)
+	private.Delete("/:id", deleteUser(service))
 }
+
+// @Summary 사용자 목록 조회
+// @Description 모든 사용자 목록을 조회합니다.
+// @Tags User
+// @Success 200 {array} presenter.User "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/ [get]
 func listUser(service user.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
-		users, err := service.ListUsers(ctx)
+		users, err := service.List(ctx)
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(&fiber.Map{
-				"status": "error",
-				"error":  err.Error(),
-			})
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
 		userResponses := make([]presenter.User, len(users))
-		for i, user := range users {
-			userResponses[i] = presenter.ToResponse(user)
+		for i, u := range users {
+			userResponses[i] = *presenter.ToUserResponse(u)
 		}
 
 		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
@@ -35,7 +46,92 @@ func listUser(service user.UseCase) fiber.Handler {
 		})
 	}
 }
-func getUser(service user.UseCase) fiber.Handler { return nil }
+
+// @Summary 사용자 정보 조회
+// @Description 특정 사용자의 정보를 조회합니다.
+// @Tags User
+// @Security ApiKeyAuth
+// @Param id path string true "사용자 ID"
+// @Success 200 {object} presenter.User "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/{id} [get]
+func getUser(service user.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+		id, err := entity.StringToID(c.Params("id"))
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+		u, err := service.Get(ctx, &id)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		userResponse := *presenter.ToUserResponse(u)
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   userResponse,
+			"error":  nil,
+		})
+	}
+}
+
+// @Summary 사용자 정보 삭제
+// @Description 특정 사용자의 정보를 삭제합니다.
+// @Tags User
+// @Security ApiKeyAuth
+// @Param id path string true "사용자 ID"
+// @Success 200 {object} presenter.SuccessResponse "Success"
+// @Failure 403 {object} presenter.ErrorResponse "Error"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/private/{id} [delete]
 func deleteUser(service user.UseCase) fiber.Handler {
-	return func(c *fiber.Ctx) error { return nil }
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+		id := c.Locals("id").(entity.ID)
+
+		userID, err := entity.StringToID(c.Params("id"))
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		if id != userID {
+			return infra_util.NewError(c, fiber.StatusForbidden, errors.New("user is not allowed"))
+		}
+
+		err = service.Delete(ctx, &userID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"error":  nil,
+		})
+	}
+}
+
+// @Summary 커밋 로드
+// @Description GitHub에서 커밋을 로드합니다.
+// @Tags User
+// @Success 200
+// @Router /users/commit [get]
+func commitLoad(service user.UseCase, githubService github.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+		users, _ := service.List(ctx)
+		for _, u := range users {
+			err := githubService.LoadFromGithub(ctx, u)
+			if err != nil {
+				log.Printf("Failed to load events: %v", err)
+			}
+		}
+
+		err := githubService.SaveCommitDetail(ctx)
+		if err != nil {
+			log.Printf("Failed to save commit: %v", err)
+		}
+
+		return nil
+	}
 }

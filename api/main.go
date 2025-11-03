@@ -2,10 +2,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	_ "github.com/janghanul090801/GitByeo/api/docs"
 	"github.com/janghanul090801/GitByeo/infrastructure/cron"
-	"github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/usecase/analysis"
+	"github.com/janghanul090801/GitByeo/usecase/feedback"
+	"github.com/janghanul090801/GitByeo/usecase/github"
 	"log"
 
 	"github.com/gofiber/swagger"
@@ -26,14 +30,15 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/gofiber/fiber/v2/middleware/requestid"
+	_ "github.com/janghanul090801/GitByeo/ent/runtime"
 	_ "github.com/lib/pq"
 )
 
 // @title			Fiber API
 // @version		1.0
 // @description	This is swagger for Fiber
-// @host			localhost:3030
-// @BasePath		/
+// @host			localhost:8000
+// @BasePath		/api
 func main() {
 
 	config.LoadEnvironmentFile(".env")
@@ -42,12 +47,18 @@ func main() {
 
 	// Creates a new Fiber instance.
 	app := fiber.New(fiber.Config{
-		AppName:      "Fiber Ent Clean Architecture",
+		AppName:      "Gitbyeo Backend",
 		ServerHeader: "Fiber",
 	})
 
 	// Use global middlewares.
-	app.Use(cors.New())
+	cors.New(cors.Config{
+		AllowOriginsFunc: func(origin string) bool {
+			return true
+		},
+		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
+		AllowCredentials: true,
+	})
 	app.Use(compress.New())
 	app.Use(etag.New())
 	app.Use(favicon.New())
@@ -70,33 +81,37 @@ func main() {
 	userRepository := repository.NewUserRepoEnt(client)
 	eventRepository := repository.NewEventRepoEnt(client)
 	repositoryRepository := repository.NewRepoRepositoryEnt(client)
+	analysisRepository := repository.NewAnalysisRepoEnt(client)
+	commitFileRepository := repository.NewCommitFileRepoEnt(client)
+	feedbackRepository := repository.NewFeedbackRepo(client)
 
-	// Create all of our services.
+	// Create services.
 	userService := user.NewService(userRepository)
-	eventService := event.NewService(eventRepository, repositoryRepository, userRepository)
+	// eventService := event.NewService(eventRepository)
+	githubService := github.NewService(eventRepository, repositoryRepository, userRepository, analysisRepository, commitFileRepository)
+	analysisService := analysis.NewService(analysisRepository, commitFileRepository)
+	feedbackService := feedback.NewService(feedbackRepository)
 
 	// Cron job
-	s := cron.NewScheduler(context.Background(), eventService, userService)
+	s := cron.NewScheduler(context.Background(), githubService, userService)
 	s.RegisterJobs()
 	go s.Run()
 
 	api := app.Group("/api")
 
-	// Prepare our endpoints for the API.
-	handler.NewUserHandler(api.Group("/users"), userService)
+	// Register Handler
+	handler.NewUserHandler(api.Group("/users"), userService, githubService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
+	handler.NewCommitHandler(api.Group("/commit"), analysisService, feedbackService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {
-		errorMessage := fmt.Sprintf("Route '%s' does not exist in this API!", c.OriginalURL())
+		notFoundErr := errors.New(fmt.Sprintf("Route '%s' does not exist in this API!", c.OriginalURL()))
 
-		return c.Status(fiber.StatusNotFound).JSON(&fiber.Map{
-			"status":  "fail",
-			"message": errorMessage,
-		})
+		return infra_util.NewError(c, fiber.StatusNotFound, notFoundErr)
 	})
 
-	// Listen to port 3000.s
+	// Listen to port from .env
 	log.Fatal(app.Listen(fmt.Sprintf(":%s", config.Env.APIPort)))
 }
 

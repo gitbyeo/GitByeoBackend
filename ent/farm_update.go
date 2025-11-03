@@ -29,6 +29,54 @@ func (_u *FarmUpdate) Where(ps ...predicate.Farm) *FarmUpdate {
 	return _u
 }
 
+// SetRices sets the "rices" field.
+func (_u *FarmUpdate) SetRices(v []byte) *FarmUpdate {
+	_u.mutation.SetRices(v)
+	return _u
+}
+
+// SetYear sets the "year" field.
+func (_u *FarmUpdate) SetYear(v int8) *FarmUpdate {
+	_u.mutation.ResetYear()
+	_u.mutation.SetYear(v)
+	return _u
+}
+
+// SetNillableYear sets the "year" field if the given value is not nil.
+func (_u *FarmUpdate) SetNillableYear(v *int8) *FarmUpdate {
+	if v != nil {
+		_u.SetYear(*v)
+	}
+	return _u
+}
+
+// AddYear adds value to the "year" field.
+func (_u *FarmUpdate) AddYear(v int8) *FarmUpdate {
+	_u.mutation.AddYear(v)
+	return _u
+}
+
+// SetMonth sets the "month" field.
+func (_u *FarmUpdate) SetMonth(v int8) *FarmUpdate {
+	_u.mutation.ResetMonth()
+	_u.mutation.SetMonth(v)
+	return _u
+}
+
+// SetNillableMonth sets the "month" field if the given value is not nil.
+func (_u *FarmUpdate) SetNillableMonth(v *int8) *FarmUpdate {
+	if v != nil {
+		_u.SetMonth(*v)
+	}
+	return _u
+}
+
+// AddMonth adds value to the "month" field.
+func (_u *FarmUpdate) AddMonth(v int8) *FarmUpdate {
+	_u.mutation.AddMonth(v)
+	return _u
+}
+
 // SetUserID sets the "user" edge to the User entity by ID.
 func (_u *FarmUpdate) SetUserID(id uuid.UUID) *FarmUpdate {
 	_u.mutation.SetUserID(id)
@@ -80,6 +128,21 @@ func (_u *FarmUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FarmUpdate) check() error {
+	if v, ok := _u.mutation.Rices(); ok {
+		if err := farm.RicesValidator(v); err != nil {
+			return &ValidationError{Name: "rices", err: fmt.Errorf(`ent: validator failed for field "Farm.rices": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Year(); ok {
+		if err := farm.YearValidator(v); err != nil {
+			return &ValidationError{Name: "year", err: fmt.Errorf(`ent: validator failed for field "Farm.year": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Month(); ok {
+		if err := farm.MonthValidator(v); err != nil {
+			return &ValidationError{Name: "month", err: fmt.Errorf(`ent: validator failed for field "Farm.month": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Farm.user"`)
 	}
@@ -90,13 +153,28 @@ func (_u *FarmUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Rices(); ok {
+		_spec.SetField(farm.FieldRices, field.TypeBytes, value)
+	}
+	if value, ok := _u.mutation.Year(); ok {
+		_spec.SetField(farm.FieldYear, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.AddedYear(); ok {
+		_spec.AddField(farm.FieldYear, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.Month(); ok {
+		_spec.SetField(farm.FieldMonth, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.AddedMonth(); ok {
+		_spec.AddField(farm.FieldMonth, field.TypeInt8, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -145,6 +223,54 @@ type FarmUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *FarmMutation
+}
+
+// SetRices sets the "rices" field.
+func (_u *FarmUpdateOne) SetRices(v []byte) *FarmUpdateOne {
+	_u.mutation.SetRices(v)
+	return _u
+}
+
+// SetYear sets the "year" field.
+func (_u *FarmUpdateOne) SetYear(v int8) *FarmUpdateOne {
+	_u.mutation.ResetYear()
+	_u.mutation.SetYear(v)
+	return _u
+}
+
+// SetNillableYear sets the "year" field if the given value is not nil.
+func (_u *FarmUpdateOne) SetNillableYear(v *int8) *FarmUpdateOne {
+	if v != nil {
+		_u.SetYear(*v)
+	}
+	return _u
+}
+
+// AddYear adds value to the "year" field.
+func (_u *FarmUpdateOne) AddYear(v int8) *FarmUpdateOne {
+	_u.mutation.AddYear(v)
+	return _u
+}
+
+// SetMonth sets the "month" field.
+func (_u *FarmUpdateOne) SetMonth(v int8) *FarmUpdateOne {
+	_u.mutation.ResetMonth()
+	_u.mutation.SetMonth(v)
+	return _u
+}
+
+// SetNillableMonth sets the "month" field if the given value is not nil.
+func (_u *FarmUpdateOne) SetNillableMonth(v *int8) *FarmUpdateOne {
+	if v != nil {
+		_u.SetMonth(*v)
+	}
+	return _u
+}
+
+// AddMonth adds value to the "month" field.
+func (_u *FarmUpdateOne) AddMonth(v int8) *FarmUpdateOne {
+	_u.mutation.AddMonth(v)
+	return _u
 }
 
 // SetUserID sets the "user" edge to the User entity by ID.
@@ -211,6 +337,21 @@ func (_u *FarmUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FarmUpdateOne) check() error {
+	if v, ok := _u.mutation.Rices(); ok {
+		if err := farm.RicesValidator(v); err != nil {
+			return &ValidationError{Name: "rices", err: fmt.Errorf(`ent: validator failed for field "Farm.rices": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Year(); ok {
+		if err := farm.YearValidator(v); err != nil {
+			return &ValidationError{Name: "year", err: fmt.Errorf(`ent: validator failed for field "Farm.year": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Month(); ok {
+		if err := farm.MonthValidator(v); err != nil {
+			return &ValidationError{Name: "month", err: fmt.Errorf(`ent: validator failed for field "Farm.month": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Farm.user"`)
 	}
@@ -221,7 +362,7 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(farm.Table, farm.Columns, sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Farm.id" for update`)}
@@ -245,6 +386,21 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Rices(); ok {
+		_spec.SetField(farm.FieldRices, field.TypeBytes, value)
+	}
+	if value, ok := _u.mutation.Year(); ok {
+		_spec.SetField(farm.FieldYear, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.AddedYear(); ok {
+		_spec.AddField(farm.FieldYear, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.Month(); ok {
+		_spec.SetField(farm.FieldMonth, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.AddedMonth(); ok {
+		_spec.AddField(farm.FieldMonth, field.TypeInt8, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
