@@ -24,6 +24,10 @@ func (s *Service) GetListByUserID(ctx context.Context, userID *entity.ID) ([]*en
 	return s.analysisRepo.GetListByUserID(ctx, userID)
 }
 
+func (s *Service) GetListByUserIDAndIsNotEnd(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error) {
+	return s.analysisRepo.GetListByUserIDAndIsNotEnd(ctx, userID)
+}
+
 func (s *Service) SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error {
 	return s.analysisRepo.SetIsPublic(ctx, ID, isPublic)
 }

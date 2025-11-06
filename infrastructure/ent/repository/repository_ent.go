@@ -73,7 +73,14 @@ func (r *RepoRepositoryEnt) ListUser(ctx context.Context, userID *entity.ID) ([]
 }
 
 func (r *RepoRepositoryEnt) Create(ctx context.Context, repo *entity.Repository) (*entity.Repository, error) {
-	fmt.Println("im a live - in repo")
+
+	exist, _ := r.client.Repository.Query().Where(
+		repository.GithubIDEQ(repo.GithubID),
+	).Only(ctx)
+	if exist != nil {
+		return &entity.Repository{Repository: *exist}, nil
+	}
+
 	entRepoID, err := r.client.Repository.Create().
 		SetName(repo.Name).
 		SetNillableURL(repo.URL).

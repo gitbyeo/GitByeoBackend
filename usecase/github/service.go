@@ -13,7 +13,6 @@ import (
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
 	"net/http"
-	"time"
 )
 
 type Service struct {
@@ -53,7 +52,7 @@ func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.G
 	repo := &entity.Repository{}
 	for _, githubEvent := range githubEvents {
 		repo, _ = s.repoRepo.Create(ctx, entity.NewRepository(githubEvent.Repo.ID, githubEvent.Repo.Name, util.ToStringPtr(githubEvent.Repo.URL)))
-		fmt.Println("im a live")
+
 		u, err := s.userRepo.GetByGithubID(ctx, githubEvent.Actor.ID)
 		if err != nil {
 			return err
@@ -96,26 +95,9 @@ func (s *Service) SaveCommitDetail(ctx context.Context) error {
 			log.Fatal(err)
 		}
 		defer resp.Body.Close()
-		var commitDetail struct {
-			Sha   string `json:"sha"`
-			Stats struct {
-				Additions int `json:"additions"`
-				Deletions int `json:"deletions"`
-			} `json:"stats"`
-			Files []struct {
-				Filename  string `json:"filename"`
-				Status    string `json:"status"`
-				Additions int    `json:"additions"`
-				Deletions int    `json:"deletions"`
-				Patch     string `json:"patch"`
-			} `json:"files"`
-			Commit struct {
-				Message   string `json:"message"`
-				Committer struct {
-					Date time.Time `json:"date"`
-				} `json:"committer"`
-			} `json:"commit"`
-		}
+
+		var commitDetail entity.CommitDetail
+
 		json.NewDecoder(resp.Body).Decode(&commitDetail)
 
 		anal := entity.NewAnalysis("test AI Description", commitDetail.Commit.Message, event.Edges.Repo.Name, event.Payload["ref"].(string), commitDetail.Stats.Additions, commitDetail.Stats.Deletions, commitDetail.Commit.Committer.Date)

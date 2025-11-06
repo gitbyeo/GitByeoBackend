@@ -32,4 +32,5 @@ type UseCase interface {
 	SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error
 	SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error
 	GetScore(ctx context.Context, ID *entity.ID) (uint8, error)
+	GetListByUserIDAndIsNotEnd(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
 }

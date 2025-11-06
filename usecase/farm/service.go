@@ -48,7 +48,7 @@ func (s *Service) UpdateDay(ctx context.Context, ID *entity.ID, day, grade uint8
 
 func (s *Service) GeneralFromHistory(ctx context.Context, userID *entity.ID) ([]*entity.Farm, error) {
 
-	analyses, err := s.analysisService.GetListByUserID(ctx, userID)
+	analyses, err := s.analysisService.GetListByUserIDAndIsNotEnd(ctx, userID)
 
 	if err != nil {
 		return nil, err

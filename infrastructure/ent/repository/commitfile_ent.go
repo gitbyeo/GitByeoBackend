@@ -81,6 +81,17 @@ func (r *CommitFileRepo) Create(ctx context.Context, commitFile *entity.CommitFi
 		return nil, err
 	}
 
+	exist, _ := r.client.CommitFile.Query().
+		Where(
+			commitfile.FilenameEQ(commitFile.Filename),
+			commitfile.HasAnalysisWith(
+				analysis.IDEQ(a.ID),
+			),
+		).Only(ctx)
+	if exist != nil {
+		return &entity.CommitFile{CommitFile: *exist}, nil
+	}
+
 	cf, err := r.client.CommitFile.Create().
 		SetFilename(commitFile.Filename).
 		SetStatus(commitFile.Status).
