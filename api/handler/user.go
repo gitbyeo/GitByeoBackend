@@ -15,13 +15,13 @@ import (
 )
 
 func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase) {
+	private := app.Group("/private").Use(middleware.JwtMiddleware)
+	private.Delete("/:id", deleteUser(service))
+
 	app.Get("/", listUser(service))
 	app.Get("/commit", commitLoad(service, githubService, farmService))
 	app.Get("/events", getEvents(eventService))
 	app.Get("/:id", getUser(service))
-
-	private := app.Group("/private").Use(middleware.JwtMiddleware)
-	private.Delete("/:id", deleteUser(service))
 }
 
 // @Summary 사용자 목록 조회

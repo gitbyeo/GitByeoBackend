@@ -11,7 +11,6 @@ import (
 )
 
 func NewFarmHandler(app fiber.Router, farmService farm.UseCase) {
-
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Get("/:year", getMyFarm(farmService))
 

@@ -13,14 +13,14 @@ import (
 )
 
 func NewCommitHandler(app fiber.Router, analysisService analysis.UseCase, feedbackService feedback.UseCase) {
-	app.Get("/user/:id", getCommits(analysisService))
-	app.Get("/analysis/:id/feedback", getFeedbacks(feedbackService))
-	app.Get("/analysis/:id", getCommitAnalysis(analysisService))
-
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Get("/", getMyCommits(analysisService))
 	private.Post("/analysis/:id", postFeedback(feedbackService))
 	private.Patch("/:id", setIsPublic(analysisService))
+
+	app.Get("/user/:id", getCommits(analysisService))
+	app.Get("/analysis/:id/feedback", getFeedbacks(feedbackService))
+	app.Get("/analysis/:id", getCommitAnalysis(analysisService))
 }
 
 // @Summary 내 커밋 목록 조회
