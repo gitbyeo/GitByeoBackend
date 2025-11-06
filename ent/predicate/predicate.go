@@ -15,17 +15,8 @@ type Event func(*sql.Selector)
 // Farm is the predicate function for farm builders.
 type Farm func(*sql.Selector)
 
-// Post is the predicate function for post builders.
-type Post func(*sql.Selector)
-
 // Repository is the predicate function for repository builders.
 type Repository func(*sql.Selector)
-
-// RootCommunity is the predicate function for rootcommunity builders.
-type RootCommunity func(*sql.Selector)
-
-// SubCommunity is the predicate function for subcommunity builders.
-type SubCommunity func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

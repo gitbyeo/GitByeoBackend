@@ -53,11 +53,9 @@ type UserEdges struct {
 	Farm *Farm `json:"farm,omitempty"`
 	// Events holds the value of the events edge.
 	Events []*Event `json:"events,omitempty"`
-	// Posts holds the value of the posts edge.
-	Posts []*Post `json:"posts,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [2]bool
 }
 
 // FarmOrErr returns the Farm value or an error if the edge
@@ -78,15 +76,6 @@ func (e UserEdges) EventsOrErr() ([]*Event, error) {
 		return e.Events, nil
 	}
 	return nil, &NotLoadedError{edge: "events"}
-}
-
-// PostsOrErr returns the Posts value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) PostsOrErr() ([]*Post, error) {
-	if e.loadedTypes[2] {
-		return e.Posts, nil
-	}
-	return nil, &NotLoadedError{edge: "posts"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -213,11 +202,6 @@ func (_m *User) QueryFarm() *FarmQuery {
 // QueryEvents queries the "events" edge of the User entity.
 func (_m *User) QueryEvents() *EventQuery {
 	return NewUserClient(_m.config).QueryEvents(_m)
-}
-
-// QueryPosts queries the "posts" edge of the User entity.
-func (_m *User) QueryPosts() *PostQuery {
-	return NewUserClient(_m.config).QueryPosts(_m)
 }
 
 // Update returns a builder for updating this User.

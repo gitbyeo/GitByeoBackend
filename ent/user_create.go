@@ -15,7 +15,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
-	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -179,21 +178,6 @@ func (_c *UserCreate) AddEvents(v ...*Event) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddEventIDs(ids...)
-}
-
-// AddPostIDs adds the "posts" edge to the Post entity by IDs.
-func (_c *UserCreate) AddPostIDs(ids ...int) *UserCreate {
-	_c.mutation.AddPostIDs(ids...)
-	return _c
-}
-
-// AddPosts adds the "posts" edges to the Post entity.
-func (_c *UserCreate) AddPosts(v ...*Post) *UserCreate {
-	ids := make([]int, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddPostIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -396,22 +380,6 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(event.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.PostsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.PostsTable,
-			Columns: []string{user.PostsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
