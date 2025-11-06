@@ -236,10 +236,17 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
-// ByFarmField orders the results by farm field.
-func ByFarmField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByFarmCount orders the results by farm count.
+func ByFarmCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFarmStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborsCount(s, newFarmStep(), opts...)
+	}
+}
+
+// ByFarm orders the results by farm terms.
+func ByFarm(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFarmStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -330,7 +337,7 @@ func newFarmStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FarmInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, false, FarmTable, FarmColumn),
+		sqlgraph.Edge(sqlgraph.O2M, false, FarmTable, FarmColumn),
 	)
 }
 func newEventsStep() *sqlgraph.Step {

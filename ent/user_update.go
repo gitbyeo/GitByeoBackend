@@ -248,23 +248,19 @@ func (_u *UserUpdate) SetUpdatedAt(v time.Time) *UserUpdate {
 	return _u
 }
 
-// SetFarmID sets the "farm" edge to the Farm entity by ID.
-func (_u *UserUpdate) SetFarmID(id uuid.UUID) *UserUpdate {
-	_u.mutation.SetFarmID(id)
+// AddFarmIDs adds the "farm" edge to the Farm entity by IDs.
+func (_u *UserUpdate) AddFarmIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.AddFarmIDs(ids...)
 	return _u
 }
 
-// SetNillableFarmID sets the "farm" edge to the Farm entity by ID if the given value is not nil.
-func (_u *UserUpdate) SetNillableFarmID(id *uuid.UUID) *UserUpdate {
-	if id != nil {
-		_u = _u.SetFarmID(*id)
+// AddFarm adds the "farm" edges to the Farm entity.
+func (_u *UserUpdate) AddFarm(v ...*Farm) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _u
-}
-
-// SetFarm sets the "farm" edge to the Farm entity.
-func (_u *UserUpdate) SetFarm(v *Farm) *UserUpdate {
-	return _u.SetFarmID(v.ID)
+	return _u.AddFarmIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
@@ -362,10 +358,25 @@ func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
 }
 
-// ClearFarm clears the "farm" edge to the Farm entity.
+// ClearFarm clears all "farm" edges to the Farm entity.
 func (_u *UserUpdate) ClearFarm() *UserUpdate {
 	_u.mutation.ClearFarm()
 	return _u
+}
+
+// RemoveFarmIDs removes the "farm" edge to Farm entities by IDs.
+func (_u *UserUpdate) RemoveFarmIDs(ids ...uuid.UUID) *UserUpdate {
+	_u.mutation.RemoveFarmIDs(ids...)
+	return _u
+}
+
+// RemoveFarm removes "farm" edges to Farm entities.
+func (_u *UserUpdate) RemoveFarm(v ...*Farm) *UserUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFarmIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -636,7 +647,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.FarmCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.FarmTable,
 			Columns: []string{user.FarmColumn},
@@ -647,9 +658,25 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
+	if nodes := _u.mutation.RemovedFarmIDs(); len(nodes) > 0 && !_u.mutation.FarmCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FarmTable,
+			Columns: []string{user.FarmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
 	if nodes := _u.mutation.FarmIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.FarmTable,
 			Columns: []string{user.FarmColumn},
@@ -1166,23 +1193,19 @@ func (_u *UserUpdateOne) SetUpdatedAt(v time.Time) *UserUpdateOne {
 	return _u
 }
 
-// SetFarmID sets the "farm" edge to the Farm entity by ID.
-func (_u *UserUpdateOne) SetFarmID(id uuid.UUID) *UserUpdateOne {
-	_u.mutation.SetFarmID(id)
+// AddFarmIDs adds the "farm" edge to the Farm entity by IDs.
+func (_u *UserUpdateOne) AddFarmIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.AddFarmIDs(ids...)
 	return _u
 }
 
-// SetNillableFarmID sets the "farm" edge to the Farm entity by ID if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableFarmID(id *uuid.UUID) *UserUpdateOne {
-	if id != nil {
-		_u = _u.SetFarmID(*id)
+// AddFarm adds the "farm" edges to the Farm entity.
+func (_u *UserUpdateOne) AddFarm(v ...*Farm) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _u
-}
-
-// SetFarm sets the "farm" edge to the Farm entity.
-func (_u *UserUpdateOne) SetFarm(v *Farm) *UserUpdateOne {
-	return _u.SetFarmID(v.ID)
+	return _u.AddFarmIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
@@ -1280,10 +1303,25 @@ func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
 }
 
-// ClearFarm clears the "farm" edge to the Farm entity.
+// ClearFarm clears all "farm" edges to the Farm entity.
 func (_u *UserUpdateOne) ClearFarm() *UserUpdateOne {
 	_u.mutation.ClearFarm()
 	return _u
+}
+
+// RemoveFarmIDs removes the "farm" edge to Farm entities by IDs.
+func (_u *UserUpdateOne) RemoveFarmIDs(ids ...uuid.UUID) *UserUpdateOne {
+	_u.mutation.RemoveFarmIDs(ids...)
+	return _u
+}
+
+// RemoveFarm removes "farm" edges to Farm entities.
+func (_u *UserUpdateOne) RemoveFarm(v ...*Farm) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveFarmIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -1584,7 +1622,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if _u.mutation.FarmCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.FarmTable,
 			Columns: []string{user.FarmColumn},
@@ -1595,9 +1633,25 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
+	if nodes := _u.mutation.RemovedFarmIDs(); len(nodes) > 0 && !_u.mutation.FarmCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.FarmTable,
+			Columns: []string{user.FarmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(farm.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
 	if nodes := _u.mutation.FarmIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.FarmTable,
 			Columns: []string{user.FarmColumn},

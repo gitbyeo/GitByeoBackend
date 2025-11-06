@@ -8,6 +8,8 @@ import (
 	"github.com/janghanul090801/GitByeo/infrastructure/cron"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
 	"github.com/janghanul090801/GitByeo/usecase/analysis"
+	"github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/janghanul090801/GitByeo/usecase/farm"
 	"github.com/janghanul090801/GitByeo/usecase/feedback"
 	"github.com/janghanul090801/GitByeo/usecase/github"
 	"log"
@@ -84,13 +86,15 @@ func main() {
 	analysisRepository := repository.NewAnalysisRepoEnt(client)
 	commitFileRepository := repository.NewCommitFileRepoEnt(client)
 	feedbackRepository := repository.NewFeedbackRepo(client)
+	farmRepository := repository.NewFarmRepo(client)
 
 	// Create services.
 	userService := user.NewService(userRepository)
-	// eventService := event.NewService(eventRepository)
+	eventService := event.NewService(eventRepository)
 	githubService := github.NewService(eventRepository, repositoryRepository, userRepository, analysisRepository, commitFileRepository)
 	analysisService := analysis.NewService(analysisRepository, commitFileRepository)
 	feedbackService := feedback.NewService(feedbackRepository)
+	farmService := farm.NewService(farmRepository, analysisService)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), githubService, userService)
@@ -100,9 +104,10 @@ func main() {
 	api := app.Group("/api")
 
 	// Register Handler
-	handler.NewUserHandler(api.Group("/users"), userService, githubService)
+	handler.NewUserHandler(api.Group("/users"), userService, githubService, eventService, farmService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
 	handler.NewCommitHandler(api.Group("/commit"), analysisService, feedbackService)
+	handler.NewFarmHandler(api.Group("/farms"), farmService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

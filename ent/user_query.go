@@ -87,7 +87,7 @@ func (_q *UserQuery) QueryFarm() *FarmQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(farm.Table, farm.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, user.FarmTable, user.FarmColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.FarmTable, user.FarmColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -616,8 +616,9 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 		return nodes, nil
 	}
 	if query := _q.withFarm; query != nil {
-		if err := _q.loadFarm(ctx, query, nodes, nil,
-			func(n *User, e *Farm) { n.Edges.Farm = e }); err != nil {
+		if err := _q.loadFarm(ctx, query, nodes,
+			func(n *User) { n.Edges.Farm = []*Farm{} },
+			func(n *User, e *Farm) { n.Edges.Farm = append(n.Edges.Farm, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -672,6 +673,9 @@ func (_q *UserQuery) loadFarm(ctx context.Context, query *FarmQuery, nodes []*Us
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
 	}
 	query.withFKs = true
 	query.Where(predicate.Farm(func(s *sql.Selector) {

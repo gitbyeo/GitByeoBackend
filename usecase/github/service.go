@@ -25,7 +25,7 @@ type Service struct {
 }
 
 func (s *Service) LoadFromGithub(ctx context.Context, user *entity.User) error {
-	url := fmt.Sprintf("https://api.github.com/users/%s/events", user.GithubLogin)
+	url := fmt.Sprintf("https://api.github.com/users/%s/events?per_page=100&page=1", user.GithubLogin)
 
 	req, _ := http.NewRequest("GET", url, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
@@ -53,6 +53,7 @@ func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.G
 	repo := &entity.Repository{}
 	for _, githubEvent := range githubEvents {
 		repo, _ = s.repoRepo.Create(ctx, entity.NewRepository(githubEvent.Repo.ID, githubEvent.Repo.Name, util.ToStringPtr(githubEvent.Repo.URL)))
+		fmt.Println("im a live")
 		u, err := s.userRepo.GetByGithubID(ctx, githubEvent.Actor.ID)
 		if err != nil {
 			return err
@@ -75,7 +76,6 @@ func (s *Service) SaveCommitDetail(ctx context.Context) error {
 
 	for _, event := range events {
 		// /repos/{owner}/{repo}/commits/{commit_sha}
-
 		url := fmt.Sprintf(
 			"https://api.github.com/repos/%s/commits/%s",
 			event.Edges.Repo.Name,

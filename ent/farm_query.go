@@ -76,7 +76,7 @@ func (_q *FarmQuery) QueryUser() *UserQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(farm.Table, farm.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, farm.UserTable, farm.UserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, farm.UserTable, farm.UserColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil

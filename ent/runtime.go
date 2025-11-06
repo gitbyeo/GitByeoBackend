@@ -50,10 +50,10 @@ func init() {
 	analysisDescIsPublic := analysisFields[7].Descriptor()
 	// analysis.DefaultIsPublic holds the default value on creation for the is_public field.
 	analysis.DefaultIsPublic = analysisDescIsPublic.Default.(bool)
-	// analysisDescIsAnalyzed is the schema descriptor for is_analyzed field.
-	analysisDescIsAnalyzed := analysisFields[8].Descriptor()
-	// analysis.DefaultIsAnalyzed holds the default value on creation for the is_analyzed field.
-	analysis.DefaultIsAnalyzed = analysisDescIsAnalyzed.Default.(bool)
+	// analysisDescIsEnd is the schema descriptor for is_end field.
+	analysisDescIsEnd := analysisFields[8].Descriptor()
+	// analysis.DefaultIsEnd holds the default value on creation for the is_end field.
+	analysis.DefaultIsEnd = analysisDescIsEnd.Default.(bool)
 	// analysisDescCreatedAt is the schema descriptor for created_at field.
 	analysisDescCreatedAt := analysisFields[10].Descriptor()
 	// analysis.DefaultCreatedAt holds the default value on creation for the created_at field.
@@ -138,8 +138,12 @@ func init() {
 	eventDescType := eventFields[2].Descriptor()
 	// event.TypeValidator is a validator for the "type" field. It is called by the builders before save.
 	event.TypeValidator = eventDescType.Validators[0].(func(string) error)
+	// eventDescIsAnalyzed is the schema descriptor for is_analyzed field.
+	eventDescIsAnalyzed := eventFields[5].Descriptor()
+	// event.DefaultIsAnalyzed holds the default value on creation for the is_analyzed field.
+	event.DefaultIsAnalyzed = eventDescIsAnalyzed.Default.(bool)
 	// eventDescCreatedAt is the schema descriptor for created_at field.
-	eventDescCreatedAt := eventFields[5].Descriptor()
+	eventDescCreatedAt := eventFields[6].Descriptor()
 	// event.DefaultCreatedAt holds the default value on creation for the created_at field.
 	event.DefaultCreatedAt = eventDescCreatedAt.Default.(func() time.Time)
 	// eventDescID is the schema descriptor for id field.
@@ -157,7 +161,7 @@ func init() {
 	// farmDescYear is the schema descriptor for year field.
 	farmDescYear := farmFields[2].Descriptor()
 	// farm.YearValidator is a validator for the "year" field. It is called by the builders before save.
-	farm.YearValidator = farmDescYear.Validators[0].(func(int8) error)
+	farm.YearValidator = farmDescYear.Validators[0].(func(int) error)
 	// farmDescMonth is the schema descriptor for month field.
 	farmDescMonth := farmFields[3].Descriptor()
 	// farm.MonthValidator is a validator for the "month" field. It is called by the builders before save.

@@ -51,6 +51,20 @@ func (_c *EventCreate) SetGithubCreatedAt(v time.Time) *EventCreate {
 	return _c
 }
 
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (_c *EventCreate) SetIsAnalyzed(v bool) *EventCreate {
+	_c.mutation.SetIsAnalyzed(v)
+	return _c
+}
+
+// SetNillableIsAnalyzed sets the "is_analyzed" field if the given value is not nil.
+func (_c *EventCreate) SetNillableIsAnalyzed(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetIsAnalyzed(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *EventCreate) SetCreatedAt(v time.Time) *EventCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -177,6 +191,10 @@ func (_c *EventCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *EventCreate) defaults() {
+	if _, ok := _c.mutation.IsAnalyzed(); !ok {
+		v := event.DefaultIsAnalyzed
+		_c.mutation.SetIsAnalyzed(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := event.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -205,6 +223,9 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
 		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "Event.github_created_at"`)}
+	}
+	if _, ok := _c.mutation.IsAnalyzed(); !ok {
+		return &ValidationError{Name: "is_analyzed", err: errors.New(`ent: missing required field "Event.is_analyzed"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Event.created_at"`)}
@@ -263,6 +284,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(event.FieldGithubCreatedAt, field.TypeTime, value)
 		_node.GithubCreatedAt = value
+	}
+	if value, ok := _c.mutation.IsAnalyzed(); ok {
+		_spec.SetField(event.FieldIsAnalyzed, field.TypeBool, value)
+		_node.IsAnalyzed = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(event.FieldCreatedAt, field.TypeTime, value)
@@ -423,6 +448,18 @@ func (u *EventUpsert) UpdateGithubCreatedAt() *EventUpsert {
 	return u
 }
 
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *EventUpsert) SetIsAnalyzed(v bool) *EventUpsert {
+	u.Set(event.FieldIsAnalyzed, v)
+	return u
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *EventUpsert) UpdateIsAnalyzed() *EventUpsert {
+	u.SetExcluded(event.FieldIsAnalyzed)
+	return u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (u *EventUpsert) SetCreatedAt(v time.Time) *EventUpsert {
 	u.Set(event.FieldCreatedAt, v)
@@ -548,6 +585,20 @@ func (u *EventUpsertOne) SetGithubCreatedAt(v time.Time) *EventUpsertOne {
 func (u *EventUpsertOne) UpdateGithubCreatedAt() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateGithubCreatedAt()
+	})
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *EventUpsertOne) SetIsAnalyzed(v bool) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetIsAnalyzed(v)
+	})
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateIsAnalyzed() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateIsAnalyzed()
 	})
 }
 
@@ -847,6 +898,20 @@ func (u *EventUpsertBulk) SetGithubCreatedAt(v time.Time) *EventUpsertBulk {
 func (u *EventUpsertBulk) UpdateGithubCreatedAt() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateGithubCreatedAt()
+	})
+}
+
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (u *EventUpsertBulk) SetIsAnalyzed(v bool) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetIsAnalyzed(v)
+	})
+}
+
+// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateIsAnalyzed() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateIsAnalyzed()
 	})
 }
 

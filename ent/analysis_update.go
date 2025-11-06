@@ -145,16 +145,16 @@ func (_u *AnalysisUpdate) SetNillableIsPublic(v *bool) *AnalysisUpdate {
 	return _u
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (_u *AnalysisUpdate) SetIsAnalyzed(v bool) *AnalysisUpdate {
-	_u.mutation.SetIsAnalyzed(v)
+// SetIsEnd sets the "is_end" field.
+func (_u *AnalysisUpdate) SetIsEnd(v bool) *AnalysisUpdate {
+	_u.mutation.SetIsEnd(v)
 	return _u
 }
 
-// SetNillableIsAnalyzed sets the "is_analyzed" field if the given value is not nil.
-func (_u *AnalysisUpdate) SetNillableIsAnalyzed(v *bool) *AnalysisUpdate {
+// SetNillableIsEnd sets the "is_end" field if the given value is not nil.
+func (_u *AnalysisUpdate) SetNillableIsEnd(v *bool) *AnalysisUpdate {
 	if v != nil {
-		_u.SetIsAnalyzed(*v)
+		_u.SetIsEnd(*v)
 	}
 	return _u
 }
@@ -400,8 +400,8 @@ func (_u *AnalysisUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.IsPublic(); ok {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.IsAnalyzed(); ok {
-		_spec.SetField(analysis.FieldIsAnalyzed, field.TypeBool, value)
+	if value, ok := _u.mutation.IsEnd(); ok {
+		_spec.SetField(analysis.FieldIsEnd, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
@@ -689,16 +689,16 @@ func (_u *AnalysisUpdateOne) SetNillableIsPublic(v *bool) *AnalysisUpdateOne {
 	return _u
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (_u *AnalysisUpdateOne) SetIsAnalyzed(v bool) *AnalysisUpdateOne {
-	_u.mutation.SetIsAnalyzed(v)
+// SetIsEnd sets the "is_end" field.
+func (_u *AnalysisUpdateOne) SetIsEnd(v bool) *AnalysisUpdateOne {
+	_u.mutation.SetIsEnd(v)
 	return _u
 }
 
-// SetNillableIsAnalyzed sets the "is_analyzed" field if the given value is not nil.
-func (_u *AnalysisUpdateOne) SetNillableIsAnalyzed(v *bool) *AnalysisUpdateOne {
+// SetNillableIsEnd sets the "is_end" field if the given value is not nil.
+func (_u *AnalysisUpdateOne) SetNillableIsEnd(v *bool) *AnalysisUpdateOne {
 	if v != nil {
-		_u.SetIsAnalyzed(*v)
+		_u.SetIsEnd(*v)
 	}
 	return _u
 }
@@ -974,8 +974,8 @@ func (_u *AnalysisUpdateOne) sqlSave(ctx context.Context) (_node *Analysis, err 
 	if value, ok := _u.mutation.IsPublic(); ok {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.IsAnalyzed(); ok {
-		_spec.SetField(analysis.FieldIsAnalyzed, field.TypeBool, value)
+	if value, ok := _u.mutation.IsEnd(); ok {
+		_spec.SetField(analysis.FieldIsEnd, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)

@@ -78,6 +78,17 @@ definitions:
       status:
         type: string
     type: object
+  presenter.Farm:
+    properties:
+      id:
+        type: string
+      rices:
+        items:
+          type: integer
+        type: array
+      user_id:
+        type: string
+    type: object
   presenter.Feedback:
     properties:
       author:
@@ -90,6 +101,8 @@ definitions:
         type: string
       mention:
         $ref: '#/definitions/presenter.User'
+      parent:
+        type: string
       updated_at:
         type: string
     type: object
@@ -179,7 +192,7 @@ paths:
       summary: GitHub 로그인
       tags:
       - Auth
-  /commit/{id}:
+  /commit/analysis/{id}:
     get:
       description: 특정 커밋의 분석 결과를 조회합니다.
       parameters:
@@ -372,6 +385,67 @@ paths:
       summary: 루트 커뮤니티 목록 조회
       tags:
       - Community
+  /farms/{id}/{year}:
+    get:
+      description: 특정 사용자의 텃밭 정보를 조회합니다.
+      parameters:
+      - description: 사용자 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 연도
+        in: path
+        name: year
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: Success
+          schema:
+            items:
+              $ref: '#/definitions/presenter.Farm'
+            type: array
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: 사용자 텃밭 조회
+      tags:
+      - Farm
+  /farms/private/{year}:
+    get:
+      description: 내 텃밭 정보를 조회합니다.
+      parameters:
+      - description: 연도
+        in: path
+        name: year
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: Success
+          schema:
+            items:
+              $ref: '#/definitions/presenter.Farm'
+            type: array
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: 내 텃밭 조회
+      tags:
+      - Farm
   /users/:
     get:
       description: 모든 사용자 목록을 조회합니다.

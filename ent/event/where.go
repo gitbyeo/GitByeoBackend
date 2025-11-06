@@ -71,6 +71,11 @@ func GithubCreatedAt(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldGithubCreatedAt, v))
 }
 
+// IsAnalyzed applies equality check predicate on the "is_analyzed" field. It's identical to IsAnalyzedEQ.
+func IsAnalyzed(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldIsAnalyzed, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCreatedAt, v))
@@ -249,6 +254,16 @@ func GithubCreatedAtLT(v time.Time) predicate.Event {
 // GithubCreatedAtLTE applies the LTE predicate on the "github_created_at" field.
 func GithubCreatedAtLTE(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldLTE(FieldGithubCreatedAt, v))
+}
+
+// IsAnalyzedEQ applies the EQ predicate on the "is_analyzed" field.
+func IsAnalyzedEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldIsAnalyzed, v))
+}
+
+// IsAnalyzedNEQ applies the NEQ predicate on the "is_analyzed" field.
+func IsAnalyzedNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldIsAnalyzed, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

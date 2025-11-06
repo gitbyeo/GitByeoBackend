@@ -43,6 +43,7 @@ func (r *eventRepoEnt) GetPushEventList(ctx context.Context) ([]*entity.Event, e
 	entEvents, err := r.client.Event.Query().
 		Where(
 			event.TypeEQ("PushEvent"),
+			event.IsAnalyzed(false),
 		).WithActor().WithRepo().
 		All(ctx)
 
@@ -110,19 +111,34 @@ func (r *eventRepoEnt) ListUser(ctx context.Context, userID *entity.ID) ([]*enti
 	return events, nil
 }
 
-func (r *eventRepoEnt) Create(ctx context.Context, event *entity.Event, repoID *entity.ID, actorID *entity.ID) (*entity.Event, error) {
+func (r *eventRepoEnt) Create(ctx context.Context, event_ *entity.Event, repoID *entity.ID, actorID *entity.ID) (*entity.Event, error) {
 
-	e, err := r.client.Event.Create().
-		SetEventID(event.EventID).
-		SetType(event.Type).
-		SetPayload(event.Payload).
-		SetCreatedAt(event.CreatedAt).
-		SetPublic(event.Public).
-		SetGithubCreatedAt(event.GithubCreatedAt).
+	exist, _ := r.client.Event.Query().Where(
+		event.EventIDEQ(event_.EventID),
+	).Only(ctx)
+	if exist != nil {
+		return &entity.Event{Event: *exist}, nil
+	}
+
+	id, err := r.client.Event.Create().
+		SetEventID(event_.EventID).
+		SetType(event_.Type).
+		SetPayload(event_.Payload).
+		SetCreatedAt(event_.CreatedAt).
+		SetPublic(event_.Public).
+		SetGithubCreatedAt(event_.GithubCreatedAt).
 		SetRepoID(*repoID).
 		SetActorID(*actorID).
-		Save(ctx)
+		OnConflictColumns(
+			event_.EventID,
+		).DoNothing().
+		ID(ctx)
 
+	if err != nil {
+		return nil, err
+	}
+
+	e, err := r.client.Event.Get(ctx, id)
 	if err != nil {
 		return nil, err
 	}

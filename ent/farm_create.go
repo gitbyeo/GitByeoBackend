@@ -31,7 +31,7 @@ func (_c *FarmCreate) SetRices(v []byte) *FarmCreate {
 }
 
 // SetYear sets the "year" field.
-func (_c *FarmCreate) SetYear(v int8) *FarmCreate {
+func (_c *FarmCreate) SetYear(v int) *FarmCreate {
 	_c.mutation.SetYear(v)
 	return _c
 }
@@ -182,7 +182,7 @@ func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 		_node.Rices = value
 	}
 	if value, ok := _c.mutation.Year(); ok {
-		_spec.SetField(farm.FieldYear, field.TypeInt8, value)
+		_spec.SetField(farm.FieldYear, field.TypeInt, value)
 		_node.Year = value
 	}
 	if value, ok := _c.mutation.Month(); ok {
@@ -191,7 +191,7 @@ func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   farm.UserTable,
 			Columns: []string{farm.UserColumn},
@@ -271,7 +271,7 @@ func (u *FarmUpsert) UpdateRices() *FarmUpsert {
 }
 
 // SetYear sets the "year" field.
-func (u *FarmUpsert) SetYear(v int8) *FarmUpsert {
+func (u *FarmUpsert) SetYear(v int) *FarmUpsert {
 	u.Set(farm.FieldYear, v)
 	return u
 }
@@ -283,7 +283,7 @@ func (u *FarmUpsert) UpdateYear() *FarmUpsert {
 }
 
 // AddYear adds v to the "year" field.
-func (u *FarmUpsert) AddYear(v int8) *FarmUpsert {
+func (u *FarmUpsert) AddYear(v int) *FarmUpsert {
 	u.Add(farm.FieldYear, v)
 	return u
 }
@@ -369,14 +369,14 @@ func (u *FarmUpsertOne) UpdateRices() *FarmUpsertOne {
 }
 
 // SetYear sets the "year" field.
-func (u *FarmUpsertOne) SetYear(v int8) *FarmUpsertOne {
+func (u *FarmUpsertOne) SetYear(v int) *FarmUpsertOne {
 	return u.Update(func(s *FarmUpsert) {
 		s.SetYear(v)
 	})
 }
 
 // AddYear adds v to the "year" field.
-func (u *FarmUpsertOne) AddYear(v int8) *FarmUpsertOne {
+func (u *FarmUpsertOne) AddYear(v int) *FarmUpsertOne {
 	return u.Update(func(s *FarmUpsert) {
 		s.AddYear(v)
 	})
@@ -640,14 +640,14 @@ func (u *FarmUpsertBulk) UpdateRices() *FarmUpsertBulk {
 }
 
 // SetYear sets the "year" field.
-func (u *FarmUpsertBulk) SetYear(v int8) *FarmUpsertBulk {
+func (u *FarmUpsertBulk) SetYear(v int) *FarmUpsertBulk {
 	return u.Update(func(s *FarmUpsert) {
 		s.SetYear(v)
 	})
 }
 
 // AddYear adds v to the "year" field.
-func (u *FarmUpsertBulk) AddYear(v int8) *FarmUpsertBulk {
+func (u *FarmUpsertBulk) AddYear(v int) *FarmUpsertBulk {
 	return u.Update(func(s *FarmUpsert) {
 		s.AddYear(v)
 	})

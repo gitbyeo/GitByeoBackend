@@ -24,7 +24,7 @@ func (Analysis) Fields() []ent.Field {
 		field.Int("additions").NonNegative(),
 		field.Int("deletions").NonNegative(),
 		field.Bool("is_public").Default(true),
-		field.Bool("is_analyzed").Default(false),
+		field.Bool("is_end").Default(false),
 		field.Time("github_created_at"),
 		field.Time("created_at").Default(time.Now).StorageKey("created_at"),
 	}

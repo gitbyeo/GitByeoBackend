@@ -36,14 +36,14 @@ func (_u *FarmUpdate) SetRices(v []byte) *FarmUpdate {
 }
 
 // SetYear sets the "year" field.
-func (_u *FarmUpdate) SetYear(v int8) *FarmUpdate {
+func (_u *FarmUpdate) SetYear(v int) *FarmUpdate {
 	_u.mutation.ResetYear()
 	_u.mutation.SetYear(v)
 	return _u
 }
 
 // SetNillableYear sets the "year" field if the given value is not nil.
-func (_u *FarmUpdate) SetNillableYear(v *int8) *FarmUpdate {
+func (_u *FarmUpdate) SetNillableYear(v *int) *FarmUpdate {
 	if v != nil {
 		_u.SetYear(*v)
 	}
@@ -51,7 +51,7 @@ func (_u *FarmUpdate) SetNillableYear(v *int8) *FarmUpdate {
 }
 
 // AddYear adds value to the "year" field.
-func (_u *FarmUpdate) AddYear(v int8) *FarmUpdate {
+func (_u *FarmUpdate) AddYear(v int) *FarmUpdate {
 	_u.mutation.AddYear(v)
 	return _u
 }
@@ -165,10 +165,10 @@ func (_u *FarmUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.SetField(farm.FieldRices, field.TypeBytes, value)
 	}
 	if value, ok := _u.mutation.Year(); ok {
-		_spec.SetField(farm.FieldYear, field.TypeInt8, value)
+		_spec.SetField(farm.FieldYear, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedYear(); ok {
-		_spec.AddField(farm.FieldYear, field.TypeInt8, value)
+		_spec.AddField(farm.FieldYear, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.Month(); ok {
 		_spec.SetField(farm.FieldMonth, field.TypeInt8, value)
@@ -178,7 +178,7 @@ func (_u *FarmUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   farm.UserTable,
 			Columns: []string{farm.UserColumn},
@@ -191,7 +191,7 @@ func (_u *FarmUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   farm.UserTable,
 			Columns: []string{farm.UserColumn},
@@ -232,14 +232,14 @@ func (_u *FarmUpdateOne) SetRices(v []byte) *FarmUpdateOne {
 }
 
 // SetYear sets the "year" field.
-func (_u *FarmUpdateOne) SetYear(v int8) *FarmUpdateOne {
+func (_u *FarmUpdateOne) SetYear(v int) *FarmUpdateOne {
 	_u.mutation.ResetYear()
 	_u.mutation.SetYear(v)
 	return _u
 }
 
 // SetNillableYear sets the "year" field if the given value is not nil.
-func (_u *FarmUpdateOne) SetNillableYear(v *int8) *FarmUpdateOne {
+func (_u *FarmUpdateOne) SetNillableYear(v *int) *FarmUpdateOne {
 	if v != nil {
 		_u.SetYear(*v)
 	}
@@ -247,7 +247,7 @@ func (_u *FarmUpdateOne) SetNillableYear(v *int8) *FarmUpdateOne {
 }
 
 // AddYear adds value to the "year" field.
-func (_u *FarmUpdateOne) AddYear(v int8) *FarmUpdateOne {
+func (_u *FarmUpdateOne) AddYear(v int) *FarmUpdateOne {
 	_u.mutation.AddYear(v)
 	return _u
 }
@@ -391,10 +391,10 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 		_spec.SetField(farm.FieldRices, field.TypeBytes, value)
 	}
 	if value, ok := _u.mutation.Year(); ok {
-		_spec.SetField(farm.FieldYear, field.TypeInt8, value)
+		_spec.SetField(farm.FieldYear, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedYear(); ok {
-		_spec.AddField(farm.FieldYear, field.TypeInt8, value)
+		_spec.AddField(farm.FieldYear, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.Month(); ok {
 		_spec.SetField(farm.FieldMonth, field.TypeInt8, value)
@@ -404,7 +404,7 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   farm.UserTable,
 			Columns: []string{farm.UserColumn},
@@ -417,7 +417,7 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 	}
 	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   farm.UserTable,
 			Columns: []string{farm.UserColumn},

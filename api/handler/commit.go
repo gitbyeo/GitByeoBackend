@@ -15,7 +15,7 @@ import (
 func NewCommitHandler(app fiber.Router, analysisService analysis.UseCase, feedbackService feedback.UseCase) {
 	app.Get("/user/:id", getCommits(analysisService))
 	app.Get("/analysis/:id/feedback", getFeedbacks(feedbackService))
-	app.Get("/:id", getCommitAnalysis(analysisService))
+	app.Get("/analysis/:id", getCommitAnalysis(analysisService))
 
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Get("/", getMyCommits(analysisService))
@@ -98,10 +98,11 @@ func getCommits(analysisService analysis.UseCase) fiber.Handler {
 // @Success 200 {object} presenter.CommitAnalysis "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 500 {object} presenter.ErrorResponse "Error"
-// @Router /commit/{id} [get]
+// @Router /commit/analysis/{id} [get]
 func getCommitAnalysis(analysisService analysis.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
+
 		id, err := entity.StringToID(c.Params("id"))
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusBadRequest, err)

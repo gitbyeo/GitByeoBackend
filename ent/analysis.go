@@ -34,8 +34,8 @@ type Analysis struct {
 	Deletions int `json:"deletions,omitempty"`
 	// IsPublic holds the value of the "is_public" field.
 	IsPublic bool `json:"is_public,omitempty"`
-	// IsAnalyzed holds the value of the "is_analyzed" field.
-	IsAnalyzed bool `json:"is_analyzed,omitempty"`
+	// IsEnd holds the value of the "is_end" field.
+	IsEnd bool `json:"is_end,omitempty"`
 	// GithubCreatedAt holds the value of the "github_created_at" field.
 	GithubCreatedAt time.Time `json:"github_created_at,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -107,7 +107,7 @@ func (*Analysis) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case analysis.FieldIsPublic, analysis.FieldIsAnalyzed:
+		case analysis.FieldIsPublic, analysis.FieldIsEnd:
 			values[i] = new(sql.NullBool)
 		case analysis.FieldAdditions, analysis.FieldDeletions:
 			values[i] = new(sql.NullInt64)
@@ -182,11 +182,11 @@ func (_m *Analysis) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.IsPublic = value.Bool
 			}
-		case analysis.FieldIsAnalyzed:
+		case analysis.FieldIsEnd:
 			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field is_analyzed", values[i])
+				return fmt.Errorf("unexpected type %T for field is_end", values[i])
 			} else if value.Valid {
-				_m.IsAnalyzed = value.Bool
+				_m.IsEnd = value.Bool
 			}
 		case analysis.FieldGithubCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -284,8 +284,8 @@ func (_m *Analysis) String() string {
 	builder.WriteString("is_public=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsPublic))
 	builder.WriteString(", ")
-	builder.WriteString("is_analyzed=")
-	builder.WriteString(fmt.Sprintf("%v", _m.IsAnalyzed))
+	builder.WriteString("is_end=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsEnd))
 	builder.WriteString(", ")
 	builder.WriteString("github_created_at=")
 	builder.WriteString(_m.GithubCreatedAt.Format(time.ANSIC))

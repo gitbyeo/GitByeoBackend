@@ -30,6 +30,8 @@ type Event struct {
 	Payload map[string]interface{} `json:"payload,omitempty"`
 	// GithubCreatedAt holds the value of the "github_created_at" field.
 	GithubCreatedAt time.Time `json:"github_created_at,omitempty"`
+	// IsAnalyzed holds the value of the "is_analyzed" field.
+	IsAnalyzed bool `json:"is_analyzed,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// Public holds the value of the "public" field.
@@ -96,7 +98,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case event.FieldPayload:
 			values[i] = new([]byte)
-		case event.FieldPublic:
+		case event.FieldIsAnalyzed, event.FieldPublic:
 			values[i] = new(sql.NullBool)
 		case event.FieldEventID, event.FieldType:
 			values[i] = new(sql.NullString)
@@ -156,6 +158,12 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field github_created_at", values[i])
 			} else if value.Valid {
 				_m.GithubCreatedAt = value.Time
+			}
+		case event.FieldIsAnalyzed:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_analyzed", values[i])
+			} else if value.Valid {
+				_m.IsAnalyzed = value.Bool
 			}
 		case event.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -252,6 +260,9 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("github_created_at=")
 	builder.WriteString(_m.GithubCreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("is_analyzed=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsAnalyzed))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

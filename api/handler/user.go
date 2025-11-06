@@ -7,14 +7,17 @@ import (
 	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/janghanul090801/GitByeo/usecase/farm"
 	"github.com/janghanul090801/GitByeo/usecase/github"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
 )
 
-func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase) {
+func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase) {
 	app.Get("/", listUser(service))
-	app.Get("/commit", commitLoad(service, githubService))
+	app.Get("/commit", commitLoad(service, githubService, farmService))
+	app.Get("/events", getEvents(eventService))
 	app.Get("/:id", getUser(service))
 
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
@@ -116,7 +119,7 @@ func deleteUser(service user.UseCase) fiber.Handler {
 // @Tags User
 // @Success 200
 // @Router /users/commit [get]
-func commitLoad(service user.UseCase, githubService github.UseCase) fiber.Handler {
+func commitLoad(service user.UseCase, githubService github.UseCase, farmService farm.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
 		users, _ := service.List(ctx)
@@ -132,6 +135,29 @@ func commitLoad(service user.UseCase, githubService github.UseCase) fiber.Handle
 			log.Printf("Failed to save commit: %v", err)
 		}
 
+		for _, u := range users {
+			_, err = farmService.GeneralFromHistory(ctx, &u.ID)
+			if err != nil {
+				log.Printf("Failed to general farm: %v", err)
+			}
+		}
+
 		return nil
+	}
+}
+
+func getEvents(service event.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+		events, err := service.List(ctx)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   events,
+			"error":  nil,
+		})
 	}
 }

@@ -36,7 +36,7 @@ func (User) Fields() []ent.Field {
 // Edges of the User.
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("farm", Farm.Type).Unique(),
+		edge.To("farm", Farm.Type),
 		edge.To("events", Event.Type),
 		edge.To("posts", Post.Type),
 		edge.To("answers", Answer.Type),

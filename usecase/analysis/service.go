@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/usecase/commitfile"
+	"math/rand/v2"
 )
 
 type Service struct {
@@ -25,6 +26,14 @@ func (s *Service) GetListByUserID(ctx context.Context, userID *entity.ID) ([]*en
 
 func (s *Service) SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error {
 	return s.analysisRepo.SetIsPublic(ctx, ID, isPublic)
+}
+
+func (s *Service) SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error {
+	return s.analysisRepo.SetIsEnd(ctx, ID, isEnd)
+}
+
+func (s *Service) GetScore(ctx context.Context, ID *entity.ID) (uint8, error) {
+	return uint8(rand.IntN(5) + 1), nil
 }
 
 func NewService(analysisRepo Repository, commitFileRepo commitfile.Repository) *Service {

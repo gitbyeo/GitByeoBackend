@@ -19,6 +19,7 @@ func (r *AnalysisRepo) SetIsPublic(ctx context.Context, ID *entity.ID, isPublic 
 }
 
 func (r *AnalysisRepo) GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error) {
+
 	entAnals, err := r.client.Analysis.Query().
 		Where(
 			analysis.HasUserWith(
@@ -59,6 +60,29 @@ func (r *AnalysisRepo) GetListByUserIDAndIsPublic(ctx context.Context, userID *e
 	}
 
 	return anals, nil
+}
+
+func (r *AnalysisRepo) GetListByUserIDAndIsNotEnd(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error) {
+	entAnals, err := r.client.Analysis.Query().
+		Where(
+			analysis.HasUserWith(
+				user.IDEQ(*userID),
+			),
+			analysis.IsEnd(false),
+		).
+		All(ctx)
+
+	if err != nil {
+		return nil, err
+	}
+
+	anals := make([]*entity.Analysis, len(entAnals))
+	for i := range entAnals {
+		anals[i] = &entity.Analysis{Analysis: *entAnals[i]}
+	}
+
+	return anals, nil
+
 }
 
 func (r *AnalysisRepo) Get(ctx context.Context, ID *entity.ID) (*entity.Analysis, error) {
@@ -131,6 +155,10 @@ func (r *AnalysisRepo) Create(ctx context.Context, anal *entity.Analysis, eventI
 
 func (r *AnalysisRepo) Delete(ctx context.Context, ID *entity.ID) error {
 	return r.client.Analysis.DeleteOneID(*ID).Exec(ctx)
+}
+
+func (r *AnalysisRepo) SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error {
+	return r.client.Analysis.UpdateOneID(*ID).SetIsEnd(isEnd).Exec(ctx)
 }
 
 func NewAnalysisRepoEnt(client *ent.Client) *AnalysisRepo {

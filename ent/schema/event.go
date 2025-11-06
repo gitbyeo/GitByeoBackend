@@ -21,6 +21,7 @@ func (Event) Fields() []ent.Field {
 		field.String("type").NotEmpty(),
 		field.JSON("payload", map[string]any{}),
 		field.Time("github_created_at"),
+		field.Bool("is_analyzed").Default(false),
 		field.Time("created_at").Default(time.Now),
 		field.Bool("public"),
 	}

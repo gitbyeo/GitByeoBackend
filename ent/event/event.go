@@ -23,6 +23,8 @@ const (
 	FieldPayload = "payload"
 	// FieldGithubCreatedAt holds the string denoting the github_created_at field in the database.
 	FieldGithubCreatedAt = "github_created_at"
+	// FieldIsAnalyzed holds the string denoting the is_analyzed field in the database.
+	FieldIsAnalyzed = "is_analyzed"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldPublic holds the string denoting the public field in the database.
@@ -65,6 +67,7 @@ var Columns = []string{
 	FieldType,
 	FieldPayload,
 	FieldGithubCreatedAt,
+	FieldIsAnalyzed,
 	FieldCreatedAt,
 	FieldPublic,
 }
@@ -95,6 +98,8 @@ func ValidColumn(column string) bool {
 var (
 	// TypeValidator is a validator for the "type" field. It is called by the builders before save.
 	TypeValidator func(string) error
+	// DefaultIsAnalyzed holds the default value on creation for the "is_analyzed" field.
+	DefaultIsAnalyzed bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
@@ -122,6 +127,11 @@ func ByType(opts ...sql.OrderTermOption) OrderOption {
 // ByGithubCreatedAt orders the results by the github_created_at field.
 func ByGithubCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGithubCreatedAt, opts...).ToFunc()
+}
+
+// ByIsAnalyzed orders the results by the is_analyzed field.
+func ByIsAnalyzed(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsAnalyzed, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

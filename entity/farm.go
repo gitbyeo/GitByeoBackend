@@ -6,7 +6,7 @@ type Farm struct {
 	ent.Farm
 }
 
-func NewFarm(rices []byte, year, month int8) *Farm {
+func NewFarm(rices []byte, year int, month int8) *Farm {
 	return &Farm{
 		Farm: ent.Farm{
 			Rices: rices,
