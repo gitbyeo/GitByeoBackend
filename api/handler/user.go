@@ -7,19 +7,21 @@ import (
 	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/usecase/analysis"
 	"github.com/janghanul090801/GitByeo/usecase/event"
 	"github.com/janghanul090801/GitByeo/usecase/farm"
 	"github.com/janghanul090801/GitByeo/usecase/github"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
+	"time"
 )
 
-func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase) {
+func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase, analysisService analysis.UseCase) {
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Delete("/:id", deleteUser(service))
 
 	app.Get("/", listUser(service))
-	app.Get("/commit", commitLoad(service, githubService, farmService))
+	app.Get("/commit", commitLoad(service, githubService, farmService, analysisService))
 	app.Get("/events", getEvents(eventService))
 	app.Get("/:id", getUser(service))
 }
@@ -119,26 +121,34 @@ func deleteUser(service user.UseCase) fiber.Handler {
 // @Tags User
 // @Success 200
 // @Router /users/commit [get]
-func commitLoad(service user.UseCase, githubService github.UseCase, farmService farm.UseCase) fiber.Handler {
+func commitLoad(service user.UseCase, githubService github.UseCase, farmService farm.UseCase, analysisService analysis.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
+
+		var score uint8
+		now := time.Now()
+
 		users, _ := service.List(ctx)
 		for _, u := range users {
 			err := githubService.LoadFromGithub(ctx, u)
 			if err != nil {
 				log.Printf("Failed to load events: %v", err)
 			}
-		}
 
-		err := githubService.SaveCommitDetail(ctx)
-		if err != nil {
-			log.Printf("Failed to save commit: %v", err)
-		}
-
-		for _, u := range users {
-			_, err = farmService.GeneralFromHistory(ctx, &u.ID)
+			analyses, err := githubService.SaveCommitDetail(ctx, &u.ID)
 			if err != nil {
-				log.Printf("Failed to general farm: %v", err)
+				log.Printf("Failed to save commit: %v", err)
+			}
+
+			for _, a := range analyses {
+				f, err := farmService.GetByUserIDAndYearAndMonth(ctx, &u.ID, now.Year(), int8(now.Month()))
+				if err != nil {
+					log.Printf("Failed to get farm: %v", err)
+					continue
+				}
+				score, err = analysisService.GetScore(ctx, &a.ID)
+				_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day()), score)
+
 			}
 		}
 

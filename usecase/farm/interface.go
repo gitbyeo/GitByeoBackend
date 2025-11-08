@@ -29,6 +29,7 @@ type UseCase interface {
 	Get(ctx context.Context, ID *entity.ID) (*entity.Farm, error)
 	GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Farm, error)
 	GetListByUserIDAndYear(ctx context.Context, userID *entity.ID, year int) ([]*entity.Farm, error)
+	GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error)
 	List(ctx context.Context) ([]*entity.Farm, error)
 	Create(ctx context.Context, year int, month int8, userID *entity.ID) (*entity.Farm, error)
 	Update(ctx context.Context, farm *entity.Farm) (*entity.Farm, error)

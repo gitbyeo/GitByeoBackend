@@ -97,14 +97,14 @@ func main() {
 	farmService := farm.NewService(farmRepository, analysisService)
 
 	// Cron job
-	s := cron.NewScheduler(context.Background(), githubService, userService)
+	s := cron.NewScheduler(context.Background(), githubService, userService, farmService, analysisService)
 	s.RegisterJobs()
 	go s.Run()
 
 	api := app.Group("/api")
 
 	// Register Handler
-	handler.NewUserHandler(api.Group("/users"), userService, githubService, eventService, farmService)
+	handler.NewUserHandler(api.Group("/users"), userService, githubService, eventService, farmService, analysisService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
 	handler.NewCommitHandler(api.Group("/commit"), analysisService, feedbackService)
 	handler.NewFarmHandler(api.Group("/farms"), farmService)

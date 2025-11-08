@@ -66,7 +66,7 @@ func (r *eventRepoEnt) GetPushEventListByUserID(ctx context.Context, userID *ent
 			event.HasActorWith(
 				user.IDEQ(*userID),
 			),
-		).
+		).WithActor().WithRepo().
 		All(ctx)
 
 	if err != nil {

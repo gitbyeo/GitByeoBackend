@@ -25,6 +25,10 @@ func (s *Service) GetListByUserIDAndYear(ctx context.Context, userID *entity.ID,
 	return s.farmRepo.GetListByUserIDAndYear(ctx, userID, year)
 }
 
+func (s *Service) GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error) {
+	return s.farmRepo.GetByUserIDAndYearAndMonth(ctx, userID, year, month)
+}
+
 func (s *Service) List(ctx context.Context) ([]*entity.Farm, error) {
 	return s.farmRepo.List(ctx)
 }
