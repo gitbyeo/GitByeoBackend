@@ -156,6 +156,12 @@ func commitLoad(service user.UseCase, githubService github.UseCase, farmService 
 	}
 }
 
+// @Summary 이벤트 목록 조회
+// @Description 모든 이벤트 목록을 조회합니다.
+// @Tags User
+// @Success 200 {array} presenter.Event "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/events [get]
 func getEvents(service event.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
@@ -164,9 +170,14 @@ func getEvents(service event.UseCase) fiber.Handler {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
+		eventResponses := make([]presenter.Event, len(events))
+		for i, e := range events {
+			eventResponses[i] = *presenter.ToEventResponse(e)
+		}
+
 		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
 			"status": "success",
-			"data":   events,
+			"data":   eventResponses,
 			"error":  nil,
 		})
 	}

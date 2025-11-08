@@ -91,6 +91,20 @@ func (r *FarmRepo) GetByUserIDAndYearAndMonth(ctx context.Context, userID *entit
 	return &entity.Farm{Farm: *f}, nil
 }
 
+func (r *FarmRepo) GetOldYearByUserID(ctx context.Context, userID *entity.ID) (int, error) {
+	year, err := r.client.Farm.Query().
+		Where(farm.HasUserWith(user.ID(*userID))).
+		Order(ent.Asc(farm.FieldYear)).
+		Select(farm.FieldYear).
+		First(ctx)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return year.Year, nil
+}
+
 func (r *FarmRepo) List(ctx context.Context) ([]*entity.Farm, error) {
 	entFarms, err := r.client.Farm.Query().All(ctx)
 	if err != nil {

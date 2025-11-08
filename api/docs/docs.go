@@ -366,6 +366,34 @@ const docTemplate = `{
                 }
             }
         },
+        "/farms/private/year": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "내가 활동한 가장 오래된 연도를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "내 텃밭 활동 연도 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/farms/private/{year}": {
             "get": {
                 "security": [
@@ -395,6 +423,44 @@ const docTemplate = `{
                             "items": {
                                 "$ref": "#/definitions/presenter.Farm"
                             }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/{id}/year": {
+            "get": {
+                "description": "특정 사용자가 활동한 가장 오래된 연도를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "사용자 텃밭 활동 연도 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
                         }
                     },
                     "400": {
@@ -496,6 +562,32 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK"
+                    }
+                }
+            }
+        },
+        "/users/events": {
+            "get": {
+                "description": "모든 이벤트 목록을 조회합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "이벤트 목록 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Event"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
                     }
                 }
             }
@@ -702,11 +794,38 @@ const docTemplate = `{
                 }
             }
         },
+        "presenter.Event": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "payload": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "public": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "presenter.Farm": {
             "type": "object",
             "properties": {
                 "id": {
                     "type": "string"
+                },
+                "month": {
+                    "type": "integer"
                 },
                 "rices": {
                     "type": "array",
@@ -716,6 +835,9 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                },
+                "year": {
+                    "type": "integer"
                 }
             }
         },

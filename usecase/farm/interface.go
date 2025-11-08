@@ -10,6 +10,7 @@ type Reader interface {
 	GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Farm, error)
 	GetListByUserIDAndYear(ctx context.Context, userID *entity.ID, year int) ([]*entity.Farm, error)
 	GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error)
+	GetOldYearByUserID(ctx context.Context, userID *entity.ID) (int, error)
 	List(ctx context.Context) ([]*entity.Farm, error)
 }
 
@@ -30,6 +31,7 @@ type UseCase interface {
 	GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Farm, error)
 	GetListByUserIDAndYear(ctx context.Context, userID *entity.ID, year int) ([]*entity.Farm, error)
 	GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error)
+	GetOldYearByUserID(ctx context.Context, userID *entity.ID) (int, error)
 	List(ctx context.Context) ([]*entity.Farm, error)
 	Create(ctx context.Context, year int, month int8, userID *entity.ID) (*entity.Farm, error)
 	Update(ctx context.Context, farm *entity.Farm) (*entity.Farm, error)
