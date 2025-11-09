@@ -49,14 +49,16 @@ func (r *FarmRepo) GetListByUserID(ctx context.Context, userID *entity.ID) ([]*e
 	return farms, nil
 }
 
-func (r *FarmRepo) GetListByUserIDAndYear(ctx context.Context, userID *entity.ID, year int8) ([]*entity.Farm, error) {
+func (r *FarmRepo) GetListByUserIDAndYear(ctx context.Context, userID *entity.ID, year int) ([]*entity.Farm, error) {
 	entFarms, err := r.client.Farm.Query().
 		Where(
 			farm.HasUserWith(
 				user.IDEQ(*userID),
 			),
 			farm.YearEQ(year),
-		).All(ctx)
+		).
+		WithUser().
+		All(ctx)
 
 	if err != nil {
 		return nil, err
@@ -70,7 +72,7 @@ func (r *FarmRepo) GetListByUserIDAndYear(ctx context.Context, userID *entity.ID
 	return farms, nil
 }
 
-func (r *FarmRepo) GetListByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year, month int8) (*entity.Farm, error) {
+func (r *FarmRepo) GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error) {
 	f, err := r.client.Farm.Query().
 		Where(
 			farm.HasUserWith(
@@ -78,13 +80,29 @@ func (r *FarmRepo) GetListByUserIDAndYearAndMonth(ctx context.Context, userID *e
 			),
 			farm.YearEQ(year),
 			farm.MonthEQ(month),
-		).Only(ctx)
+		).
+		WithUser().
+		Only(ctx)
 
 	if err != nil {
 		return nil, err
 	}
 
 	return &entity.Farm{Farm: *f}, nil
+}
+
+func (r *FarmRepo) GetOldYearByUserID(ctx context.Context, userID *entity.ID) (int, error) {
+	year, err := r.client.Farm.Query().
+		Where(farm.HasUserWith(user.ID(*userID))).
+		Order(ent.Asc(farm.FieldYear)).
+		Select(farm.FieldYear).
+		First(ctx)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return year.Year, nil
 }
 
 func (r *FarmRepo) List(ctx context.Context) ([]*entity.Farm, error) {
@@ -101,8 +119,11 @@ func (r *FarmRepo) List(ctx context.Context) ([]*entity.Farm, error) {
 }
 
 func (r *FarmRepo) Create(ctx context.Context, farm *entity.Farm, userID *entity.ID) (*entity.Farm, error) {
+
 	f, err := r.client.Farm.Create().
 		SetRices(farm.Rices).
+		SetYear(farm.Year).
+		SetMonth(farm.Month).
 		SetUserID(*userID).
 		Save(ctx)
 

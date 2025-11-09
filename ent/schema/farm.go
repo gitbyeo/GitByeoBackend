@@ -25,7 +25,7 @@ func (Farm) Fields() []ent.Field {
 			}
 			return nil
 		}),
-		field.Int8("year").NonNegative(),
+		field.Int("year").NonNegative(),
 		field.Int8("month").NonNegative(),
 	}
 }

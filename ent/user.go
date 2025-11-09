@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/farm"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -54,7 +53,7 @@ type User struct {
 // UserEdges holds the relations/edges for other nodes in the graph.
 type UserEdges struct {
 	// Farm holds the value of the farm edge.
-	Farm *Farm `json:"farm,omitempty"`
+	Farm []*Farm `json:"farm,omitempty"`
 	// Events holds the value of the events edge.
 	Events []*Event `json:"events,omitempty"`
 	// Posts holds the value of the posts edge.
@@ -73,12 +72,10 @@ type UserEdges struct {
 }
 
 // FarmOrErr returns the Farm value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e UserEdges) FarmOrErr() (*Farm, error) {
-	if e.Farm != nil {
+// was not loaded in eager-loading.
+func (e UserEdges) FarmOrErr() ([]*Farm, error) {
+	if e.loadedTypes[0] {
 		return e.Farm, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: farm.Label}
 	}
 	return nil, &NotLoadedError{edge: "farm"}
 }

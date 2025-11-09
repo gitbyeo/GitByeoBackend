@@ -91,9 +91,9 @@ func IsPublic(v bool) predicate.Analysis {
 	return predicate.Analysis(sql.FieldEQ(FieldIsPublic, v))
 }
 
-// IsAnalyzed applies equality check predicate on the "is_analyzed" field. It's identical to IsAnalyzedEQ.
-func IsAnalyzed(v bool) predicate.Analysis {
-	return predicate.Analysis(sql.FieldEQ(FieldIsAnalyzed, v))
+// IsEnd applies equality check predicate on the "is_end" field. It's identical to IsEndEQ.
+func IsEnd(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldIsEnd, v))
 }
 
 // GithubCreatedAt applies equality check predicate on the "github_created_at" field. It's identical to GithubCreatedAtEQ.
@@ -456,14 +456,14 @@ func IsPublicNEQ(v bool) predicate.Analysis {
 	return predicate.Analysis(sql.FieldNEQ(FieldIsPublic, v))
 }
 
-// IsAnalyzedEQ applies the EQ predicate on the "is_analyzed" field.
-func IsAnalyzedEQ(v bool) predicate.Analysis {
-	return predicate.Analysis(sql.FieldEQ(FieldIsAnalyzed, v))
+// IsEndEQ applies the EQ predicate on the "is_end" field.
+func IsEndEQ(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldEQ(FieldIsEnd, v))
 }
 
-// IsAnalyzedNEQ applies the NEQ predicate on the "is_analyzed" field.
-func IsAnalyzedNEQ(v bool) predicate.Analysis {
-	return predicate.Analysis(sql.FieldNEQ(FieldIsAnalyzed, v))
+// IsEndNEQ applies the NEQ predicate on the "is_end" field.
+func IsEndNEQ(v bool) predicate.Analysis {
+	return predicate.Analysis(sql.FieldNEQ(FieldIsEnd, v))
 }
 
 // GithubCreatedAtEQ applies the EQ predicate on the "github_created_at" field.

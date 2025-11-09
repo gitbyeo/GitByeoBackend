@@ -63,7 +63,7 @@ type AnalysisMutation struct {
 	deletions         *int
 	adddeletions      *int
 	is_public         *bool
-	is_analyzed       *bool
+	is_end            *bool
 	github_created_at *time.Time
 	created_at        *time.Time
 	clearedFields     map[string]struct{}
@@ -478,40 +478,40 @@ func (m *AnalysisMutation) ResetIsPublic() {
 	m.is_public = nil
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (m *AnalysisMutation) SetIsAnalyzed(b bool) {
-	m.is_analyzed = &b
+// SetIsEnd sets the "is_end" field.
+func (m *AnalysisMutation) SetIsEnd(b bool) {
+	m.is_end = &b
 }
 
-// IsAnalyzed returns the value of the "is_analyzed" field in the mutation.
-func (m *AnalysisMutation) IsAnalyzed() (r bool, exists bool) {
-	v := m.is_analyzed
+// IsEnd returns the value of the "is_end" field in the mutation.
+func (m *AnalysisMutation) IsEnd() (r bool, exists bool) {
+	v := m.is_end
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldIsAnalyzed returns the old "is_analyzed" field's value of the Analysis entity.
+// OldIsEnd returns the old "is_end" field's value of the Analysis entity.
 // If the Analysis object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnalysisMutation) OldIsAnalyzed(ctx context.Context) (v bool, err error) {
+func (m *AnalysisMutation) OldIsEnd(ctx context.Context) (v bool, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIsAnalyzed is only allowed on UpdateOne operations")
+		return v, errors.New("OldIsEnd is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIsAnalyzed requires an ID field in the mutation")
+		return v, errors.New("OldIsEnd requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIsAnalyzed: %w", err)
+		return v, fmt.Errorf("querying old value for OldIsEnd: %w", err)
 	}
-	return oldValue.IsAnalyzed, nil
+	return oldValue.IsEnd, nil
 }
 
-// ResetIsAnalyzed resets all changes to the "is_analyzed" field.
-func (m *AnalysisMutation) ResetIsAnalyzed() {
-	m.is_analyzed = nil
+// ResetIsEnd resets all changes to the "is_end" field.
+func (m *AnalysisMutation) ResetIsEnd() {
+	m.is_end = nil
 }
 
 // SetGithubCreatedAt sets the "github_created_at" field.
@@ -828,8 +828,8 @@ func (m *AnalysisMutation) Fields() []string {
 	if m.is_public != nil {
 		fields = append(fields, analysis.FieldIsPublic)
 	}
-	if m.is_analyzed != nil {
-		fields = append(fields, analysis.FieldIsAnalyzed)
+	if m.is_end != nil {
+		fields = append(fields, analysis.FieldIsEnd)
 	}
 	if m.github_created_at != nil {
 		fields = append(fields, analysis.FieldGithubCreatedAt)
@@ -859,8 +859,8 @@ func (m *AnalysisMutation) Field(name string) (ent.Value, bool) {
 		return m.Deletions()
 	case analysis.FieldIsPublic:
 		return m.IsPublic()
-	case analysis.FieldIsAnalyzed:
-		return m.IsAnalyzed()
+	case analysis.FieldIsEnd:
+		return m.IsEnd()
 	case analysis.FieldGithubCreatedAt:
 		return m.GithubCreatedAt()
 	case analysis.FieldCreatedAt:
@@ -888,8 +888,8 @@ func (m *AnalysisMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldDeletions(ctx)
 	case analysis.FieldIsPublic:
 		return m.OldIsPublic(ctx)
-	case analysis.FieldIsAnalyzed:
-		return m.OldIsAnalyzed(ctx)
+	case analysis.FieldIsEnd:
+		return m.OldIsEnd(ctx)
 	case analysis.FieldGithubCreatedAt:
 		return m.OldGithubCreatedAt(ctx)
 	case analysis.FieldCreatedAt:
@@ -952,12 +952,12 @@ func (m *AnalysisMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIsPublic(v)
 		return nil
-	case analysis.FieldIsAnalyzed:
+	case analysis.FieldIsEnd:
 		v, ok := value.(bool)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetIsAnalyzed(v)
+		m.SetIsEnd(v)
 		return nil
 	case analysis.FieldGithubCreatedAt:
 		v, ok := value.(time.Time)
@@ -1070,8 +1070,8 @@ func (m *AnalysisMutation) ResetField(name string) error {
 	case analysis.FieldIsPublic:
 		m.ResetIsPublic()
 		return nil
-	case analysis.FieldIsAnalyzed:
-		m.ResetIsAnalyzed()
+	case analysis.FieldIsEnd:
+		m.ResetIsEnd()
 		return nil
 	case analysis.FieldGithubCreatedAt:
 		m.ResetGithubCreatedAt()
@@ -2777,6 +2777,7 @@ type EventMutation struct {
 	_type             *string
 	payload           *map[string]interface{}
 	github_created_at *time.Time
+	is_analyzed       *bool
 	created_at        *time.Time
 	public            *bool
 	clearedFields     map[string]struct{}
@@ -3039,6 +3040,42 @@ func (m *EventMutation) ResetGithubCreatedAt() {
 	m.github_created_at = nil
 }
 
+// SetIsAnalyzed sets the "is_analyzed" field.
+func (m *EventMutation) SetIsAnalyzed(b bool) {
+	m.is_analyzed = &b
+}
+
+// IsAnalyzed returns the value of the "is_analyzed" field in the mutation.
+func (m *EventMutation) IsAnalyzed() (r bool, exists bool) {
+	v := m.is_analyzed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsAnalyzed returns the old "is_analyzed" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldIsAnalyzed(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsAnalyzed is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsAnalyzed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsAnalyzed: %w", err)
+	}
+	return oldValue.IsAnalyzed, nil
+}
+
+// ResetIsAnalyzed resets all changes to the "is_analyzed" field.
+func (m *EventMutation) ResetIsAnalyzed() {
+	m.is_analyzed = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *EventMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -3262,7 +3299,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.event_id != nil {
 		fields = append(fields, event.FieldEventID)
 	}
@@ -3274,6 +3311,9 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.github_created_at != nil {
 		fields = append(fields, event.FieldGithubCreatedAt)
+	}
+	if m.is_analyzed != nil {
+		fields = append(fields, event.FieldIsAnalyzed)
 	}
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
@@ -3297,6 +3337,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.Payload()
 	case event.FieldGithubCreatedAt:
 		return m.GithubCreatedAt()
+	case event.FieldIsAnalyzed:
+		return m.IsAnalyzed()
 	case event.FieldCreatedAt:
 		return m.CreatedAt()
 	case event.FieldPublic:
@@ -3318,6 +3360,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldPayload(ctx)
 	case event.FieldGithubCreatedAt:
 		return m.OldGithubCreatedAt(ctx)
+	case event.FieldIsAnalyzed:
+		return m.OldIsAnalyzed(ctx)
 	case event.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case event.FieldPublic:
@@ -3358,6 +3402,13 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetGithubCreatedAt(v)
+		return nil
+	case event.FieldIsAnalyzed:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsAnalyzed(v)
 		return nil
 	case event.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -3433,6 +3484,9 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldGithubCreatedAt:
 		m.ResetGithubCreatedAt()
+		return nil
+	case event.FieldIsAnalyzed:
+		m.ResetIsAnalyzed()
 		return nil
 	case event.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -3561,8 +3615,8 @@ type FarmMutation struct {
 	typ           string
 	id            *uuid.UUID
 	rices         *[]byte
-	year          *int8
-	addyear       *int8
+	year          *int
+	addyear       *int
 	month         *int8
 	addmonth      *int8
 	clearedFields map[string]struct{}
@@ -3714,13 +3768,13 @@ func (m *FarmMutation) ResetRices() {
 }
 
 // SetYear sets the "year" field.
-func (m *FarmMutation) SetYear(i int8) {
+func (m *FarmMutation) SetYear(i int) {
 	m.year = &i
 	m.addyear = nil
 }
 
 // Year returns the value of the "year" field in the mutation.
-func (m *FarmMutation) Year() (r int8, exists bool) {
+func (m *FarmMutation) Year() (r int, exists bool) {
 	v := m.year
 	if v == nil {
 		return
@@ -3731,7 +3785,7 @@ func (m *FarmMutation) Year() (r int8, exists bool) {
 // OldYear returns the old "year" field's value of the Farm entity.
 // If the Farm object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FarmMutation) OldYear(ctx context.Context) (v int8, err error) {
+func (m *FarmMutation) OldYear(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldYear is only allowed on UpdateOne operations")
 	}
@@ -3746,7 +3800,7 @@ func (m *FarmMutation) OldYear(ctx context.Context) (v int8, err error) {
 }
 
 // AddYear adds i to the "year" field.
-func (m *FarmMutation) AddYear(i int8) {
+func (m *FarmMutation) AddYear(i int) {
 	if m.addyear != nil {
 		*m.addyear += i
 	} else {
@@ -3755,7 +3809,7 @@ func (m *FarmMutation) AddYear(i int8) {
 }
 
 // AddedYear returns the value that was added to the "year" field in this mutation.
-func (m *FarmMutation) AddedYear() (r int8, exists bool) {
+func (m *FarmMutation) AddedYear() (r int, exists bool) {
 	v := m.addyear
 	if v == nil {
 		return
@@ -3954,7 +4008,7 @@ func (m *FarmMutation) SetField(name string, value ent.Value) error {
 		m.SetRices(v)
 		return nil
 	case farm.FieldYear:
-		v, ok := value.(int8)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -4003,7 +4057,7 @@ func (m *FarmMutation) AddedField(name string) (ent.Value, bool) {
 func (m *FarmMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	case farm.FieldYear:
-		v, ok := value.(int8)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -7541,7 +7595,8 @@ type UserMutation struct {
 	created_at          *time.Time
 	updated_at          *time.Time
 	clearedFields       map[string]struct{}
-	farm                *uuid.UUID
+	farm                map[uuid.UUID]struct{}
+	removedfarm         map[uuid.UUID]struct{}
 	clearedfarm         bool
 	events              map[uuid.UUID]struct{}
 	removedevents       map[uuid.UUID]struct{}
@@ -8237,9 +8292,14 @@ func (m *UserMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetFarmID sets the "farm" edge to the Farm entity by id.
-func (m *UserMutation) SetFarmID(id uuid.UUID) {
-	m.farm = &id
+// AddFarmIDs adds the "farm" edge to the Farm entity by ids.
+func (m *UserMutation) AddFarmIDs(ids ...uuid.UUID) {
+	if m.farm == nil {
+		m.farm = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.farm[ids[i]] = struct{}{}
+	}
 }
 
 // ClearFarm clears the "farm" edge to the Farm entity.
@@ -8252,20 +8312,29 @@ func (m *UserMutation) FarmCleared() bool {
 	return m.clearedfarm
 }
 
-// FarmID returns the "farm" edge ID in the mutation.
-func (m *UserMutation) FarmID() (id uuid.UUID, exists bool) {
-	if m.farm != nil {
-		return *m.farm, true
+// RemoveFarmIDs removes the "farm" edge to the Farm entity by IDs.
+func (m *UserMutation) RemoveFarmIDs(ids ...uuid.UUID) {
+	if m.removedfarm == nil {
+		m.removedfarm = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.farm, ids[i])
+		m.removedfarm[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFarm returns the removed IDs of the "farm" edge to the Farm entity.
+func (m *UserMutation) RemovedFarmIDs() (ids []uuid.UUID) {
+	for id := range m.removedfarm {
+		ids = append(ids, id)
 	}
 	return
 }
 
 // FarmIDs returns the "farm" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// FarmID instead. It exists only for internal usage by the builders.
 func (m *UserMutation) FarmIDs() (ids []uuid.UUID) {
-	if id := m.farm; id != nil {
-		ids = append(ids, *id)
+	for id := range m.farm {
+		ids = append(ids, id)
 	}
 	return
 }
@@ -8274,6 +8343,7 @@ func (m *UserMutation) FarmIDs() (ids []uuid.UUID) {
 func (m *UserMutation) ResetFarm() {
 	m.farm = nil
 	m.clearedfarm = false
+	m.removedfarm = nil
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by ids.
@@ -9027,9 +9097,11 @@ func (m *UserMutation) AddedEdges() []string {
 func (m *UserMutation) AddedIDs(name string) []ent.Value {
 	switch name {
 	case user.EdgeFarm:
-		if id := m.farm; id != nil {
-			return []ent.Value{*id}
+		ids := make([]ent.Value, 0, len(m.farm))
+		for id := range m.farm {
+			ids = append(ids, id)
 		}
+		return ids
 	case user.EdgeEvents:
 		ids := make([]ent.Value, 0, len(m.events))
 		for id := range m.events {
@@ -9073,6 +9145,9 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 7)
+	if m.removedfarm != nil {
+		edges = append(edges, user.EdgeFarm)
+	}
 	if m.removedevents != nil {
 		edges = append(edges, user.EdgeEvents)
 	}
@@ -9098,6 +9173,12 @@ func (m *UserMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case user.EdgeFarm:
+		ids := make([]ent.Value, 0, len(m.removedfarm))
+		for id := range m.removedfarm {
+			ids = append(ids, id)
+		}
+		return ids
 	case user.EdgeEvents:
 		ids := make([]ent.Value, 0, len(m.removedevents))
 		for id := range m.removedevents {
@@ -9191,9 +9272,6 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *UserMutation) ClearEdge(name string) error {
 	switch name {
-	case user.EdgeFarm:
-		m.ClearFarm()
-		return nil
 	}
 	return fmt.Errorf("unknown User unique edge %s", name)
 }

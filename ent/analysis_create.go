@@ -78,16 +78,16 @@ func (_c *AnalysisCreate) SetNillableIsPublic(v *bool) *AnalysisCreate {
 	return _c
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (_c *AnalysisCreate) SetIsAnalyzed(v bool) *AnalysisCreate {
-	_c.mutation.SetIsAnalyzed(v)
+// SetIsEnd sets the "is_end" field.
+func (_c *AnalysisCreate) SetIsEnd(v bool) *AnalysisCreate {
+	_c.mutation.SetIsEnd(v)
 	return _c
 }
 
-// SetNillableIsAnalyzed sets the "is_analyzed" field if the given value is not nil.
-func (_c *AnalysisCreate) SetNillableIsAnalyzed(v *bool) *AnalysisCreate {
+// SetNillableIsEnd sets the "is_end" field if the given value is not nil.
+func (_c *AnalysisCreate) SetNillableIsEnd(v *bool) *AnalysisCreate {
 	if v != nil {
-		_c.SetIsAnalyzed(*v)
+		_c.SetIsEnd(*v)
 	}
 	return _c
 }
@@ -217,9 +217,9 @@ func (_c *AnalysisCreate) defaults() {
 		v := analysis.DefaultIsPublic
 		_c.mutation.SetIsPublic(v)
 	}
-	if _, ok := _c.mutation.IsAnalyzed(); !ok {
-		v := analysis.DefaultIsAnalyzed
-		_c.mutation.SetIsAnalyzed(v)
+	if _, ok := _c.mutation.IsEnd(); !ok {
+		v := analysis.DefaultIsEnd
+		_c.mutation.SetIsEnd(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := analysis.DefaultCreatedAt()
@@ -279,8 +279,8 @@ func (_c *AnalysisCreate) check() error {
 	if _, ok := _c.mutation.IsPublic(); !ok {
 		return &ValidationError{Name: "is_public", err: errors.New(`ent: missing required field "Analysis.is_public"`)}
 	}
-	if _, ok := _c.mutation.IsAnalyzed(); !ok {
-		return &ValidationError{Name: "is_analyzed", err: errors.New(`ent: missing required field "Analysis.is_analyzed"`)}
+	if _, ok := _c.mutation.IsEnd(); !ok {
+		return &ValidationError{Name: "is_end", err: errors.New(`ent: missing required field "Analysis.is_end"`)}
 	}
 	if _, ok := _c.mutation.GithubCreatedAt(); !ok {
 		return &ValidationError{Name: "github_created_at", err: errors.New(`ent: missing required field "Analysis.github_created_at"`)}
@@ -358,9 +358,9 @@ func (_c *AnalysisCreate) createSpec() (*Analysis, *sqlgraph.CreateSpec) {
 		_spec.SetField(analysis.FieldIsPublic, field.TypeBool, value)
 		_node.IsPublic = value
 	}
-	if value, ok := _c.mutation.IsAnalyzed(); ok {
-		_spec.SetField(analysis.FieldIsAnalyzed, field.TypeBool, value)
-		_node.IsAnalyzed = value
+	if value, ok := _c.mutation.IsEnd(); ok {
+		_spec.SetField(analysis.FieldIsEnd, field.TypeBool, value)
+		_node.IsEnd = value
 	}
 	if value, ok := _c.mutation.GithubCreatedAt(); ok {
 		_spec.SetField(analysis.FieldGithubCreatedAt, field.TypeTime, value)
@@ -583,15 +583,15 @@ func (u *AnalysisUpsert) UpdateIsPublic() *AnalysisUpsert {
 	return u
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (u *AnalysisUpsert) SetIsAnalyzed(v bool) *AnalysisUpsert {
-	u.Set(analysis.FieldIsAnalyzed, v)
+// SetIsEnd sets the "is_end" field.
+func (u *AnalysisUpsert) SetIsEnd(v bool) *AnalysisUpsert {
+	u.Set(analysis.FieldIsEnd, v)
 	return u
 }
 
-// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
-func (u *AnalysisUpsert) UpdateIsAnalyzed() *AnalysisUpsert {
-	u.SetExcluded(analysis.FieldIsAnalyzed)
+// UpdateIsEnd sets the "is_end" field to the value that was provided on create.
+func (u *AnalysisUpsert) UpdateIsEnd() *AnalysisUpsert {
+	u.SetExcluded(analysis.FieldIsEnd)
 	return u
 }
 
@@ -779,17 +779,17 @@ func (u *AnalysisUpsertOne) UpdateIsPublic() *AnalysisUpsertOne {
 	})
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (u *AnalysisUpsertOne) SetIsAnalyzed(v bool) *AnalysisUpsertOne {
+// SetIsEnd sets the "is_end" field.
+func (u *AnalysisUpsertOne) SetIsEnd(v bool) *AnalysisUpsertOne {
 	return u.Update(func(s *AnalysisUpsert) {
-		s.SetIsAnalyzed(v)
+		s.SetIsEnd(v)
 	})
 }
 
-// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
-func (u *AnalysisUpsertOne) UpdateIsAnalyzed() *AnalysisUpsertOne {
+// UpdateIsEnd sets the "is_end" field to the value that was provided on create.
+func (u *AnalysisUpsertOne) UpdateIsEnd() *AnalysisUpsertOne {
 	return u.Update(func(s *AnalysisUpsert) {
-		s.UpdateIsAnalyzed()
+		s.UpdateIsEnd()
 	})
 }
 
@@ -1148,17 +1148,17 @@ func (u *AnalysisUpsertBulk) UpdateIsPublic() *AnalysisUpsertBulk {
 	})
 }
 
-// SetIsAnalyzed sets the "is_analyzed" field.
-func (u *AnalysisUpsertBulk) SetIsAnalyzed(v bool) *AnalysisUpsertBulk {
+// SetIsEnd sets the "is_end" field.
+func (u *AnalysisUpsertBulk) SetIsEnd(v bool) *AnalysisUpsertBulk {
 	return u.Update(func(s *AnalysisUpsert) {
-		s.SetIsAnalyzed(v)
+		s.SetIsEnd(v)
 	})
 }
 
-// UpdateIsAnalyzed sets the "is_analyzed" field to the value that was provided on create.
-func (u *AnalysisUpsertBulk) UpdateIsAnalyzed() *AnalysisUpsertBulk {
+// UpdateIsEnd sets the "is_end" field to the value that was provided on create.
+func (u *AnalysisUpsertBulk) UpdateIsEnd() *AnalysisUpsertBulk {
 	return u.Update(func(s *AnalysisUpsert) {
-		s.UpdateIsAnalyzed()
+		s.UpdateIsEnd()
 	})
 }
 

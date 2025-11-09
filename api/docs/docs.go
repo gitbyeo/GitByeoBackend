@@ -67,6 +67,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/commit/analysis/{id}": {
+            "get": {
+                "description": "특정 커밋의 분석 결과를 조회합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "커밋 분석 결과 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "커밋 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.CommitAnalysis"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/commit/analysis/{id}/feedback": {
             "get": {
                 "description": "특정 커밋 분석에 대한 피드백 목록을 조회합니다.",
@@ -302,18 +340,77 @@ const docTemplate = `{
                 }
             }
         },
-        "/commit/{id}": {
+        "/community/": {
             "get": {
-                "description": "특정 커밋의 분석 결과를 조회합니다.",
+                "description": "루트 커뮤니티 목록을 조회합니다.",
                 "tags": [
-                    "Commit"
+                    "Community"
                 ],
-                "summary": "커밋 분석 결과 조회",
+                "summary": "루트 커뮤니티 목록 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.RootCommunity"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/private/year": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "내가 활동한 가장 오래된 연도를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "내 텃밭 활동 연도 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/private/{year}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "내 텃밭 정보를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "내 텃밭 조회",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "커밋 ID",
-                        "name": "id",
+                        "type": "integer",
+                        "description": "연도",
+                        "name": "year",
                         "in": "path",
                         "required": true
                     }
@@ -322,7 +419,10 @@ const docTemplate = `{
                     "200": {
                         "description": "Success",
                         "schema": {
-                            "$ref": "#/definitions/presenter.CommitAnalysis"
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Farm"
+                            }
                         }
                     },
                     "400": {
@@ -340,21 +440,81 @@ const docTemplate = `{
                 }
             }
         },
-        "/community/": {
+        "/farms/{id}/year": {
             "get": {
-                "description": "루트 커뮤니티 목록을 조회합니다.",
+                "description": "특정 사용자가 활동한 가장 오래된 연도를 조회합니다.",
                 "tags": [
-                    "Community"
+                    "Farm"
                 ],
-                "summary": "루트 커뮤니티 목록 조회",
+                "summary": "사용자 텃밭 활동 연도 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/{id}/{year}": {
+            "get": {
+                "description": "특정 사용자의 텃밭 정보를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "사용자 텃밭 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "연도",
+                        "name": "year",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success",
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/presenter.RootCommunity"
+                                "$ref": "#/definitions/presenter.Farm"
                             }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
                         }
                     },
                     "500": {
@@ -402,6 +562,32 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK"
+                    }
+                }
+            }
+        },
+        "/users/events": {
+            "get": {
+                "description": "모든 이벤트 목록을 조회합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "이벤트 목록 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Event"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
                     }
                 }
             }
@@ -608,6 +794,53 @@ const docTemplate = `{
                 }
             }
         },
+        "presenter.Event": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "payload": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "public": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.Farm": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "month": {
+                    "type": "integer"
+                },
+                "rices": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "year": {
+                    "type": "integer"
+                }
+            }
+        },
         "presenter.Feedback": {
             "type": "object",
             "properties": {
@@ -625,6 +858,9 @@ const docTemplate = `{
                 },
                 "mention": {
                     "$ref": "#/definitions/presenter.User"
+                },
+                "parent": {
+                    "type": "string"
                 },
                 "updated_at": {
                     "type": "string"

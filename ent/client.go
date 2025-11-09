@@ -1128,7 +1128,7 @@ func (c *FarmClient) QueryUser(_m *Farm) *UserQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(farm.Table, farm.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, farm.UserTable, farm.UserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, farm.UserTable, farm.UserColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2134,7 +2134,7 @@ func (c *UserClient) QueryFarm(_m *User) *FarmQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(farm.Table, farm.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, user.FarmTable, user.FarmColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.FarmTable, user.FarmColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

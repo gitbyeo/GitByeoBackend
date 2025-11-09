@@ -21,7 +21,7 @@ type Farm struct {
 	// Rices holds the value of the "rices" field.
 	Rices []byte `json:"rices,omitempty"`
 	// Year holds the value of the "year" field.
-	Year int8 `json:"year,omitempty"`
+	Year int `json:"year,omitempty"`
 	// Month holds the value of the "month" field.
 	Month int8 `json:"month,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -95,7 +95,7 @@ func (_m *Farm) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field year", values[i])
 			} else if value.Valid {
-				_m.Year = int8(value.Int64)
+				_m.Year = int(value.Int64)
 			}
 		case farm.FieldMonth:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/repository"
@@ -72,6 +73,14 @@ func (r *RepoRepositoryEnt) ListUser(ctx context.Context, userID *entity.ID) ([]
 }
 
 func (r *RepoRepositoryEnt) Create(ctx context.Context, repo *entity.Repository) (*entity.Repository, error) {
+
+	exist, _ := r.client.Repository.Query().Where(
+		repository.GithubIDEQ(repo.GithubID),
+	).Only(ctx)
+	if exist != nil {
+		return &entity.Repository{Repository: *exist}, nil
+	}
+
 	entRepoID, err := r.client.Repository.Create().
 		SetName(repo.Name).
 		SetNillableURL(repo.URL).
@@ -90,6 +99,8 @@ func (r *RepoRepositoryEnt) Create(ctx context.Context, repo *entity.Repository)
 	if err != nil {
 		return nil, err
 	}
+
+	fmt.Println("im a live - in repo")
 
 	return &entity.Repository{Repository: *entRepo}, nil
 }

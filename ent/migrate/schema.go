@@ -18,7 +18,7 @@ var (
 		{Name: "additions", Type: field.TypeInt},
 		{Name: "deletions", Type: field.TypeInt},
 		{Name: "is_public", Type: field.TypeBool, Default: true},
-		{Name: "is_analyzed", Type: field.TypeBool, Default: false},
+		{Name: "is_end", Type: field.TypeBool, Default: false},
 		{Name: "github_created_at", Type: field.TypeTime},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "user_analysis", Type: field.TypeUUID},
@@ -106,6 +106,7 @@ var (
 		{Name: "type", Type: field.TypeString},
 		{Name: "payload", Type: field.TypeJSON},
 		{Name: "github_created_at", Type: field.TypeTime},
+		{Name: "is_analyzed", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "public", Type: field.TypeBool},
 		{Name: "analysis_event", Type: field.TypeUUID, Unique: true, Nullable: true},
@@ -120,19 +121,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_analyses_event",
-				Columns:    []*schema.Column{EventsColumns[7]},
+				Columns:    []*schema.Column{EventsColumns[8]},
 				RefColumns: []*schema.Column{AnalysesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_repositories_events",
-				Columns:    []*schema.Column{EventsColumns[8]},
+				Columns:    []*schema.Column{EventsColumns[9]},
 				RefColumns: []*schema.Column{RepositoriesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_users_events",
-				Columns:    []*schema.Column{EventsColumns[9]},
+				Columns:    []*schema.Column{EventsColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -142,9 +143,9 @@ var (
 	FarmsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "rices", Type: field.TypeBytes},
-		{Name: "year", Type: field.TypeInt8},
+		{Name: "year", Type: field.TypeInt},
 		{Name: "month", Type: field.TypeInt8},
-		{Name: "user_farm", Type: field.TypeUUID, Unique: true},
+		{Name: "user_farm", Type: field.TypeUUID},
 	}
 	// FarmsTable holds the schema information for the "farms" table.
 	FarmsTable = &schema.Table{

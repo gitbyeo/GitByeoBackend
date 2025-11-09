@@ -67,7 +67,7 @@ var (
 	// RicesValidator is a validator for the "rices" field. It is called by the builders before save.
 	RicesValidator func([]byte) error
 	// YearValidator is a validator for the "year" field. It is called by the builders before save.
-	YearValidator func(int8) error
+	YearValidator func(int) error
 	// MonthValidator is a validator for the "month" field. It is called by the builders before save.
 	MonthValidator func(int8) error
 	// DefaultID holds the default value on creation for the "id" field.
@@ -102,6 +102,6 @@ func newUserStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(UserInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, true, UserTable, UserColumn),
+		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
 	)
 }

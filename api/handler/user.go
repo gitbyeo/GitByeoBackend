@@ -7,18 +7,23 @@ import (
 	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/usecase/analysis"
+	"github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/janghanul090801/GitByeo/usecase/farm"
 	"github.com/janghanul090801/GitByeo/usecase/github"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
+	"time"
 )
 
-func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase) {
-	app.Get("/", listUser(service))
-	app.Get("/commit", commitLoad(service, githubService))
-	app.Get("/:id", getUser(service))
-
+func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase, analysisService analysis.UseCase) {
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Delete("/:id", deleteUser(service))
+
+	app.Get("/", listUser(service))
+	app.Get("/commit", commitLoad(service, githubService, farmService, analysisService))
+	app.Get("/events", getEvents(eventService))
+	app.Get("/:id", getUser(service))
 }
 
 // @Summary 사용자 목록 조회
@@ -116,22 +121,64 @@ func deleteUser(service user.UseCase) fiber.Handler {
 // @Tags User
 // @Success 200
 // @Router /users/commit [get]
-func commitLoad(service user.UseCase, githubService github.UseCase) fiber.Handler {
+func commitLoad(service user.UseCase, githubService github.UseCase, farmService farm.UseCase, analysisService analysis.UseCase) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()
+
+		var score uint8
+		now := time.Now()
+
 		users, _ := service.List(ctx)
 		for _, u := range users {
 			err := githubService.LoadFromGithub(ctx, u)
 			if err != nil {
 				log.Printf("Failed to load events: %v", err)
 			}
-		}
 
-		err := githubService.SaveCommitDetail(ctx)
-		if err != nil {
-			log.Printf("Failed to save commit: %v", err)
+			analyses, err := githubService.SaveCommitDetail(ctx, &u.ID)
+			if err != nil {
+				log.Printf("Failed to save commit: %v", err)
+			}
+
+			for _, a := range analyses {
+				f, err := farmService.GetByUserIDAndYearAndMonth(ctx, &u.ID, now.Year(), int8(now.Month()))
+				if err != nil {
+					log.Printf("Failed to get farm: %v", err)
+					continue
+				}
+				score, err = analysisService.GetScore(ctx, &a.ID)
+				_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day()), score)
+
+			}
 		}
 
 		return nil
+	}
+}
+
+// @Summary 이벤트 목록 조회
+// @Description 모든 이벤트 목록을 조회합니다.
+// @Tags User
+// @Success 200 {array} presenter.Event "Success"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/events [get]
+func getEvents(service event.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+		events, err := service.List(ctx)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		eventResponses := make([]presenter.Event, len(events))
+		for i, e := range events {
+			eventResponses[i] = *presenter.ToEventResponse(e)
+		}
+
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   eventResponses,
+			"error":  nil,
+		})
 	}
 }

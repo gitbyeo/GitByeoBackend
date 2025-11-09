@@ -60,7 +60,7 @@ func Rices(v []byte) predicate.Farm {
 }
 
 // Year applies equality check predicate on the "year" field. It's identical to YearEQ.
-func Year(v int8) predicate.Farm {
+func Year(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldEQ(FieldYear, v))
 }
 
@@ -110,42 +110,42 @@ func RicesLTE(v []byte) predicate.Farm {
 }
 
 // YearEQ applies the EQ predicate on the "year" field.
-func YearEQ(v int8) predicate.Farm {
+func YearEQ(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldEQ(FieldYear, v))
 }
 
 // YearNEQ applies the NEQ predicate on the "year" field.
-func YearNEQ(v int8) predicate.Farm {
+func YearNEQ(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldNEQ(FieldYear, v))
 }
 
 // YearIn applies the In predicate on the "year" field.
-func YearIn(vs ...int8) predicate.Farm {
+func YearIn(vs ...int) predicate.Farm {
 	return predicate.Farm(sql.FieldIn(FieldYear, vs...))
 }
 
 // YearNotIn applies the NotIn predicate on the "year" field.
-func YearNotIn(vs ...int8) predicate.Farm {
+func YearNotIn(vs ...int) predicate.Farm {
 	return predicate.Farm(sql.FieldNotIn(FieldYear, vs...))
 }
 
 // YearGT applies the GT predicate on the "year" field.
-func YearGT(v int8) predicate.Farm {
+func YearGT(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldGT(FieldYear, v))
 }
 
 // YearGTE applies the GTE predicate on the "year" field.
-func YearGTE(v int8) predicate.Farm {
+func YearGTE(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldGTE(FieldYear, v))
 }
 
 // YearLT applies the LT predicate on the "year" field.
-func YearLT(v int8) predicate.Farm {
+func YearLT(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldLT(FieldYear, v))
 }
 
 // YearLTE applies the LTE predicate on the "year" field.
-func YearLTE(v int8) predicate.Farm {
+func YearLTE(v int) predicate.Farm {
 	return predicate.Farm(sql.FieldLTE(FieldYear, v))
 }
 
@@ -194,7 +194,7 @@ func HasUser() predicate.Farm {
 	return predicate.Farm(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, UserTable, UserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

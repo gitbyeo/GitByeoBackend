@@ -178,23 +178,19 @@ func (_c *UserCreate) SetNillableID(v *uuid.UUID) *UserCreate {
 	return _c
 }
 
-// SetFarmID sets the "farm" edge to the Farm entity by ID.
-func (_c *UserCreate) SetFarmID(id uuid.UUID) *UserCreate {
-	_c.mutation.SetFarmID(id)
+// AddFarmIDs adds the "farm" edge to the Farm entity by IDs.
+func (_c *UserCreate) AddFarmIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddFarmIDs(ids...)
 	return _c
 }
 
-// SetNillableFarmID sets the "farm" edge to the Farm entity by ID if the given value is not nil.
-func (_c *UserCreate) SetNillableFarmID(id *uuid.UUID) *UserCreate {
-	if id != nil {
-		_c = _c.SetFarmID(*id)
+// AddFarm adds the "farm" edges to the Farm entity.
+func (_c *UserCreate) AddFarm(v ...*Farm) *UserCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _c
-}
-
-// SetFarm sets the "farm" edge to the Farm entity.
-func (_c *UserCreate) SetFarm(v *Farm) *UserCreate {
-	return _c.SetFarmID(v.ID)
+	return _c.AddFarmIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
@@ -496,7 +492,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	}
 	if nodes := _c.mutation.FarmIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.FarmTable,
 			Columns: []string{user.FarmColumn},
