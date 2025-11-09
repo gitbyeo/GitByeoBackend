@@ -36,5 +36,7 @@ func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("farm", Farm.Type).Unique(),
 		edge.To("events", Event.Type),
+		edge.To("posts", Post.Type),
+		edge.To("comments", Comment.Type),
 	}
 }

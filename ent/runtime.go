@@ -6,9 +6,13 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/comment"
 	"github.com/janghanul090801/GitByeo/ent/event"
+	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/repository"
+	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/schema"
+	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
 
@@ -16,12 +20,52 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	commentFields := schema.Comment{}.Fields()
+	_ = commentFields
+	// commentDescContent is the schema descriptor for content field.
+	commentDescContent := commentFields[1].Descriptor()
+	// comment.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	comment.ContentValidator = commentDescContent.Validators[0].(func(string) error)
+	// commentDescCreatedAt is the schema descriptor for created_at field.
+	commentDescCreatedAt := commentFields[2].Descriptor()
+	// comment.DefaultCreatedAt holds the default value on creation for the created_at field.
+	comment.DefaultCreatedAt = commentDescCreatedAt.Default.(func() time.Time)
+	// commentDescUpdatedAt is the schema descriptor for updated_at field.
+	commentDescUpdatedAt := commentFields[3].Descriptor()
+	// comment.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	comment.DefaultUpdatedAt = commentDescUpdatedAt.Default.(func() time.Time)
+	// comment.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	comment.UpdateDefaultUpdatedAt = commentDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// commentDescID is the schema descriptor for id field.
+	commentDescID := commentFields[0].Descriptor()
+	// comment.DefaultID holds the default value on creation for the id field.
+	comment.DefaultID = commentDescID.Default.(func() uuid.UUID)
 	eventFields := schema.Event{}.Fields()
 	_ = eventFields
 	// eventDescID is the schema descriptor for id field.
 	eventDescID := eventFields[0].Descriptor()
 	// event.DefaultID holds the default value on creation for the id field.
 	event.DefaultID = eventDescID.Default.(func() uuid.UUID)
+	postFields := schema.Post{}.Fields()
+	_ = postFields
+	// postDescContent is the schema descriptor for content field.
+	postDescContent := postFields[1].Descriptor()
+	// post.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	post.ContentValidator = postDescContent.Validators[0].(func(string) error)
+	// postDescCreatedAt is the schema descriptor for created_at field.
+	postDescCreatedAt := postFields[2].Descriptor()
+	// post.DefaultCreatedAt holds the default value on creation for the created_at field.
+	post.DefaultCreatedAt = postDescCreatedAt.Default.(func() time.Time)
+	// postDescUpdatedAt is the schema descriptor for updated_at field.
+	postDescUpdatedAt := postFields[3].Descriptor()
+	// post.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	post.DefaultUpdatedAt = postDescUpdatedAt.Default.(func() time.Time)
+	// post.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	post.UpdateDefaultUpdatedAt = postDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// postDescID is the schema descriptor for id field.
+	postDescID := postFields[0].Descriptor()
+	// post.DefaultID holds the default value on creation for the id field.
+	post.DefaultID = postDescID.Default.(func() uuid.UUID)
 	repositoryFields := schema.Repository{}.Fields()
 	_ = repositoryFields
 	// repositoryDescName is the schema descriptor for name field.
@@ -32,6 +76,46 @@ func init() {
 	repositoryDescID := repositoryFields[0].Descriptor()
 	// repository.DefaultID holds the default value on creation for the id field.
 	repository.DefaultID = repositoryDescID.Default.(func() uuid.UUID)
+	rootcommunityFields := schema.RootCommunity{}.Fields()
+	_ = rootcommunityFields
+	// rootcommunityDescLanguage is the schema descriptor for language field.
+	rootcommunityDescLanguage := rootcommunityFields[1].Descriptor()
+	// rootcommunity.LanguageValidator is a validator for the "language" field. It is called by the builders before save.
+	rootcommunity.LanguageValidator = rootcommunityDescLanguage.Validators[0].(func(string) error)
+	// rootcommunityDescCreatedAt is the schema descriptor for created_at field.
+	rootcommunityDescCreatedAt := rootcommunityFields[2].Descriptor()
+	// rootcommunity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	rootcommunity.DefaultCreatedAt = rootcommunityDescCreatedAt.Default.(func() time.Time)
+	// rootcommunityDescUpdatedAt is the schema descriptor for updated_at field.
+	rootcommunityDescUpdatedAt := rootcommunityFields[3].Descriptor()
+	// rootcommunity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	rootcommunity.DefaultUpdatedAt = rootcommunityDescUpdatedAt.Default.(func() time.Time)
+	// rootcommunity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	rootcommunity.UpdateDefaultUpdatedAt = rootcommunityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// rootcommunityDescID is the schema descriptor for id field.
+	rootcommunityDescID := rootcommunityFields[0].Descriptor()
+	// rootcommunity.DefaultID holds the default value on creation for the id field.
+	rootcommunity.DefaultID = rootcommunityDescID.Default.(func() uuid.UUID)
+	subcommunityFields := schema.SubCommunity{}.Fields()
+	_ = subcommunityFields
+	// subcommunityDescSubject is the schema descriptor for subject field.
+	subcommunityDescSubject := subcommunityFields[1].Descriptor()
+	// subcommunity.SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
+	subcommunity.SubjectValidator = subcommunityDescSubject.Validators[0].(func(string) error)
+	// subcommunityDescCreatedAt is the schema descriptor for created_at field.
+	subcommunityDescCreatedAt := subcommunityFields[2].Descriptor()
+	// subcommunity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	subcommunity.DefaultCreatedAt = subcommunityDescCreatedAt.Default.(func() time.Time)
+	// subcommunityDescUpdatedAt is the schema descriptor for updated_at field.
+	subcommunityDescUpdatedAt := subcommunityFields[3].Descriptor()
+	// subcommunity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	subcommunity.DefaultUpdatedAt = subcommunityDescUpdatedAt.Default.(func() time.Time)
+	// subcommunity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	subcommunity.UpdateDefaultUpdatedAt = subcommunityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// subcommunityDescID is the schema descriptor for id field.
+	subcommunityDescID := subcommunityFields[0].Descriptor()
+	// subcommunity.DefaultID holds the default value on creation for the id field.
+	subcommunity.DefaultID = subcommunityDescID.Default.(func() uuid.UUID)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescGithubLogin is the schema descriptor for github_login field.

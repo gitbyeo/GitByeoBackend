@@ -18,6 +18,35 @@ var (
 		Columns:    AnalysesColumns,
 		PrimaryKey: []*schema.Column{AnalysesColumns[0]},
 	}
+	// CommentsColumns holds the columns for the "comments" table.
+	CommentsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "content", Type: field.TypeString, Size: 2147483647},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "post_comments", Type: field.TypeUUID},
+		{Name: "user_comments", Type: field.TypeUUID},
+	}
+	// CommentsTable holds the schema information for the "comments" table.
+	CommentsTable = &schema.Table{
+		Name:       "comments",
+		Columns:    CommentsColumns,
+		PrimaryKey: []*schema.Column{CommentsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "comments_posts_comments",
+				Columns:    []*schema.Column{CommentsColumns[4]},
+				RefColumns: []*schema.Column{PostsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "comments_users_comments",
+				Columns:    []*schema.Column{CommentsColumns[5]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -68,6 +97,42 @@ var (
 			},
 		},
 	}
+	// PostsColumns holds the columns for the "posts" table.
+	PostsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "content", Type: field.TypeString, Size: 2147483647},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "root_community_posts", Type: field.TypeUUID, Nullable: true},
+		{Name: "sub_community_posts", Type: field.TypeUUID, Nullable: true},
+		{Name: "user_posts", Type: field.TypeUUID},
+	}
+	// PostsTable holds the schema information for the "posts" table.
+	PostsTable = &schema.Table{
+		Name:       "posts",
+		Columns:    PostsColumns,
+		PrimaryKey: []*schema.Column{PostsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "posts_root_communities_posts",
+				Columns:    []*schema.Column{PostsColumns[4]},
+				RefColumns: []*schema.Column{RootCommunitiesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "posts_sub_communities_posts",
+				Columns:    []*schema.Column{PostsColumns[5]},
+				RefColumns: []*schema.Column{SubCommunitiesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "posts_users_posts",
+				Columns:    []*schema.Column{PostsColumns[6]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// RepositoriesColumns holds the columns for the "repositories" table.
 	RepositoriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -80,6 +145,48 @@ var (
 		Name:       "repositories",
 		Columns:    RepositoriesColumns,
 		PrimaryKey: []*schema.Column{RepositoriesColumns[0]},
+	}
+	// RootCommunitiesColumns holds the columns for the "root_communities" table.
+	RootCommunitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "language", Type: field.TypeString, Unique: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// RootCommunitiesTable holds the schema information for the "root_communities" table.
+	RootCommunitiesTable = &schema.Table{
+		Name:       "root_communities",
+		Columns:    RootCommunitiesColumns,
+		PrimaryKey: []*schema.Column{RootCommunitiesColumns[0]},
+	}
+	// SubCommunitiesColumns holds the columns for the "sub_communities" table.
+	SubCommunitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "subject", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "root_community_sub_communities", Type: field.TypeUUID},
+	}
+	// SubCommunitiesTable holds the schema information for the "sub_communities" table.
+	SubCommunitiesTable = &schema.Table{
+		Name:       "sub_communities",
+		Columns:    SubCommunitiesColumns,
+		PrimaryKey: []*schema.Column{SubCommunitiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "sub_communities_root_communities_sub_communities",
+				Columns:    []*schema.Column{SubCommunitiesColumns[4]},
+				RefColumns: []*schema.Column{RootCommunitiesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "subcommunity_subject_root_community_sub_communities",
+				Unique:  true,
+				Columns: []*schema.Column{SubCommunitiesColumns[1], SubCommunitiesColumns[4]},
+			},
+		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
@@ -105,15 +212,25 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AnalysesTable,
+		CommentsTable,
 		EventsTable,
 		FarmsTable,
+		PostsTable,
 		RepositoriesTable,
+		RootCommunitiesTable,
+		SubCommunitiesTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	CommentsTable.ForeignKeys[0].RefTable = PostsTable
+	CommentsTable.ForeignKeys[1].RefTable = UsersTable
 	EventsTable.ForeignKeys[0].RefTable = RepositoriesTable
 	EventsTable.ForeignKeys[1].RefTable = UsersTable
 	FarmsTable.ForeignKeys[0].RefTable = UsersTable
+	PostsTable.ForeignKeys[0].RefTable = RootCommunitiesTable
+	PostsTable.ForeignKeys[1].RefTable = SubCommunitiesTable
+	PostsTable.ForeignKeys[2].RefTable = UsersTable
+	SubCommunitiesTable.ForeignKeys[0].RefTable = RootCommunitiesTable
 }

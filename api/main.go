@@ -15,6 +15,7 @@ import (
 	"github.com/janghanul090801/GitByeo/infrastructure/ent/datastore"
 	"github.com/janghanul090801/GitByeo/infrastructure/ent/repository"
 	"github.com/janghanul090801/GitByeo/pkg/config"
+	"github.com/janghanul090801/GitByeo/usecase/community"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 
 	"github.com/gofiber/fiber/v2"
@@ -70,10 +71,15 @@ func main() {
 	userRepository := repository.NewUserRepoEnt(client)
 	eventRepository := repository.NewEventRepoEnt(client)
 	repositoryRepository := repository.NewRepoRepositoryEnt(client)
+	rootCommunityRepository := repository.NewRootCommunityRepoEnt(client)
+	subCommunityRepository := repository.NewSubCommunityRepoEnt(client)
+	postRepository := repository.NewPostRepoEnt(client)
+	commentRepository := repository.NewCommentRepoEnt(client)
 
 	// Create all of our services.
 	userService := user.NewService(userRepository)
 	eventService := event.NewService(eventRepository, repositoryRepository, userRepository)
+	communityService := community.NewService(rootCommunityRepository, subCommunityRepository, postRepository, commentRepository)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), eventService, userService)
@@ -85,6 +91,7 @@ func main() {
 	// Prepare our endpoints for the API.
 	handler.NewUserHandler(api.Group("/users"), userService, eventService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
+	handler.NewCommunityHandler(api.Group("/community"), communityService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {
