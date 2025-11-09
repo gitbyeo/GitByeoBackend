@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/pkg/util"
+	"github.com/janghanul090801/GitByeo/usecase/ai"
 	"github.com/janghanul090801/GitByeo/usecase/analysis"
 	"github.com/janghanul090801/GitByeo/usecase/commitfile"
 	"github.com/janghanul090801/GitByeo/usecase/event"
@@ -21,6 +22,7 @@ type Service struct {
 	userRepo       user.Repository
 	analysisRepo   analysis.Repository
 	commitFileRepo commitfile.Repository
+	aiService      ai.UseCase
 }
 
 func (s *Service) LoadFromGithub(ctx context.Context, user *entity.User) error {
@@ -103,22 +105,30 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) ([]*e
 
 		json.NewDecoder(resp.Body).Decode(&commitDetail)
 
-		anal := entity.NewAnalysis("test AI Description", commitDetail.Commit.Message, event.Edges.Repo.Name, event.Payload["ref"].(string), commitDetail.Stats.Additions, commitDetail.Stats.Deletions, commitDetail.Commit.Committer.Date)
+		anal := entity.NewAnalysis("tmp", commitDetail.Commit.Message, event.Edges.Repo.Name, event.Payload["ref"].(string), commitDetail.Stats.Additions, commitDetail.Stats.Deletions, commitDetail.Commit.Committer.Date)
 
 		anal, err = s.analysisRepo.Create(ctx, anal, &event.ID, &event.Edges.Actor.ID)
 		if err != nil {
 			return nil, err
 		}
 
-		analyses[i] = anal
+		patches := ""
 
 		for _, f := range commitDetail.Files {
 			_, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
 			if err != nil {
 				return nil, err
 			}
-
+			patches += f.Patch + "\n"
 		}
+		result, err := s.aiService.GetCommitAnalyze(patches)
+		if err != nil {
+			return nil, err
+		}
+		anal.Context = result
+		anal, err = s.analysisRepo.Update(ctx, anal)
+
+		analyses[i] = anal
 	}
 	return analyses, nil
 }
@@ -129,6 +139,7 @@ func NewService(
 	userRepo user.Repository,
 	analysisRepo analysis.Repository,
 	commitFileRepo commitfile.Repository,
+	aiService ai.UseCase,
 ) UseCase {
 	return &Service{
 		repo:           repo,
@@ -136,5 +147,6 @@ func NewService(
 		userRepo:       userRepo,
 		analysisRepo:   analysisRepo,
 		commitFileRepo: commitFileRepo,
+		aiService:      aiService,
 	}
 }

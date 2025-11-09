@@ -153,6 +153,15 @@ func (r *AnalysisRepo) Create(ctx context.Context, anal *entity.Analysis, eventI
 	}, nil
 }
 
+func (r *AnalysisRepo) Update(ctx context.Context, anal *entity.Analysis) (*entity.Analysis, error) {
+	a, err := r.client.Analysis.UpdateOneID(anal.ID).SetContext(anal.Context).Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &entity.Analysis{Analysis: *a}, nil
+}
+
 func (r *AnalysisRepo) Delete(ctx context.Context, ID *entity.ID) error {
 	return r.client.Analysis.DeleteOneID(*ID).Exec(ctx)
 }

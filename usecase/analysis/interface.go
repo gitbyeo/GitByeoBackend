@@ -15,6 +15,7 @@ type Reader interface {
 
 type Writer interface {
 	Create(ctx context.Context, anal *entity.Analysis, eventID *entity.ID, userID *entity.ID) (*entity.Analysis, error)
+	Update(ctx context.Context, anal *entity.Analysis) (*entity.Analysis, error)
 	Delete(ctx context.Context, ID *entity.ID) error
 	SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error
 	SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error

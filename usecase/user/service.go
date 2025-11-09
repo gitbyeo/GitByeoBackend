@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"github.com/janghanul090801/GitByeo/usecase/farm"
 	"time"
 
 	"github.com/janghanul090801/GitByeo/entity"
@@ -9,13 +10,15 @@ import (
 
 // Service interface
 type Service struct {
-	repo Repository
+	repo        Repository
+	farmService farm.UseCase
 }
 
 // NewService create a new use case
-func NewService(r Repository) UseCase {
+func NewService(r Repository, farmService farm.UseCase) UseCase {
 	return &Service{
-		repo: r,
+		repo:        r,
+		farmService: farmService,
 	}
 }
 
@@ -43,7 +46,17 @@ func (s *Service) Create(ctx context.Context, githubID int, githubLogin, githubA
 	}
 
 	e := entity.NewUser(githubID, githubLogin, githubName, githubEmail, githubAvatarUrl, githubAccessToken, githubBio, githubHtmlUrl, githubCreatedAt)
-	return s.repo.Create(ctx, e)
+	e, err = s.repo.Create(ctx, e)
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = s.farmService.GeneralFromHistory(ctx, &e.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	return e, nil
 }
 
 // Update a user
