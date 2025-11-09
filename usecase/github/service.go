@@ -68,16 +68,14 @@ func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.G
 	return nil
 }
 
-func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error) {
+func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) error {
 
 	events, err := s.repo.GetPushEventListByUserID(ctx, userID)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
-	analyses := make([]*entity.Analysis, len(events))
-
-	for i, event := range events {
+	for _, event := range events {
 
 		// /repos/{owner}/{repo}/commits/{commit_sha}
 		url := fmt.Sprintf(
@@ -109,7 +107,7 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) ([]*e
 
 		anal, err = s.analysisRepo.Create(ctx, anal, &event.ID, &event.Edges.Actor.ID)
 		if err != nil {
-			return nil, err
+			return err
 		}
 
 		patches := ""
@@ -117,20 +115,19 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) ([]*e
 		for _, f := range commitDetail.Files {
 			_, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			patches += f.Patch + "\n"
 		}
 		result, err := s.aiService.GetCommitAnalyze(patches)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		anal.Context = result
 		anal, err = s.analysisRepo.Update(ctx, anal)
 
-		analyses[i] = anal
 	}
-	return analyses, nil
+	return nil
 }
 
 func NewService(

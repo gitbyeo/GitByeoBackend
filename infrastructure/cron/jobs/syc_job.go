@@ -21,20 +21,20 @@ func LoadEventsFromGithub(ctx context.Context, githubService github.UseCase, use
 			log.Printf("Failed to load events: %v", err)
 		}
 
-		analyses, err := githubService.SaveCommitDetail(ctx, &u.ID)
+		err = githubService.SaveCommitDetail(ctx, &u.ID)
 		if err != nil {
 			log.Printf("Failed to save commit: %v", err)
 		}
 
-		for _, a := range analyses {
-			f, err := farmService.GetByUserIDAndYearAndMonth(ctx, &u.ID, now.Year(), int8(now.Month()))
-			if err != nil {
-				log.Printf("Failed to get farm: %v", err)
-				continue
-			}
-			score, err = analysisService.GetScore(ctx, &a.ID)
-			_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day()), score)
-
+		f, err := farmService.GetByUserIDAndYearAndMonth(ctx, &u.ID, now.Year(), int8(now.Month()))
+		if err != nil {
+			log.Printf("Failed to get farm: %v", err)
+			continue
+		}
+		score, err = analysisService.GetScore(ctx, &u.ID, now)
+		_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day()), score)
+		if err != nil {
+			log.Printf("Failed to update day: %v", err)
 		}
 	}
 }

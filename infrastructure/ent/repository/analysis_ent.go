@@ -7,10 +7,34 @@ import (
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/user"
 	"github.com/janghanul090801/GitByeo/entity"
+	"time"
 )
 
 type AnalysisRepo struct {
 	client *ent.Client
+}
+
+func (r *AnalysisRepo) GetListByUserIDAndDay(ctx context.Context, userID *entity.ID, day time.Time) ([]*entity.Analysis, error) {
+	date := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.Local)
+	next := date.AddDate(0, 0, 1)
+
+	entAnals, err := r.client.Analysis.Query().Where(
+		analysis.HasUserWith(
+			user.IDEQ(*userID),
+		),
+		analysis.CreatedAtGTE(date),
+		analysis.CreatedAtLT(next),
+	).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	anals := make([]*entity.Analysis, len(entAnals))
+	for i := range entAnals {
+		anals[i] = &entity.Analysis{Analysis: *entAnals[i]}
+	}
+
+	return anals, nil
 }
 
 func (r *AnalysisRepo) SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error {
@@ -69,7 +93,7 @@ func (r *AnalysisRepo) GetListByUserIDAndIsNotEnd(ctx context.Context, userID *e
 				user.IDEQ(*userID),
 			),
 			analysis.IsEnd(false),
-		).
+		).WithUser().
 		All(ctx)
 
 	if err != nil {

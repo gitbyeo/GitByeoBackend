@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"github.com/janghanul090801/GitByeo/usecase/farm"
+	"github.com/janghanul090801/GitByeo/usecase/github"
 	"time"
 
 	"github.com/janghanul090801/GitByeo/entity"
@@ -10,8 +11,9 @@ import (
 
 // Service interface
 type Service struct {
-	repo        Repository
-	farmService farm.UseCase
+	repo          Repository
+	farmService   farm.UseCase
+	githubService github.UseCase
 }
 
 // NewService create a new use case
@@ -47,6 +49,16 @@ func (s *Service) Create(ctx context.Context, githubID int, githubLogin, githubA
 
 	e := entity.NewUser(githubID, githubLogin, githubName, githubEmail, githubAvatarUrl, githubAccessToken, githubBio, githubHtmlUrl, githubCreatedAt)
 	e, err = s.repo.Create(ctx, e)
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.githubService.LoadFromGithub(ctx, e)
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.githubService.SaveCommitDetail(ctx, &e.ID)
 	if err != nil {
 		return nil, err
 	}
