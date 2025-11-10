@@ -6,10 +6,335 @@
         "contact": {},
         "version": "1.0"
     },
-    "host": "localhost:3030",
-    "basePath": "/",
+    "host": "localhost:8000",
+    "basePath": "/api",
     "paths": {
-        "/api/community": {
+        "/auth/github/oauth/callback": {
+            "get": {
+                "description": "GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.",
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "GitHub OAuth 콜백",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "GitHub에서 반환된 인증 코드",
+                        "name": "code",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.User"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/login": {
+            "get": {
+                "description": "GitHub OAuth 로그인을 시작합니다.",
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "GitHub 로그인",
+                "responses": {
+                    "307": {
+                        "description": "Temporary Redirect"
+                    }
+                }
+            }
+        },
+        "/commit/analysis/{id}": {
+            "get": {
+                "description": "특정 커밋의 분석 결과를 조회합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "커밋 분석 결과 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "커밋 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.CommitAnalysis"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/commit/analysis/{id}/feedback": {
+            "get": {
+                "description": "특정 커밋 분석에 대한 피드백 목록을 조회합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "피드백 목록 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "커밋 분석 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Feedback"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/commit/private/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "내가 작성한 커밋 목록을 조회합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "내 커밋 목록 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Commit"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/commit/private/analysis/{id}": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "특정 커밋 분석에 대한 피드백을 작성합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "피드백 작성",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "커밋 분석 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "부모 피드백 ID",
+                        "name": "parentID",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Request Body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreateFeedbackRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.Feedback"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/commit/private/{id}": {
+            "patch": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "특정 커밋의 공개 여부를 설정합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "커밋 공개 여부 설정",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "커밋 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request Body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.SetIsPublicRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.SuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/commit/user/{id}": {
+            "get": {
+                "description": "특정 사용자가 작성한 커밋 목록을 조회합니다.",
+                "tags": [
+                    "Commit"
+                ],
+                "summary": "특정 사용자의 커밋 목록 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Commit"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/community": {
             "get": {
                 "description": "Get list of all root communities (languages)",
                 "tags": [
@@ -33,7 +358,7 @@
                 }
             }
         },
-        "/api/community/private": {
+        "/community/private": {
             "post": {
                 "description": "Create a new root community (language)",
                 "consumes": [
@@ -53,7 +378,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler.CreateRootCommunityRequest"
+                            "$ref": "#/definitions/dto.CreateRootCommunityRequest"
                         }
                     }
                 ],
@@ -79,7 +404,7 @@
                 }
             }
         },
-        "/api/community/private/{language}": {
+        "/community/private/{language}": {
             "post": {
                 "description": "Create a new sub community (framework/library)",
                 "consumes": [
@@ -106,7 +431,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler.CreateSubCommunityRequest"
+                            "$ref": "#/definitions/dto.CreateSubCommunityRequest"
                         }
                     }
                 ],
@@ -138,7 +463,7 @@
                 }
             }
         },
-        "/api/community/private/{language}/{subject}": {
+        "/community/private/{language}/{subject}": {
             "post": {
                 "description": "Create a new post in a community",
                 "consumes": [
@@ -172,7 +497,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler.CreatePostRequest"
+                            "$ref": "#/definitions/dto.CreatePostRequest"
                         }
                     }
                 ],
@@ -204,7 +529,7 @@
                 }
             }
         },
-        "/api/community/private/{language}/{subject}/{postID}": {
+        "/community/private/{language}/{subject}/{postID}": {
             "post": {
                 "description": "Create a new comment on a post",
                 "consumes": [
@@ -245,7 +570,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler.CreateCommentRequest"
+                            "$ref": "#/definitions/dto.CreateCommentRequest"
                         }
                     }
                 ],
@@ -277,7 +602,7 @@
                 }
             }
         },
-        "/api/community/{language}/sub": {
+        "/community/{language}/sub": {
             "get": {
                 "description": "Get list of sub communities by language",
                 "tags": [
@@ -316,7 +641,7 @@
                 }
             }
         },
-        "/api/community/{language}/{subject}": {
+        "/community/{language}/{subject}": {
             "get": {
                 "description": "Get posts by language and subject. For root community posts, use language as subject parameter.",
                 "tags": [
@@ -362,27 +687,63 @@
                 }
             }
         },
-        "/github/oauth/callback": {
+        "/farms/private/year": {
             "get": {
-                "description": "GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.",
-                "tags": [
-                    "Auth"
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
                 ],
-                "summary": "GitHub OAuth 콜백",
+                "description": "내가 활동한 가장 오래된 연도를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "내 텃밭 활동 연도 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/private/{year}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "내 텃밭 정보를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "내 텃밭 조회",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "GitHub에서 반환된 인증 코드",
-                        "name": "code",
-                        "in": "query",
+                        "type": "integer",
+                        "description": "연도",
+                        "name": "year",
+                        "in": "path",
                         "required": true
                     }
                 ],
                 "responses": {
-                    "201": {
+                    "200": {
                         "description": "Success",
                         "schema": {
-                            "$ref": "#/definitions/presenter.User"
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Farm"
+                            }
                         }
                     },
                     "400": {
@@ -399,10 +760,242 @@
                     }
                 }
             }
+        },
+        "/farms/{id}/year": {
+            "get": {
+                "description": "특정 사용자가 활동한 가장 오래된 연도를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "사용자 텃밭 활동 연도 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/{id}/{year}": {
+            "get": {
+                "description": "특정 사용자의 텃밭 정보를 조회합니다.",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "사용자 텃밭 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "연도",
+                        "name": "year",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Farm"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/": {
+            "get": {
+                "description": "모든 사용자 목록을 조회합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "사용자 목록 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.User"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/commit": {
+            "get": {
+                "description": "GitHub에서 커밋을 로드합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "커밋 로드",
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
+        "/users/events": {
+            "get": {
+                "description": "모든 이벤트 목록을 조회합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "이벤트 목록 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/presenter.Event"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/private/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "특정 사용자의 정보를 삭제합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "사용자 정보 삭제",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.SuccessResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "특정 사용자의 정보를 조회합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "사용자 정보 조회",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "사용자 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.User"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
-        "handler.CreateCommentRequest": {
+        "dto.CreateCommentRequest": {
             "type": "object",
             "properties": {
                 "content": {
@@ -410,7 +1003,18 @@
                 }
             }
         },
-        "handler.CreatePostRequest": {
+        "dto.CreateFeedbackRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "mention": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.CreatePostRequest": {
             "type": "object",
             "properties": {
                 "content": {
@@ -418,7 +1022,7 @@
                 }
             }
         },
-        "handler.CreateRootCommunityRequest": {
+        "dto.CreateRootCommunityRequest": {
             "type": "object",
             "properties": {
                 "language": {
@@ -426,11 +1030,19 @@
                 }
             }
         },
-        "handler.CreateSubCommunityRequest": {
+        "dto.CreateSubCommunityRequest": {
             "type": "object",
             "properties": {
                 "subject": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.SetIsPublicRequest": {
+            "type": "object",
+            "properties": {
+                "isPublic": {
+                    "type": "boolean"
                 }
             }
         },
@@ -454,6 +1066,96 @@
                 }
             }
         },
+        "presenter.Commit": {
+            "type": "object",
+            "properties": {
+                "additions": {
+                    "type": "integer"
+                },
+                "branch_name": {
+                    "type": "string"
+                },
+                "commit_message": {
+                    "type": "string"
+                },
+                "deletions": {
+                    "type": "integer"
+                },
+                "github_created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_public": {
+                    "type": "boolean"
+                },
+                "repository_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.CommitAnalysis": {
+            "type": "object",
+            "properties": {
+                "additions": {
+                    "type": "integer"
+                },
+                "branch_name": {
+                    "type": "string"
+                },
+                "commit_message": {
+                    "type": "string"
+                },
+                "context": {
+                    "type": "string"
+                },
+                "deletions": {
+                    "type": "integer"
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/presenter.CommitFile"
+                    }
+                },
+                "github_created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_public": {
+                    "type": "boolean"
+                },
+                "repository_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.CommitFile": {
+            "type": "object",
+            "properties": {
+                "addition": {
+                    "type": "integer"
+                },
+                "deletion": {
+                    "type": "integer"
+                },
+                "filename": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "patch": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
         "presenter.ErrorResponse": {
             "type": "object",
             "properties": {
@@ -461,6 +1163,79 @@
                     "type": "string"
                 },
                 "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.Event": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "payload": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "public": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.Farm": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "month": {
+                    "type": "integer"
+                },
+                "rices": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "year": {
+                    "type": "integer"
+                }
+            }
+        },
+        "presenter.Feedback": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "$ref": "#/definitions/presenter.User"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mention": {
+                    "$ref": "#/definitions/presenter.User"
+                },
+                "parent": {
+                    "type": "string"
+                },
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -524,6 +1299,17 @@
                     "type": "string"
                 },
                 "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.SuccessResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "string"
+                },
+                "status": {
                     "type": "string"
                 }
             }

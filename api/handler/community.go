@@ -14,7 +14,6 @@ import (
 )
 
 func NewCommunityHandler(app fiber.Router, service *community.Service) {
-	app.Get("/", listRootCommunities(service))
 
 	private := app.Group("/private")
 	private.Post("/", createRootCommunity(service))
@@ -22,6 +21,7 @@ func NewCommunityHandler(app fiber.Router, service *community.Service) {
 	private.Post("/:language/:subject", createPost(service))
 	private.Post("/:language/:subject/:postID", createComment(service))
 
+	app.Get("/", listRootCommunities(service))
 	app.Get("/:language/sub", listSubCommunities(service))
 	app.Get("/:language/:subject", getPosts(service))
 }
@@ -131,7 +131,7 @@ func getPosts(service *community.Service) fiber.Handler {
 // @Tags Community
 // @Accept json
 // @Produce json
-// @Param body dto.CreateRootCommunityRequest true "Root community info"
+// @Param body body dto.CreateRootCommunityRequest true "Root community info"
 // @Success 201 {object} presenter.RootCommunity "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 500 {object} presenter.ErrorResponse "Error"
@@ -173,7 +173,7 @@ func createRootCommunity(service *community.Service) fiber.Handler {
 // @Accept json
 // @Produce json
 // @Param language path string true "Programming language"
-// @Param body dto.CreateSubCommunityRequest true "Sub community info"
+// @Param body body dto.CreateSubCommunityRequest true "Sub community info"
 // @Success 201 {object} presenter.SubCommunity "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 404 {object} presenter.ErrorResponse "Error"
@@ -218,7 +218,7 @@ func createSubCommunity(service *community.Service) fiber.Handler {
 // @Produce json
 // @Param language path string true "Programming language"
 // @Param subject path string true "Framework/Library or language for root community"
-// @Param body dto.CreatePostRequest true "Post content"
+// @Param body body dto.CreatePostRequest true "Post content"
 // @Success 201 {object} presenter.Post "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 404 {object} presenter.ErrorResponse "Error"
@@ -276,7 +276,7 @@ func createPost(service *community.Service) fiber.Handler {
 // @Param language path string true "Programming language"
 // @Param subject path string true "Framework/Library"
 // @Param postID path string true "Post ID"
-// @Param body dto.CreateCommentRequest true "Comment content"
+// @Param body body dto.CreateCommentRequest true "Comment content"
 // @Success 201 {object} presenter.Comment "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 404 {object} presenter.ErrorResponse "Error"
