@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/entity"
@@ -23,7 +22,7 @@ func NewRootCommunityRepoEnt(client *ent.Client) usecase.RootCommunityRepository
 }
 
 // Get a root community
-func (r *rootCommunityRepoEnt) Get(ctx context.Context, id uuid.UUID) (*entity.RootCommunity, error) {
+func (r *rootCommunityRepoEnt) Get(ctx context.Context, id entity.ID) (*entity.RootCommunity, error) {
 	rc, err := r.client.RootCommunity.Get(ctx, id)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -96,7 +95,7 @@ func (r *rootCommunityRepoEnt) Update(ctx context.Context, e *entity.RootCommuni
 }
 
 // Delete a root community
-func (r *rootCommunityRepoEnt) Delete(ctx context.Context, id uuid.UUID) error {
+func (r *rootCommunityRepoEnt) Delete(ctx context.Context, id entity.ID) error {
 	err := r.client.RootCommunity.DeleteOneID(id).Exec(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

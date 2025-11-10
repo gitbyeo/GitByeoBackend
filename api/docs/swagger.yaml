@@ -1,4 +1,3 @@
-basePath: /
 definitions:
   handler.CreateCommentRequest:
     properties:
@@ -23,7 +22,7 @@ definitions:
   presenter.Comment:
     properties:
       author:
-        $ref: '#/definitions/presenter.User'
+        $ref: "#/definitions/presenter.User"
       content:
         type: string
       created_at:
@@ -43,10 +42,10 @@ definitions:
   presenter.Post:
     properties:
       author:
-        $ref: '#/definitions/presenter.User'
+        $ref: "#/definitions/presenter.User"
       comments:
         items:
-          $ref: '#/definitions/presenter.Comment'
+          $ref: "#/definitions/presenter.Comment"
         type: array
       content:
         type: string
@@ -125,25 +124,26 @@ paths:
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: List root communities
       tags:
-      - Community
+        - Community
   /api/community/{language}/{subject}:
     get:
-      description: Get posts by language and subject. For root community posts, use
+      description:
+        Get posts by language and subject. For root community posts, use
         language as subject parameter.
       parameters:
-      - description: Programming language
-        in: path
-        name: language
-        required: true
-        type: string
-      - description: Framework/Library or language for root community
-        in: path
-        name: subject
-        required: true
-        type: string
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Framework/Library or language for root community
+          in: path
+          name: subject
+          required: true
+          type: string
       responses:
         "200":
           description: Success
@@ -153,23 +153,23 @@ paths:
         "404":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: Get posts
       tags:
-      - Community
+        - Community
   /api/community/{language}/sub:
     get:
       description: Get list of sub communities by language
       parameters:
-      - description: Programming language
-        in: path
-        name: language
-        required: true
-        type: string
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
       responses:
         "200":
           description: Success
@@ -179,199 +179,199 @@ paths:
         "404":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: List sub communities
       tags:
-      - Community
+        - Community
   /api/community/private:
     post:
       consumes:
-      - application/json
+        - application/json
       description: Create a new root community (language)
       parameters:
-      - description: Root community info
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/handler.CreateRootCommunityRequest'
+        - description: Root community info
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreateRootCommunityRequest"
       produces:
-      - application/json
+        - application/json
       responses:
         "201":
           description: Success
           schema:
-            $ref: '#/definitions/presenter.RootCommunity'
+            $ref: "#/definitions/presenter.RootCommunity"
         "400":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: Create root community
       tags:
-      - Community
+        - Community
   /api/community/private/{language}:
     post:
       consumes:
-      - application/json
+        - application/json
       description: Create a new sub community (framework/library)
       parameters:
-      - description: Programming language
-        in: path
-        name: language
-        required: true
-        type: string
-      - description: Sub community info
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/handler.CreateSubCommunityRequest'
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Sub community info
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreateSubCommunityRequest"
       produces:
-      - application/json
+        - application/json
       responses:
         "201":
           description: Success
           schema:
-            $ref: '#/definitions/presenter.SubCommunity'
+            $ref: "#/definitions/presenter.SubCommunity"
         "400":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "404":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: Create sub community
       tags:
-      - Community
+        - Community
   /api/community/private/{language}/{subject}:
     post:
       consumes:
-      - application/json
+        - application/json
       description: Create a new post in a community
       parameters:
-      - description: Programming language
-        in: path
-        name: language
-        required: true
-        type: string
-      - description: Framework/Library or language for root community
-        in: path
-        name: subject
-        required: true
-        type: string
-      - description: Post content
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/handler.CreatePostRequest'
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Framework/Library or language for root community
+          in: path
+          name: subject
+          required: true
+          type: string
+        - description: Post content
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreatePostRequest"
       produces:
-      - application/json
+        - application/json
       responses:
         "201":
           description: Success
           schema:
-            $ref: '#/definitions/presenter.Post'
+            $ref: "#/definitions/presenter.Post"
         "400":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "404":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: Create post
       tags:
-      - Community
+        - Community
   /api/community/private/{language}/{subject}/{postID}:
     post:
       consumes:
-      - application/json
+        - application/json
       description: Create a new comment on a post
       parameters:
-      - description: Programming language
-        in: path
-        name: language
-        required: true
-        type: string
-      - description: Framework/Library
-        in: path
-        name: subject
-        required: true
-        type: string
-      - description: Post ID
-        in: path
-        name: postID
-        required: true
-        type: string
-      - description: Comment content
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/handler.CreateCommentRequest'
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Framework/Library
+          in: path
+          name: subject
+          required: true
+          type: string
+        - description: Post ID
+          in: path
+          name: postID
+          required: true
+          type: string
+        - description: Comment content
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreateCommentRequest"
       produces:
-      - application/json
+        - application/json
       responses:
         "201":
           description: Success
           schema:
-            $ref: '#/definitions/presenter.Comment'
+            $ref: "#/definitions/presenter.Comment"
         "400":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "404":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: Create comment
       tags:
-      - Community
+        - Community
   /github/oauth/callback:
     get:
       description: GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.
       parameters:
-      - description: GitHub에서 반환된 인증 코드
-        in: query
-        name: code
-        required: true
-        type: string
+        - description: GitHub에서 반환된 인증 코드
+          in: query
+          name: code
+          required: true
+          type: string
       responses:
         "201":
           description: Success
           schema:
-            $ref: '#/definitions/presenter.User'
+            $ref: "#/definitions/presenter.User"
         "400":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: GitHub OAuth 콜백
       tags:
-      - Auth
+        - Auth
 swagger: "2.0"

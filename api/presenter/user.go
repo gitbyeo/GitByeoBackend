@@ -11,6 +11,22 @@ type ErrorResponse struct {
 	Error  string `json:"error"`
 }
 
+// NewError creates a new error response
+func NewError(err error) ErrorResponse {
+	return ErrorResponse{
+		Status: "error",
+		Error:  err.Error(),
+	}
+}
+
+// NewErrorMessage creates a new error response with a custom message
+func NewErrorMessage(message string) ErrorResponse {
+	return ErrorResponse{
+		Status: "error",
+		Error:  message,
+	}
+}
+
 // User data
 type User struct {
 	ID              entity.ID `json:"id"`

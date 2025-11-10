@@ -3,13 +3,12 @@ package community
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/entity"
 )
 
 // Reader root community reader
 type RootCommunityReader interface {
-	Get(ctx context.Context, id uuid.UUID) (*entity.RootCommunity, error)
+	Get(ctx context.Context, id entity.ID) (*entity.RootCommunity, error)
 	GetByLanguage(ctx context.Context, language string) (*entity.RootCommunity, error)
 	List(ctx context.Context) ([]*entity.RootCommunity, error)
 }
@@ -18,7 +17,7 @@ type RootCommunityReader interface {
 type RootCommunityWriter interface {
 	Create(ctx context.Context, e *entity.RootCommunity) (*entity.RootCommunity, error)
 	Update(ctx context.Context, e *entity.RootCommunity) (*entity.RootCommunity, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	Delete(ctx context.Context, id entity.ID) error
 }
 
 // RootCommunityRepository interface
@@ -29,7 +28,7 @@ type RootCommunityRepository interface {
 
 // Reader sub community reader
 type SubCommunityReader interface {
-	Get(ctx context.Context, id uuid.UUID) (*entity.SubCommunity, error)
+	Get(ctx context.Context, id entity.ID) (*entity.SubCommunity, error)
 	GetByLanguageAndSubject(ctx context.Context, language, subject string) (*entity.SubCommunity, error)
 	ListByLanguage(ctx context.Context, language string) ([]*entity.SubCommunity, error)
 }
@@ -38,7 +37,7 @@ type SubCommunityReader interface {
 type SubCommunityWriter interface {
 	Create(ctx context.Context, e *entity.SubCommunity) (*entity.SubCommunity, error)
 	Update(ctx context.Context, e *entity.SubCommunity) (*entity.SubCommunity, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	Delete(ctx context.Context, id entity.ID) error
 }
 
 // SubCommunityRepository interface
@@ -49,7 +48,7 @@ type SubCommunityRepository interface {
 
 // Reader post reader
 type PostReader interface {
-	Get(ctx context.Context, id uuid.UUID) (*entity.Post, error)
+	Get(ctx context.Context, id entity.ID) (*entity.Post, error)
 	ListByRootCommunity(ctx context.Context, language string) ([]*entity.Post, error)
 	ListBySubCommunity(ctx context.Context, language, subject string) ([]*entity.Post, error)
 }
@@ -58,7 +57,7 @@ type PostReader interface {
 type PostWriter interface {
 	Create(ctx context.Context, e *entity.Post) (*entity.Post, error)
 	Update(ctx context.Context, e *entity.Post) (*entity.Post, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	Delete(ctx context.Context, id entity.ID) error
 }
 
 // PostRepository interface
@@ -69,15 +68,15 @@ type PostRepository interface {
 
 // Reader comment reader
 type CommentReader interface {
-	Get(ctx context.Context, id uuid.UUID) (*entity.Comment, error)
-	ListByPost(ctx context.Context, postID uuid.UUID) ([]*entity.Comment, error)
+	Get(ctx context.Context, id entity.ID) (*entity.Comment, error)
+	ListByPost(ctx context.Context, postID entity.ID) ([]*entity.Comment, error)
 }
 
 // Writer comment writer
 type CommentWriter interface {
 	Create(ctx context.Context, e *entity.Comment) (*entity.Comment, error)
 	Update(ctx context.Context, e *entity.Comment) (*entity.Comment, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	Delete(ctx context.Context, id entity.ID) error
 }
 
 // CommentRepository interface

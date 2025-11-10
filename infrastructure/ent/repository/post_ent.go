@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/comment"
 	"github.com/janghanul090801/GitByeo/ent/post"
@@ -26,7 +25,7 @@ func NewPostRepoEnt(client *ent.Client) usecase.PostRepository {
 }
 
 // Get a post
-func (r *postRepoEnt) Get(ctx context.Context, id uuid.UUID) (*entity.Post, error) {
+func (r *postRepoEnt) Get(ctx context.Context, id entity.ID) (*entity.Post, error) {
 	p, err := r.client.Post.
 		Query().
 		Where(post.IDEQ(id)).
@@ -141,7 +140,7 @@ func (r *postRepoEnt) Update(ctx context.Context, e *entity.Post) (*entity.Post,
 }
 
 // Delete a post
-func (r *postRepoEnt) Delete(ctx context.Context, id uuid.UUID) error {
+func (r *postRepoEnt) Delete(ctx context.Context, id entity.ID) error {
 	err := r.client.Post.DeleteOneID(id).Exec(ctx)
 	if err != nil {
 		return entity.ErrNotFound

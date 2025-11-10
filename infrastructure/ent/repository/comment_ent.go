@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/comment"
 	entpost "github.com/janghanul090801/GitByeo/ent/post"
@@ -24,7 +23,7 @@ func NewCommentRepoEnt(client *ent.Client) usecase.CommentRepository {
 }
 
 // Get a comment
-func (r *commentRepoEnt) Get(ctx context.Context, id uuid.UUID) (*entity.Comment, error) {
+func (r *commentRepoEnt) Get(ctx context.Context, id entity.ID) (*entity.Comment, error) {
 	c, err := r.client.Comment.
 		Query().
 		Where(comment.IDEQ(id)).
@@ -40,7 +39,7 @@ func (r *commentRepoEnt) Get(ctx context.Context, id uuid.UUID) (*entity.Comment
 }
 
 // ListByPost list comments by post
-func (r *commentRepoEnt) ListByPost(ctx context.Context, postID uuid.UUID) ([]*entity.Comment, error) {
+func (r *commentRepoEnt) ListByPost(ctx context.Context, postID entity.ID) ([]*entity.Comment, error) {
 	comments, err := r.client.Comment.
 		Query().
 		Where(comment.HasPostWith(entpost.IDEQ(postID))).
@@ -97,7 +96,7 @@ func (r *commentRepoEnt) Update(ctx context.Context, e *entity.Comment) (*entity
 }
 
 // Delete a comment
-func (r *commentRepoEnt) Delete(ctx context.Context, id uuid.UUID) error {
+func (r *commentRepoEnt) Delete(ctx context.Context, id entity.ID) error {
 	err := r.client.Comment.DeleteOneID(id).Exec(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

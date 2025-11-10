@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
@@ -24,7 +23,7 @@ func NewSubCommunityRepoEnt(client *ent.Client) usecase.SubCommunityRepository {
 }
 
 // Get a sub community
-func (r *subCommunityRepoEnt) Get(ctx context.Context, id uuid.UUID) (*entity.SubCommunity, error) {
+func (r *subCommunityRepoEnt) Get(ctx context.Context, id entity.ID) (*entity.SubCommunity, error) {
 	sc, err := r.client.SubCommunity.Get(ctx, id)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -110,7 +109,7 @@ func (r *subCommunityRepoEnt) Update(ctx context.Context, e *entity.SubCommunity
 }
 
 // Delete a sub community
-func (r *subCommunityRepoEnt) Delete(ctx context.Context, id uuid.UUID) error {
+func (r *subCommunityRepoEnt) Delete(ctx context.Context, id entity.ID) error {
 	err := r.client.SubCommunity.DeleteOneID(id).Exec(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
