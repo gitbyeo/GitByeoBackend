@@ -3,6 +3,7 @@ package analysis
 import (
 	"context"
 	"github.com/janghanul090801/GitByeo/entity"
+	"time"
 )
 
 type Reader interface {
@@ -11,10 +12,12 @@ type Reader interface {
 	GetListByUserID(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
 	GetListByUserIDAndIsPublic(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
 	GetListByUserIDAndIsNotEnd(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
+	GetListByUserIDAndDay(ctx context.Context, userID *entity.ID, day time.Time) ([]*entity.Analysis, error)
 }
 
 type Writer interface {
 	Create(ctx context.Context, anal *entity.Analysis, eventID *entity.ID, userID *entity.ID) (*entity.Analysis, error)
+	Update(ctx context.Context, anal *entity.Analysis) (*entity.Analysis, error)
 	Delete(ctx context.Context, ID *entity.ID) error
 	SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error
 	SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error
@@ -31,6 +34,6 @@ type UseCase interface {
 	GetFilesByID(ctx context.Context, ID *entity.ID) ([]*entity.CommitFile, error)
 	SetIsPublic(ctx context.Context, ID *entity.ID, isPublic bool) error
 	SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error
-	GetScore(ctx context.Context, ID *entity.ID) (uint8, error)
+	GetScore(ctx context.Context, userID *entity.ID, day time.Time) (uint8, error)
 	GetListByUserIDAndIsNotEnd(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
 }

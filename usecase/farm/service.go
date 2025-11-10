@@ -2,6 +2,7 @@ package farm
 
 import (
 	"context"
+	"fmt"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/usecase/analysis"
@@ -65,7 +66,10 @@ func (s *Service) GeneralFromHistory(ctx context.Context, userID *entity.ID) ([]
 	var score uint8
 	farms := make([]*entity.Farm, len(analyses))
 	for i, a := range analyses {
-		score, err = s.analysisService.GetScore(ctx, &a.ID)
+		score, err = s.analysisService.GetScore(ctx, &a.Edges.User.ID, a.GithubCreatedAt)
+		fmt.Println("")
+		fmt.Println(a.GithubCreatedAt)
+		fmt.Println("")
 		if err != nil {
 			return nil, err
 		}
