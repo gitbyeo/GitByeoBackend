@@ -459,10 +459,10 @@ func (_q *SubCommunityQuery) loadRootCommunity(ctx context.Context, query *RootC
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*SubCommunity)
 	for i := range nodes {
-		if nodes[i].root_community_sub_community == nil {
+		if nodes[i].root_community_sub_communities == nil {
 			continue
 		}
-		fk := *nodes[i].root_community_sub_community
+		fk := *nodes[i].root_community_sub_communities
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -479,7 +479,7 @@ func (_q *SubCommunityQuery) loadRootCommunity(ctx context.Context, query *RootC
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "root_community_sub_community" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "root_community_sub_communities" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

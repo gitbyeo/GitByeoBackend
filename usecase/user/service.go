@@ -17,10 +17,11 @@ type Service struct {
 }
 
 // NewService create a new use case
-func NewService(r Repository, farmService farm.UseCase) UseCase {
+func NewService(r Repository, farmService farm.UseCase, githubService github.UseCase) UseCase {
 	return &Service{
-		repo:        r,
-		farmService: farmService,
+		repo:          r,
+		farmService:   farmService,
+		githubService: githubService,
 	}
 }
 

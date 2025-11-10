@@ -61,11 +61,6 @@ func Language(v string) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldEQ(FieldLanguage, v))
 }
 
-// LanguageRealName applies equality check predicate on the "language_real_name" field. It's identical to LanguageRealNameEQ.
-func LanguageRealName(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldEQ(FieldLanguageRealName, v))
-}
-
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldEQ(FieldCreatedAt, v))
@@ -139,71 +134,6 @@ func LanguageEqualFold(v string) predicate.RootCommunity {
 // LanguageContainsFold applies the ContainsFold predicate on the "language" field.
 func LanguageContainsFold(v string) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldContainsFold(FieldLanguage, v))
-}
-
-// LanguageRealNameEQ applies the EQ predicate on the "language_real_name" field.
-func LanguageRealNameEQ(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldEQ(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameNEQ applies the NEQ predicate on the "language_real_name" field.
-func LanguageRealNameNEQ(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldNEQ(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameIn applies the In predicate on the "language_real_name" field.
-func LanguageRealNameIn(vs ...string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldIn(FieldLanguageRealName, vs...))
-}
-
-// LanguageRealNameNotIn applies the NotIn predicate on the "language_real_name" field.
-func LanguageRealNameNotIn(vs ...string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldNotIn(FieldLanguageRealName, vs...))
-}
-
-// LanguageRealNameGT applies the GT predicate on the "language_real_name" field.
-func LanguageRealNameGT(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldGT(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameGTE applies the GTE predicate on the "language_real_name" field.
-func LanguageRealNameGTE(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldGTE(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameLT applies the LT predicate on the "language_real_name" field.
-func LanguageRealNameLT(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldLT(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameLTE applies the LTE predicate on the "language_real_name" field.
-func LanguageRealNameLTE(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldLTE(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameContains applies the Contains predicate on the "language_real_name" field.
-func LanguageRealNameContains(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldContains(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameHasPrefix applies the HasPrefix predicate on the "language_real_name" field.
-func LanguageRealNameHasPrefix(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldHasPrefix(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameHasSuffix applies the HasSuffix predicate on the "language_real_name" field.
-func LanguageRealNameHasSuffix(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldHasSuffix(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameEqualFold applies the EqualFold predicate on the "language_real_name" field.
-func LanguageRealNameEqualFold(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldEqualFold(FieldLanguageRealName, v))
-}
-
-// LanguageRealNameContainsFold applies the ContainsFold predicate on the "language_real_name" field.
-func LanguageRealNameContainsFold(v string) predicate.RootCommunity {
-	return predicate.RootCommunity(sql.FieldContainsFold(FieldLanguageRealName, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -286,21 +216,44 @@ func UpdatedAtLTE(v time.Time) predicate.RootCommunity {
 	return predicate.RootCommunity(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// HasSubCommunity applies the HasEdge predicate on the "sub_community" edge.
-func HasSubCommunity() predicate.RootCommunity {
+// HasSubCommunities applies the HasEdge predicate on the "sub_communities" edge.
+func HasSubCommunities() predicate.RootCommunity {
 	return predicate.RootCommunity(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, SubCommunityTable, SubCommunityColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, SubCommunitiesTable, SubCommunitiesColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasSubCommunityWith applies the HasEdge predicate on the "sub_community" edge with a given conditions (other predicates).
-func HasSubCommunityWith(preds ...predicate.SubCommunity) predicate.RootCommunity {
+// HasSubCommunitiesWith applies the HasEdge predicate on the "sub_communities" edge with a given conditions (other predicates).
+func HasSubCommunitiesWith(preds ...predicate.SubCommunity) predicate.RootCommunity {
 	return predicate.RootCommunity(func(s *sql.Selector) {
-		step := newSubCommunityStep()
+		step := newSubCommunitiesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPosts applies the HasEdge predicate on the "posts" edge.
+func HasPosts() predicate.RootCommunity {
+	return predicate.RootCommunity(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PostsTable, PostsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPostsWith applies the HasEdge predicate on the "posts" edge with a given conditions (other predicates).
+func HasPostsWith(preds ...predicate.Post) predicate.RootCommunity {
+	return predicate.RootCommunity(func(s *sql.Selector) {
+		step := newPostsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

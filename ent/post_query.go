@@ -14,8 +14,10 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/comment"
 	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -23,14 +25,16 @@ import (
 // PostQuery is the builder for querying Post entities.
 type PostQuery struct {
 	config
-	ctx         *QueryContext
-	order       []post.OrderOption
-	inters      []Interceptor
-	predicates  []predicate.Post
-	withAuthor  *UserQuery
-	withSubject *SubCommunityQuery
-	withAnswers *AnswerQuery
-	withFKs     bool
+	ctx               *QueryContext
+	order             []post.OrderOption
+	inters            []Interceptor
+	predicates        []predicate.Post
+	withRootCommunity *RootCommunityQuery
+	withSubCommunity  *SubCommunityQuery
+	withAuthor        *UserQuery
+	withComments      *CommentQuery
+	withAnswers       *AnswerQuery
+	withFKs           bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -67,6 +71,50 @@ func (_q *PostQuery) Order(o ...post.OrderOption) *PostQuery {
 	return _q
 }
 
+// QueryRootCommunity chains the current query on the "root_community" edge.
+func (_q *PostQuery) QueryRootCommunity() *RootCommunityQuery {
+	query := (&RootCommunityClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(post.Table, post.FieldID, selector),
+			sqlgraph.To(rootcommunity.Table, rootcommunity.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, post.RootCommunityTable, post.RootCommunityColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySubCommunity chains the current query on the "sub_community" edge.
+func (_q *PostQuery) QuerySubCommunity() *SubCommunityQuery {
+	query := (&SubCommunityClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(post.Table, post.FieldID, selector),
+			sqlgraph.To(subcommunity.Table, subcommunity.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, post.SubCommunityTable, post.SubCommunityColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryAuthor chains the current query on the "author" edge.
 func (_q *PostQuery) QueryAuthor() *UserQuery {
 	query := (&UserClient{config: _q.config}).Query()
@@ -89,9 +137,9 @@ func (_q *PostQuery) QueryAuthor() *UserQuery {
 	return query
 }
 
-// QuerySubject chains the current query on the "subject" edge.
-func (_q *PostQuery) QuerySubject() *SubCommunityQuery {
-	query := (&SubCommunityClient{config: _q.config}).Query()
+// QueryComments chains the current query on the "comments" edge.
+func (_q *PostQuery) QueryComments() *CommentQuery {
+	query := (&CommentClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -102,8 +150,8 @@ func (_q *PostQuery) QuerySubject() *SubCommunityQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(post.Table, post.FieldID, selector),
-			sqlgraph.To(subcommunity.Table, subcommunity.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, post.SubjectTable, post.SubjectColumn),
+			sqlgraph.To(comment.Table, comment.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, post.CommentsTable, post.CommentsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -320,18 +368,42 @@ func (_q *PostQuery) Clone() *PostQuery {
 		return nil
 	}
 	return &PostQuery{
-		config:      _q.config,
-		ctx:         _q.ctx.Clone(),
-		order:       append([]post.OrderOption{}, _q.order...),
-		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.Post{}, _q.predicates...),
-		withAuthor:  _q.withAuthor.Clone(),
-		withSubject: _q.withSubject.Clone(),
-		withAnswers: _q.withAnswers.Clone(),
+		config:            _q.config,
+		ctx:               _q.ctx.Clone(),
+		order:             append([]post.OrderOption{}, _q.order...),
+		inters:            append([]Interceptor{}, _q.inters...),
+		predicates:        append([]predicate.Post{}, _q.predicates...),
+		withRootCommunity: _q.withRootCommunity.Clone(),
+		withSubCommunity:  _q.withSubCommunity.Clone(),
+		withAuthor:        _q.withAuthor.Clone(),
+		withComments:      _q.withComments.Clone(),
+		withAnswers:       _q.withAnswers.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
+}
+
+// WithRootCommunity tells the query-builder to eager-load the nodes that are connected to
+// the "root_community" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PostQuery) WithRootCommunity(opts ...func(*RootCommunityQuery)) *PostQuery {
+	query := (&RootCommunityClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRootCommunity = query
+	return _q
+}
+
+// WithSubCommunity tells the query-builder to eager-load the nodes that are connected to
+// the "sub_community" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PostQuery) WithSubCommunity(opts ...func(*SubCommunityQuery)) *PostQuery {
+	query := (&SubCommunityClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSubCommunity = query
+	return _q
 }
 
 // WithAuthor tells the query-builder to eager-load the nodes that are connected to
@@ -345,14 +417,14 @@ func (_q *PostQuery) WithAuthor(opts ...func(*UserQuery)) *PostQuery {
 	return _q
 }
 
-// WithSubject tells the query-builder to eager-load the nodes that are connected to
-// the "subject" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *PostQuery) WithSubject(opts ...func(*SubCommunityQuery)) *PostQuery {
-	query := (&SubCommunityClient{config: _q.config}).Query()
+// WithComments tells the query-builder to eager-load the nodes that are connected to
+// the "comments" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PostQuery) WithComments(opts ...func(*CommentQuery)) *PostQuery {
+	query := (&CommentClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withSubject = query
+	_q.withComments = query
 	return _q
 }
 
@@ -373,12 +445,12 @@ func (_q *PostQuery) WithAnswers(opts ...func(*AnswerQuery)) *PostQuery {
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		Content string `json:"content,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Post.Query().
-//		GroupBy(post.FieldName).
+//		GroupBy(post.FieldContent).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PostQuery) GroupBy(field string, fields ...string) *PostGroupBy {
@@ -396,11 +468,11 @@ func (_q *PostQuery) GroupBy(field string, fields ...string) *PostGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		Content string `json:"content,omitempty"`
 //	}
 //
 //	client.Post.Query().
-//		Select(post.FieldName).
+//		Select(post.FieldContent).
 //		Scan(ctx, &v)
 func (_q *PostQuery) Select(fields ...string) *PostSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -446,13 +518,15 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 		nodes       = []*Post{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [5]bool{
+			_q.withRootCommunity != nil,
+			_q.withSubCommunity != nil,
 			_q.withAuthor != nil,
-			_q.withSubject != nil,
+			_q.withComments != nil,
 			_q.withAnswers != nil,
 		}
 	)
-	if _q.withAuthor != nil || _q.withSubject != nil {
+	if _q.withRootCommunity != nil || _q.withSubCommunity != nil || _q.withAuthor != nil {
 		withFKs = true
 	}
 	if withFKs {
@@ -476,15 +550,28 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := _q.withRootCommunity; query != nil {
+		if err := _q.loadRootCommunity(ctx, query, nodes, nil,
+			func(n *Post, e *RootCommunity) { n.Edges.RootCommunity = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSubCommunity; query != nil {
+		if err := _q.loadSubCommunity(ctx, query, nodes, nil,
+			func(n *Post, e *SubCommunity) { n.Edges.SubCommunity = e }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withAuthor; query != nil {
 		if err := _q.loadAuthor(ctx, query, nodes, nil,
 			func(n *Post, e *User) { n.Edges.Author = e }); err != nil {
 			return nil, err
 		}
 	}
-	if query := _q.withSubject; query != nil {
-		if err := _q.loadSubject(ctx, query, nodes, nil,
-			func(n *Post, e *SubCommunity) { n.Edges.Subject = e }); err != nil {
+	if query := _q.withComments; query != nil {
+		if err := _q.loadComments(ctx, query, nodes,
+			func(n *Post) { n.Edges.Comments = []*Comment{} },
+			func(n *Post, e *Comment) { n.Edges.Comments = append(n.Edges.Comments, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -498,6 +585,70 @@ func (_q *PostQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Post, e
 	return nodes, nil
 }
 
+func (_q *PostQuery) loadRootCommunity(ctx context.Context, query *RootCommunityQuery, nodes []*Post, init func(*Post), assign func(*Post, *RootCommunity)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Post)
+	for i := range nodes {
+		if nodes[i].root_community_posts == nil {
+			continue
+		}
+		fk := *nodes[i].root_community_posts
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(rootcommunity.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "root_community_posts" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *PostQuery) loadSubCommunity(ctx context.Context, query *SubCommunityQuery, nodes []*Post, init func(*Post), assign func(*Post, *SubCommunity)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Post)
+	for i := range nodes {
+		if nodes[i].sub_community_posts == nil {
+			continue
+		}
+		fk := *nodes[i].sub_community_posts
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(subcommunity.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "sub_community_posts" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *PostQuery) loadAuthor(ctx context.Context, query *UserQuery, nodes []*Post, init func(*Post), assign func(*Post, *User)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Post)
@@ -530,35 +681,34 @@ func (_q *PostQuery) loadAuthor(ctx context.Context, query *UserQuery, nodes []*
 	}
 	return nil
 }
-func (_q *PostQuery) loadSubject(ctx context.Context, query *SubCommunityQuery, nodes []*Post, init func(*Post), assign func(*Post, *SubCommunity)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*Post)
+func (_q *PostQuery) loadComments(ctx context.Context, query *CommentQuery, nodes []*Post, init func(*Post), assign func(*Post, *Comment)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Post)
 	for i := range nodes {
-		if nodes[i].sub_community_posts == nil {
-			continue
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
 		}
-		fk := *nodes[i].sub_community_posts
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
 	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(subcommunity.IDIn(ids...))
+	query.withFKs = true
+	query.Where(predicate.Comment(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(post.CommentsColumn), fks...))
+	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
+		fk := n.post_comments
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "post_comments" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "sub_community_posts" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "post_comments" returned %v for node %v`, *fk, n.ID)
 		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
+		assign(node, n)
 	}
 	return nil
 }

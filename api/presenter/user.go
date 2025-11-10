@@ -3,12 +3,10 @@ package presenter
 import (
 	"github.com/janghanul090801/GitByeo/entity"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 type User struct {
-	ID              uuid.UUID `json:"id"`
+	ID              entity.ID `json:"id"`
 	GithubID        int       `json:"github_id"`
 	GithubLogin     string    `json:"github_login"`
 	GithubName      *string   `json:"github_name"`

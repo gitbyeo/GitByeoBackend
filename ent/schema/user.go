@@ -44,5 +44,6 @@ func (User) Edges() []ent.Edge {
 		edge.To("feedback", Feedback.Type),
 		edge.From("mentioned", Feedback.Type).
 			Ref("mention"),
+		edge.To("comments", Comment.Type),
 	}
 }

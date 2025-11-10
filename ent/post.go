@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/post"
+	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -20,35 +21,58 @@ type Post struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// Name holds the value of the "name" field.
-	Name string `json:"name,omitempty"`
-	// Context holds the value of the "context" field.
-	Context string `json:"context,omitempty"`
-	// ViewCount holds the value of the "view_count" field.
-	ViewCount int `json:"view_count,omitempty"`
+	// Post content
+	Content string `json:"content,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PostQuery when eager-loading is set.
-	Edges               PostEdges `json:"edges"`
-	sub_community_posts *uuid.UUID
-	user_posts          *uuid.UUID
-	selectValues        sql.SelectValues
+	Edges                PostEdges `json:"edges"`
+	root_community_posts *uuid.UUID
+	sub_community_posts  *uuid.UUID
+	user_posts           *uuid.UUID
+	selectValues         sql.SelectValues
 }
 
 // PostEdges holds the relations/edges for other nodes in the graph.
 type PostEdges struct {
+	// RootCommunity holds the value of the root_community edge.
+	RootCommunity *RootCommunity `json:"root_community,omitempty"`
+	// SubCommunity holds the value of the sub_community edge.
+	SubCommunity *SubCommunity `json:"sub_community,omitempty"`
 	// Author holds the value of the author edge.
 	Author *User `json:"author,omitempty"`
-	// Subject holds the value of the subject edge.
-	Subject *SubCommunity `json:"subject,omitempty"`
+	// Comments holds the value of the comments edge.
+	Comments []*Comment `json:"comments,omitempty"`
 	// Answers holds the value of the answers edge.
 	Answers []*Answer `json:"answers,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [5]bool
+}
+
+// RootCommunityOrErr returns the RootCommunity value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PostEdges) RootCommunityOrErr() (*RootCommunity, error) {
+	if e.RootCommunity != nil {
+		return e.RootCommunity, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: rootcommunity.Label}
+	}
+	return nil, &NotLoadedError{edge: "root_community"}
+}
+
+// SubCommunityOrErr returns the SubCommunity value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PostEdges) SubCommunityOrErr() (*SubCommunity, error) {
+	if e.SubCommunity != nil {
+		return e.SubCommunity, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: subcommunity.Label}
+	}
+	return nil, &NotLoadedError{edge: "sub_community"}
 }
 
 // AuthorOrErr returns the Author value or an error if the edge
@@ -56,27 +80,25 @@ type PostEdges struct {
 func (e PostEdges) AuthorOrErr() (*User, error) {
 	if e.Author != nil {
 		return e.Author, nil
-	} else if e.loadedTypes[0] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "author"}
 }
 
-// SubjectOrErr returns the Subject value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e PostEdges) SubjectOrErr() (*SubCommunity, error) {
-	if e.Subject != nil {
-		return e.Subject, nil
-	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: subcommunity.Label}
+// CommentsOrErr returns the Comments value or an error if the edge
+// was not loaded in eager-loading.
+func (e PostEdges) CommentsOrErr() ([]*Comment, error) {
+	if e.loadedTypes[3] {
+		return e.Comments, nil
 	}
-	return nil, &NotLoadedError{edge: "subject"}
+	return nil, &NotLoadedError{edge: "comments"}
 }
 
 // AnswersOrErr returns the Answers value or an error if the edge
 // was not loaded in eager-loading.
 func (e PostEdges) AnswersOrErr() ([]*Answer, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[4] {
 		return e.Answers, nil
 	}
 	return nil, &NotLoadedError{edge: "answers"}
@@ -87,17 +109,17 @@ func (*Post) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case post.FieldViewCount:
-			values[i] = new(sql.NullInt64)
-		case post.FieldName, post.FieldContext:
+		case post.FieldContent:
 			values[i] = new(sql.NullString)
 		case post.FieldCreatedAt, post.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case post.FieldID:
 			values[i] = new(uuid.UUID)
-		case post.ForeignKeys[0]: // sub_community_posts
+		case post.ForeignKeys[0]: // root_community_posts
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case post.ForeignKeys[1]: // user_posts
+		case post.ForeignKeys[1]: // sub_community_posts
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case post.ForeignKeys[2]: // user_posts
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -120,23 +142,11 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case post.FieldName:
+		case post.FieldContent:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field name", values[i])
+				return fmt.Errorf("unexpected type %T for field content", values[i])
 			} else if value.Valid {
-				_m.Name = value.String
-			}
-		case post.FieldContext:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field context", values[i])
-			} else if value.Valid {
-				_m.Context = value.String
-			}
-		case post.FieldViewCount:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field view_count", values[i])
-			} else if value.Valid {
-				_m.ViewCount = int(value.Int64)
+				_m.Content = value.String
 			}
 		case post.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -152,12 +162,19 @@ func (_m *Post) assignValues(columns []string, values []any) error {
 			}
 		case post.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field root_community_posts", values[i])
+			} else if value.Valid {
+				_m.root_community_posts = new(uuid.UUID)
+				*_m.root_community_posts = *value.S.(*uuid.UUID)
+			}
+		case post.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field sub_community_posts", values[i])
 			} else if value.Valid {
 				_m.sub_community_posts = new(uuid.UUID)
 				*_m.sub_community_posts = *value.S.(*uuid.UUID)
 			}
-		case post.ForeignKeys[1]:
+		case post.ForeignKeys[2]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_posts", values[i])
 			} else if value.Valid {
@@ -177,14 +194,24 @@ func (_m *Post) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
+// QueryRootCommunity queries the "root_community" edge of the Post entity.
+func (_m *Post) QueryRootCommunity() *RootCommunityQuery {
+	return NewPostClient(_m.config).QueryRootCommunity(_m)
+}
+
+// QuerySubCommunity queries the "sub_community" edge of the Post entity.
+func (_m *Post) QuerySubCommunity() *SubCommunityQuery {
+	return NewPostClient(_m.config).QuerySubCommunity(_m)
+}
+
 // QueryAuthor queries the "author" edge of the Post entity.
 func (_m *Post) QueryAuthor() *UserQuery {
 	return NewPostClient(_m.config).QueryAuthor(_m)
 }
 
-// QuerySubject queries the "subject" edge of the Post entity.
-func (_m *Post) QuerySubject() *SubCommunityQuery {
-	return NewPostClient(_m.config).QuerySubject(_m)
+// QueryComments queries the "comments" edge of the Post entity.
+func (_m *Post) QueryComments() *CommentQuery {
+	return NewPostClient(_m.config).QueryComments(_m)
 }
 
 // QueryAnswers queries the "answers" edge of the Post entity.
@@ -215,14 +242,8 @@ func (_m *Post) String() string {
 	var builder strings.Builder
 	builder.WriteString("Post(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("name=")
-	builder.WriteString(_m.Name)
-	builder.WriteString(", ")
-	builder.WriteString("context=")
-	builder.WriteString(_m.Context)
-	builder.WriteString(", ")
-	builder.WriteString("view_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ViewCount))
+	builder.WriteString("content=")
+	builder.WriteString(_m.Content)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

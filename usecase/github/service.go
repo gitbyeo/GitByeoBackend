@@ -11,7 +11,6 @@ import (
 	"github.com/janghanul090801/GitByeo/usecase/commitfile"
 	"github.com/janghanul090801/GitByeo/usecase/event"
 	"github.com/janghanul090801/GitByeo/usecase/repository"
-	"github.com/janghanul090801/GitByeo/usecase/user"
 	"log"
 	"net/http"
 )
@@ -19,7 +18,6 @@ import (
 type Service struct {
 	repo           event.Repository
 	repoRepo       repository.Repository
-	userRepo       user.Repository
 	analysisRepo   analysis.Repository
 	commitFileRepo commitfile.Repository
 	aiService      ai.UseCase
@@ -47,19 +45,15 @@ func (s *Service) LoadFromGithub(ctx context.Context, user *entity.User) error {
 		return err
 	}
 
-	return s.saveGithubEvents(ctx, githubEvents)
+	return s.saveGithubEvents(ctx, githubEvents, user)
 }
 
-func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.GithubEvent) error {
+func (s *Service) saveGithubEvents(ctx context.Context, githubEvents []*entity.GithubEvent, user *entity.User) error {
 	repo := &entity.Repository{}
 	for _, githubEvent := range githubEvents {
 		repo, _ = s.repoRepo.Create(ctx, entity.NewRepository(githubEvent.Repo.ID, githubEvent.Repo.Name, util.ToStringPtr(githubEvent.Repo.URL)))
 
-		u, err := s.userRepo.GetByGithubID(ctx, githubEvent.Actor.ID)
-		if err != nil {
-			return err
-		}
-		_, err = s.repo.Create(ctx, entity.NewEvent(githubEvent.ID, githubEvent.Type, githubEvent.Payload, githubEvent.Public, githubEvent.CreatedAt), &repo.ID, &u.ID)
+		_, err := s.repo.Create(ctx, entity.NewEvent(githubEvent.ID, githubEvent.Type, githubEvent.Payload, githubEvent.Public, githubEvent.CreatedAt), &repo.ID, &user.ID)
 		if err != nil {
 			return err
 		}
@@ -133,7 +127,6 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) error
 func NewService(
 	repo event.Repository,
 	repoRepo repository.Repository,
-	userRepo user.Repository,
 	analysisRepo analysis.Repository,
 	commitFileRepo commitfile.Repository,
 	aiService ai.UseCase,
@@ -141,7 +134,6 @@ func NewService(
 	return &Service{
 		repo:           repo,
 		repoRepo:       repoRepo,
-		userRepo:       userRepo,
 		analysisRepo:   analysisRepo,
 		commitFileRepo: commitFileRepo,
 		aiService:      aiService,

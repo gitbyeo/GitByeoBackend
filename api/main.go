@@ -22,6 +22,7 @@ import (
 	"github.com/janghanul090801/GitByeo/infrastructure/ent/datastore"
 	"github.com/janghanul090801/GitByeo/infrastructure/ent/repository"
 	"github.com/janghanul090801/GitByeo/pkg/config"
+	"github.com/janghanul090801/GitByeo/usecase/community"
 	"github.com/janghanul090801/GitByeo/usecase/user"
 
 	"github.com/gofiber/fiber/v2"
@@ -88,15 +89,21 @@ func main() {
 	commitFileRepository := repository.NewCommitFileRepoEnt(client)
 	feedbackRepository := repository.NewFeedbackRepo(client)
 	farmRepository := repository.NewFarmRepo(client)
+	rootCommunityRepository := repository.NewRootCommunityRepoEnt(client)
+	subCommunityRepository := repository.NewSubCommunityRepoEnt(client)
+	postRepository := repository.NewPostRepoEnt(client)
+	commentRepository := repository.NewCommentRepoEnt(client)
 
 	// Create services.
 	aiService := ai.NewService()
 	eventService := event.NewService(eventRepository)
-	githubService := github.NewService(eventRepository, repositoryRepository, userRepository, analysisRepository, commitFileRepository, aiService)
+	githubService := github.NewService(eventRepository, repositoryRepository, analysisRepository, commitFileRepository, aiService)
 	analysisService := analysis.NewService(analysisRepository, commitFileRepository)
 	feedbackService := feedback.NewService(feedbackRepository)
 	farmService := farm.NewService(farmRepository, analysisService)
-	userService := user.NewService(userRepository, farmService)
+	userService := user.NewService(userRepository, farmService, githubService)
+	// Create all of our services.
+	communityService := community.NewService(rootCommunityRepository, subCommunityRepository, postRepository, commentRepository)
 
 	// Cron job
 	s := cron.NewScheduler(context.Background(), githubService, userService, farmService, analysisService)
@@ -110,6 +117,7 @@ func main() {
 	handler.NewAuthHandler(api.Group("/auth"), userService)
 	handler.NewCommitHandler(api.Group("/commit"), analysisService, feedbackService)
 	handler.NewFarmHandler(api.Group("/farms"), farmService)
+	handler.NewCommunityHandler(api.Group("/community"), communityService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

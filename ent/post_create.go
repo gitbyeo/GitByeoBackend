@@ -14,7 +14,9 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/comment"
 	"github.com/janghanul090801/GitByeo/ent/post"
+	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 	"github.com/janghanul090801/GitByeo/ent/user"
 )
@@ -27,29 +29,9 @@ type PostCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetName sets the "name" field.
-func (_c *PostCreate) SetName(v string) *PostCreate {
-	_c.mutation.SetName(v)
-	return _c
-}
-
-// SetContext sets the "context" field.
-func (_c *PostCreate) SetContext(v string) *PostCreate {
-	_c.mutation.SetContext(v)
-	return _c
-}
-
-// SetViewCount sets the "view_count" field.
-func (_c *PostCreate) SetViewCount(v int) *PostCreate {
-	_c.mutation.SetViewCount(v)
-	return _c
-}
-
-// SetNillableViewCount sets the "view_count" field if the given value is not nil.
-func (_c *PostCreate) SetNillableViewCount(v *int) *PostCreate {
-	if v != nil {
-		_c.SetViewCount(*v)
-	}
+// SetContent sets the "content" field.
+func (_c *PostCreate) SetContent(v string) *PostCreate {
+	_c.mutation.SetContent(v)
 	return _c
 }
 
@@ -95,6 +77,44 @@ func (_c *PostCreate) SetNillableID(v *uuid.UUID) *PostCreate {
 	return _c
 }
 
+// SetRootCommunityID sets the "root_community" edge to the RootCommunity entity by ID.
+func (_c *PostCreate) SetRootCommunityID(id uuid.UUID) *PostCreate {
+	_c.mutation.SetRootCommunityID(id)
+	return _c
+}
+
+// SetNillableRootCommunityID sets the "root_community" edge to the RootCommunity entity by ID if the given value is not nil.
+func (_c *PostCreate) SetNillableRootCommunityID(id *uuid.UUID) *PostCreate {
+	if id != nil {
+		_c = _c.SetRootCommunityID(*id)
+	}
+	return _c
+}
+
+// SetRootCommunity sets the "root_community" edge to the RootCommunity entity.
+func (_c *PostCreate) SetRootCommunity(v *RootCommunity) *PostCreate {
+	return _c.SetRootCommunityID(v.ID)
+}
+
+// SetSubCommunityID sets the "sub_community" edge to the SubCommunity entity by ID.
+func (_c *PostCreate) SetSubCommunityID(id uuid.UUID) *PostCreate {
+	_c.mutation.SetSubCommunityID(id)
+	return _c
+}
+
+// SetNillableSubCommunityID sets the "sub_community" edge to the SubCommunity entity by ID if the given value is not nil.
+func (_c *PostCreate) SetNillableSubCommunityID(id *uuid.UUID) *PostCreate {
+	if id != nil {
+		_c = _c.SetSubCommunityID(*id)
+	}
+	return _c
+}
+
+// SetSubCommunity sets the "sub_community" edge to the SubCommunity entity.
+func (_c *PostCreate) SetSubCommunity(v *SubCommunity) *PostCreate {
+	return _c.SetSubCommunityID(v.ID)
+}
+
 // SetAuthorID sets the "author" edge to the User entity by ID.
 func (_c *PostCreate) SetAuthorID(id uuid.UUID) *PostCreate {
 	_c.mutation.SetAuthorID(id)
@@ -106,15 +126,19 @@ func (_c *PostCreate) SetAuthor(v *User) *PostCreate {
 	return _c.SetAuthorID(v.ID)
 }
 
-// SetSubjectID sets the "subject" edge to the SubCommunity entity by ID.
-func (_c *PostCreate) SetSubjectID(id uuid.UUID) *PostCreate {
-	_c.mutation.SetSubjectID(id)
+// AddCommentIDs adds the "comments" edge to the Comment entity by IDs.
+func (_c *PostCreate) AddCommentIDs(ids ...uuid.UUID) *PostCreate {
+	_c.mutation.AddCommentIDs(ids...)
 	return _c
 }
 
-// SetSubject sets the "subject" edge to the SubCommunity entity.
-func (_c *PostCreate) SetSubject(v *SubCommunity) *PostCreate {
-	return _c.SetSubjectID(v.ID)
+// AddComments adds the "comments" edges to the Comment entity.
+func (_c *PostCreate) AddComments(v ...*Comment) *PostCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddCommentIDs(ids...)
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
@@ -167,10 +191,6 @@ func (_c *PostCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *PostCreate) defaults() {
-	if _, ok := _c.mutation.ViewCount(); !ok {
-		v := post.DefaultViewCount
-		_c.mutation.SetViewCount(v)
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := post.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -187,28 +207,12 @@ func (_c *PostCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *PostCreate) check() error {
-	if _, ok := _c.mutation.Name(); !ok {
-		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Post.name"`)}
+	if _, ok := _c.mutation.Content(); !ok {
+		return &ValidationError{Name: "content", err: errors.New(`ent: missing required field "Post.content"`)}
 	}
-	if v, ok := _c.mutation.Name(); ok {
-		if err := post.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Post.name": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Context(); !ok {
-		return &ValidationError{Name: "context", err: errors.New(`ent: missing required field "Post.context"`)}
-	}
-	if v, ok := _c.mutation.Context(); ok {
-		if err := post.ContextValidator(v); err != nil {
-			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Post.context": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.ViewCount(); !ok {
-		return &ValidationError{Name: "view_count", err: errors.New(`ent: missing required field "Post.view_count"`)}
-	}
-	if v, ok := _c.mutation.ViewCount(); ok {
-		if err := post.ViewCountValidator(v); err != nil {
-			return &ValidationError{Name: "view_count", err: fmt.Errorf(`ent: validator failed for field "Post.view_count": %w`, err)}
+	if v, ok := _c.mutation.Content(); ok {
+		if err := post.ContentValidator(v); err != nil {
+			return &ValidationError{Name: "content", err: fmt.Errorf(`ent: validator failed for field "Post.content": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
@@ -219,9 +223,6 @@ func (_c *PostCreate) check() error {
 	}
 	if len(_c.mutation.AuthorIDs()) == 0 {
 		return &ValidationError{Name: "author", err: errors.New(`ent: missing required edge "Post.author"`)}
-	}
-	if len(_c.mutation.SubjectIDs()) == 0 {
-		return &ValidationError{Name: "subject", err: errors.New(`ent: missing required edge "Post.subject"`)}
 	}
 	return nil
 }
@@ -259,17 +260,9 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
-	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(post.FieldName, field.TypeString, value)
-		_node.Name = value
-	}
-	if value, ok := _c.mutation.Context(); ok {
-		_spec.SetField(post.FieldContext, field.TypeString, value)
-		_node.Context = value
-	}
-	if value, ok := _c.mutation.ViewCount(); ok {
-		_spec.SetField(post.FieldViewCount, field.TypeInt, value)
-		_node.ViewCount = value
+	if value, ok := _c.mutation.Content(); ok {
+		_spec.SetField(post.FieldContent, field.TypeString, value)
+		_node.Content = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(post.FieldCreatedAt, field.TypeTime, value)
@@ -278,6 +271,40 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(post.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if nodes := _c.mutation.RootCommunityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.RootCommunityTable,
+			Columns: []string{post.RootCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.root_community_posts = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SubCommunityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.SubCommunityTable,
+			Columns: []string{post.SubCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.sub_community_posts = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.AuthorIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -296,21 +323,20 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 		_node.user_posts = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.SubjectIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.CommentsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   post.SubjectTable,
-			Columns: []string{post.SubjectColumn},
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.sub_community_posts = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.AnswersIDs(); len(nodes) > 0 {
@@ -336,7 +362,7 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Post.Create().
-//		SetName(v).
+//		SetContent(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -345,7 +371,7 @@ func (_c *PostCreate) createSpec() (*Post, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.PostUpsert) {
-//			SetName(v+v).
+//			SetContent(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *PostCreate) OnConflict(opts ...sql.ConflictOption) *PostUpsertOne {
@@ -381,57 +407,15 @@ type (
 	}
 )
 
-// SetName sets the "name" field.
-func (u *PostUpsert) SetName(v string) *PostUpsert {
-	u.Set(post.FieldName, v)
+// SetContent sets the "content" field.
+func (u *PostUpsert) SetContent(v string) *PostUpsert {
+	u.Set(post.FieldContent, v)
 	return u
 }
 
-// UpdateName sets the "name" field to the value that was provided on create.
-func (u *PostUpsert) UpdateName() *PostUpsert {
-	u.SetExcluded(post.FieldName)
-	return u
-}
-
-// SetContext sets the "context" field.
-func (u *PostUpsert) SetContext(v string) *PostUpsert {
-	u.Set(post.FieldContext, v)
-	return u
-}
-
-// UpdateContext sets the "context" field to the value that was provided on create.
-func (u *PostUpsert) UpdateContext() *PostUpsert {
-	u.SetExcluded(post.FieldContext)
-	return u
-}
-
-// SetViewCount sets the "view_count" field.
-func (u *PostUpsert) SetViewCount(v int) *PostUpsert {
-	u.Set(post.FieldViewCount, v)
-	return u
-}
-
-// UpdateViewCount sets the "view_count" field to the value that was provided on create.
-func (u *PostUpsert) UpdateViewCount() *PostUpsert {
-	u.SetExcluded(post.FieldViewCount)
-	return u
-}
-
-// AddViewCount adds v to the "view_count" field.
-func (u *PostUpsert) AddViewCount(v int) *PostUpsert {
-	u.Add(post.FieldViewCount, v)
-	return u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *PostUpsert) SetCreatedAt(v time.Time) *PostUpsert {
-	u.Set(post.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *PostUpsert) UpdateCreatedAt() *PostUpsert {
-	u.SetExcluded(post.FieldCreatedAt)
+// UpdateContent sets the "content" field to the value that was provided on create.
+func (u *PostUpsert) UpdateContent() *PostUpsert {
+	u.SetExcluded(post.FieldContent)
 	return u
 }
 
@@ -464,6 +448,9 @@ func (u *PostUpsertOne) UpdateNewValues() *PostUpsertOne {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(post.FieldID)
 		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(post.FieldCreatedAt)
+		}
 	}))
 	return u
 }
@@ -495,66 +482,17 @@ func (u *PostUpsertOne) Update(set func(*PostUpsert)) *PostUpsertOne {
 	return u
 }
 
-// SetName sets the "name" field.
-func (u *PostUpsertOne) SetName(v string) *PostUpsertOne {
+// SetContent sets the "content" field.
+func (u *PostUpsertOne) SetContent(v string) *PostUpsertOne {
 	return u.Update(func(s *PostUpsert) {
-		s.SetName(v)
+		s.SetContent(v)
 	})
 }
 
-// UpdateName sets the "name" field to the value that was provided on create.
-func (u *PostUpsertOne) UpdateName() *PostUpsertOne {
+// UpdateContent sets the "content" field to the value that was provided on create.
+func (u *PostUpsertOne) UpdateContent() *PostUpsertOne {
 	return u.Update(func(s *PostUpsert) {
-		s.UpdateName()
-	})
-}
-
-// SetContext sets the "context" field.
-func (u *PostUpsertOne) SetContext(v string) *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.SetContext(v)
-	})
-}
-
-// UpdateContext sets the "context" field to the value that was provided on create.
-func (u *PostUpsertOne) UpdateContext() *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.UpdateContext()
-	})
-}
-
-// SetViewCount sets the "view_count" field.
-func (u *PostUpsertOne) SetViewCount(v int) *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.SetViewCount(v)
-	})
-}
-
-// AddViewCount adds v to the "view_count" field.
-func (u *PostUpsertOne) AddViewCount(v int) *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.AddViewCount(v)
-	})
-}
-
-// UpdateViewCount sets the "view_count" field to the value that was provided on create.
-func (u *PostUpsertOne) UpdateViewCount() *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.UpdateViewCount()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *PostUpsertOne) SetCreatedAt(v time.Time) *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *PostUpsertOne) UpdateCreatedAt() *PostUpsertOne {
-	return u.Update(func(s *PostUpsert) {
-		s.UpdateCreatedAt()
+		s.UpdateContent()
 	})
 }
 
@@ -708,7 +646,7 @@ func (_c *PostCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.PostUpsert) {
-//			SetName(v+v).
+//			SetContent(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *PostCreateBulk) OnConflict(opts ...sql.ConflictOption) *PostUpsertBulk {
@@ -755,6 +693,9 @@ func (u *PostUpsertBulk) UpdateNewValues() *PostUpsertBulk {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(post.FieldID)
 			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(post.FieldCreatedAt)
+			}
 		}
 	}))
 	return u
@@ -787,66 +728,17 @@ func (u *PostUpsertBulk) Update(set func(*PostUpsert)) *PostUpsertBulk {
 	return u
 }
 
-// SetName sets the "name" field.
-func (u *PostUpsertBulk) SetName(v string) *PostUpsertBulk {
+// SetContent sets the "content" field.
+func (u *PostUpsertBulk) SetContent(v string) *PostUpsertBulk {
 	return u.Update(func(s *PostUpsert) {
-		s.SetName(v)
+		s.SetContent(v)
 	})
 }
 
-// UpdateName sets the "name" field to the value that was provided on create.
-func (u *PostUpsertBulk) UpdateName() *PostUpsertBulk {
+// UpdateContent sets the "content" field to the value that was provided on create.
+func (u *PostUpsertBulk) UpdateContent() *PostUpsertBulk {
 	return u.Update(func(s *PostUpsert) {
-		s.UpdateName()
-	})
-}
-
-// SetContext sets the "context" field.
-func (u *PostUpsertBulk) SetContext(v string) *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.SetContext(v)
-	})
-}
-
-// UpdateContext sets the "context" field to the value that was provided on create.
-func (u *PostUpsertBulk) UpdateContext() *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.UpdateContext()
-	})
-}
-
-// SetViewCount sets the "view_count" field.
-func (u *PostUpsertBulk) SetViewCount(v int) *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.SetViewCount(v)
-	})
-}
-
-// AddViewCount adds v to the "view_count" field.
-func (u *PostUpsertBulk) AddViewCount(v int) *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.AddViewCount(v)
-	})
-}
-
-// UpdateViewCount sets the "view_count" field to the value that was provided on create.
-func (u *PostUpsertBulk) UpdateViewCount() *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.UpdateViewCount()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *PostUpsertBulk) SetCreatedAt(v time.Time) *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *PostUpsertBulk) UpdateCreatedAt() *PostUpsertBulk {
-	return u.Update(func(s *PostUpsert) {
-		s.UpdateCreatedAt()
+		s.UpdateContent()
 	})
 }
 

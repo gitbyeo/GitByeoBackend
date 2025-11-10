@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-
 	"log"
 
 	"github.com/janghanul090801/GitByeo/ent"
@@ -19,7 +18,10 @@ func main() {
 		log.Fatalf("failed opening Postgres client: %v", err)
 	}
 	defer client.Close()
+
+	log.Println("Running database migration...")
 	createDBSchema(client)
+	log.Println("Database migration completed!")
 }
 
 func createDBSchema(client *ent.Client) {
@@ -32,3 +34,4 @@ func createDBSchema(client *ent.Client) {
 		log.Fatalf("failed creating schema resources: %v", err)
 	}
 }
+

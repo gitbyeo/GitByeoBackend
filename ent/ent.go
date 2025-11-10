@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/janghanul090801/GitByeo/ent/analysis"
 	"github.com/janghanul090801/GitByeo/ent/answer"
+	"github.com/janghanul090801/GitByeo/ent/comment"
 	"github.com/janghanul090801/GitByeo/ent/commitfile"
 	"github.com/janghanul090801/GitByeo/ent/event"
 	"github.com/janghanul090801/GitByeo/ent/farm"
@@ -85,6 +86,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			analysis.Table:      analysis.ValidColumn,
 			answer.Table:        answer.ValidColumn,
+			comment.Table:       comment.ValidColumn,
 			commitfile.Table:    commitfile.ValidColumn,
 			event.Table:         event.ValidColumn,
 			farm.Table:          farm.ValidColumn,

@@ -1,74 +1,35 @@
-basePath: /api
 definitions:
-  dto.CreateFeedbackRequest:
+  handler.CreateCommentRequest:
     properties:
       content:
         type: string
-      mention:
+    type: object
+  handler.CreatePostRequest:
+    properties:
+      content:
         type: string
     type: object
-  dto.SetIsPublicRequest:
+  handler.CreateRootCommunityRequest:
     properties:
-      isPublic:
-        type: boolean
+      language:
+        type: string
     type: object
-  presenter.Commit:
+  handler.CreateSubCommunityRequest:
     properties:
-      additions:
-        type: integer
-      branch_name:
+      subject:
         type: string
-      commit_message:
+    type: object
+  presenter.Comment:
+    properties:
+      author:
+        $ref: "#/definitions/presenter.User"
+      content:
         type: string
-      deletions:
-        type: integer
-      github_created_at:
+      created_at:
         type: string
       id:
         type: string
-      is_public:
-        type: boolean
-      repository_name:
-        type: string
-    type: object
-  presenter.CommitAnalysis:
-    properties:
-      additions:
-        type: integer
-      branch_name:
-        type: string
-      commit_message:
-        type: string
-      context:
-        type: string
-      deletions:
-        type: integer
-      files:
-        items:
-          $ref: '#/definitions/presenter.CommitFile'
-        type: array
-      github_created_at:
-        type: string
-      id:
-        type: string
-      is_public:
-        type: boolean
-      repository_name:
-        type: string
-    type: object
-  presenter.CommitFile:
-    properties:
-      addition:
-        type: integer
-      deletion:
-        type: integer
-      filename:
-        type: string
-      id:
-        type: string
-      patch:
-        type: string
-      status:
+      updated_at:
         type: string
     type: object
   presenter.ErrorResponse:
@@ -78,50 +39,19 @@ definitions:
       status:
         type: string
     type: object
-  presenter.Event:
-    properties:
-      created_at:
-        type: string
-      event_id:
-        type: string
-      id:
-        type: string
-      payload:
-        additionalProperties: {}
-        type: object
-      public:
-        type: boolean
-      type:
-        type: string
-    type: object
-  presenter.Farm:
-    properties:
-      id:
-        type: string
-      month:
-        type: integer
-      rices:
-        items:
-          type: integer
-        type: array
-      user_id:
-        type: string
-      year:
-        type: integer
-    type: object
-  presenter.Feedback:
+  presenter.Post:
     properties:
       author:
-        $ref: '#/definitions/presenter.User'
+        $ref: "#/definitions/presenter.User"
+      comments:
+        items:
+          $ref: "#/definitions/presenter.Comment"
+        type: array
       content:
         type: string
       created_at:
         type: string
       id:
-        type: string
-      mention:
-        $ref: '#/definitions/presenter.User'
-      parent:
         type: string
       updated_at:
         type: string
@@ -134,16 +64,20 @@ definitions:
         type: string
       language:
         type: string
-      language_real_name:
-        type: string
       updated_at:
         type: string
     type: object
-  presenter.SuccessResponse:
+  presenter.SubCommunity:
     properties:
-      data:
+      created_at:
         type: string
-      status:
+      id:
+        type: string
+      language:
+        type: string
+      subject:
+        type: string
+      updated_at:
         type: string
     type: object
   presenter.User:
@@ -171,434 +105,273 @@ definitions:
       updated_at:
         type: string
     type: object
-host: localhost:8000
+host: localhost:3030
 info:
   contact: {}
   description: This is swagger for Fiber
   title: Fiber API
   version: "1.0"
 paths:
-  /auth/github/oauth/callback:
+  /api/community:
+    get:
+      description: Get list of all root communities (languages)
+      responses:
+        "200":
+          description: Success
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: List root communities
+      tags:
+        - Community
+  /api/community/{language}/{subject}:
+    get:
+      description:
+        Get posts by language and subject. For root community posts, use
+        language as subject parameter.
+      parameters:
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Framework/Library or language for root community
+          in: path
+          name: subject
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: Get posts
+      tags:
+        - Community
+  /api/community/{language}/sub:
+    get:
+      description: Get list of sub communities by language
+      parameters:
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: List sub communities
+      tags:
+        - Community
+  /api/community/private:
+    post:
+      consumes:
+        - application/json
+      description: Create a new root community (language)
+      parameters:
+        - description: Root community info
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreateRootCommunityRequest"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: "#/definitions/presenter.RootCommunity"
+        "400":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: Create root community
+      tags:
+        - Community
+  /api/community/private/{language}:
+    post:
+      consumes:
+        - application/json
+      description: Create a new sub community (framework/library)
+      parameters:
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Sub community info
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreateSubCommunityRequest"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: "#/definitions/presenter.SubCommunity"
+        "400":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "404":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: Create sub community
+      tags:
+        - Community
+  /api/community/private/{language}/{subject}:
+    post:
+      consumes:
+        - application/json
+      description: Create a new post in a community
+      parameters:
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Framework/Library or language for root community
+          in: path
+          name: subject
+          required: true
+          type: string
+        - description: Post content
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreatePostRequest"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: "#/definitions/presenter.Post"
+        "400":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "404":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: Create post
+      tags:
+        - Community
+  /api/community/private/{language}/{subject}/{postID}:
+    post:
+      consumes:
+        - application/json
+      description: Create a new comment on a post
+      parameters:
+        - description: Programming language
+          in: path
+          name: language
+          required: true
+          type: string
+        - description: Framework/Library
+          in: path
+          name: subject
+          required: true
+          type: string
+        - description: Post ID
+          in: path
+          name: postID
+          required: true
+          type: string
+        - description: Comment content
+          in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/handler.CreateCommentRequest"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: "#/definitions/presenter.Comment"
+        "400":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "404":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+        "500":
+          description: Error
+          schema:
+            $ref: "#/definitions/presenter.ErrorResponse"
+      summary: Create comment
+      tags:
+        - Community
+  /github/oauth/callback:
     get:
       description: GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.
       parameters:
-      - description: GitHub에서 반환된 인증 코드
-        in: query
-        name: code
-        required: true
-        type: string
+        - description: GitHub에서 반환된 인증 코드
+          in: query
+          name: code
+          required: true
+          type: string
       responses:
         "201":
           description: Success
           schema:
-            $ref: '#/definitions/presenter.User'
+            $ref: "#/definitions/presenter.User"
         "400":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
         "500":
           description: Error
           schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
+            $ref: "#/definitions/presenter.ErrorResponse"
       summary: GitHub OAuth 콜백
       tags:
-      - Auth
-  /auth/login:
-    get:
-      description: GitHub OAuth 로그인을 시작합니다.
-      responses:
-        "307":
-          description: Temporary Redirect
-      summary: GitHub 로그인
-      tags:
-      - Auth
-  /commit/analysis/{id}:
-    get:
-      description: 특정 커밋의 분석 결과를 조회합니다.
-      parameters:
-      - description: 커밋 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: Success
-          schema:
-            $ref: '#/definitions/presenter.CommitAnalysis'
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 커밋 분석 결과 조회
-      tags:
-      - Commit
-  /commit/analysis/{id}/feedback:
-    get:
-      description: 특정 커밋 분석에 대한 피드백 목록을 조회합니다.
-      parameters:
-      - description: 커밋 분석 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.Feedback'
-            type: array
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 피드백 목록 조회
-      tags:
-      - Commit
-  /commit/private/:
-    get:
-      description: 내가 작성한 커밋 목록을 조회합니다.
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.Commit'
-            type: array
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 내 커밋 목록 조회
-      tags:
-      - Commit
-  /commit/private/{id}:
-    patch:
-      description: 특정 커밋의 공개 여부를 설정합니다.
-      parameters:
-      - description: 커밋 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Request Body
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/dto.SetIsPublicRequest'
-      responses:
-        "200":
-          description: Success
-          schema:
-            $ref: '#/definitions/presenter.SuccessResponse'
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "403":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 커밋 공개 여부 설정
-      tags:
-      - Commit
-  /commit/private/analysis/{id}:
-    post:
-      description: 특정 커밋 분석에 대한 피드백을 작성합니다.
-      parameters:
-      - description: 커밋 분석 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: 부모 피드백 ID
-        in: query
-        name: parentID
-        type: string
-      - description: Request Body
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/dto.CreateFeedbackRequest'
-      responses:
-        "201":
-          description: Success
-          schema:
-            $ref: '#/definitions/presenter.Feedback'
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 피드백 작성
-      tags:
-      - Commit
-  /commit/user/{id}:
-    get:
-      description: 특정 사용자가 작성한 커밋 목록을 조회합니다.
-      parameters:
-      - description: 사용자 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.Commit'
-            type: array
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 특정 사용자의 커밋 목록 조회
-      tags:
-      - Commit
-  /community/:
-    get:
-      description: 루트 커뮤니티 목록을 조회합니다.
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.RootCommunity'
-            type: array
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 루트 커뮤니티 목록 조회
-      tags:
-      - Community
-  /farms/{id}/{year}:
-    get:
-      description: 특정 사용자의 텃밭 정보를 조회합니다.
-      parameters:
-      - description: 사용자 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: 연도
-        in: path
-        name: year
-        required: true
-        type: integer
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.Farm'
-            type: array
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 사용자 텃밭 조회
-      tags:
-      - Farm
-  /farms/{id}/year:
-    get:
-      description: 특정 사용자가 활동한 가장 오래된 연도를 조회합니다.
-      parameters:
-      - description: 사용자 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: Success
-          schema:
-            type: integer
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 사용자 텃밭 활동 연도 조회
-      tags:
-      - Farm
-  /farms/private/{year}:
-    get:
-      description: 내 텃밭 정보를 조회합니다.
-      parameters:
-      - description: 연도
-        in: path
-        name: year
-        required: true
-        type: integer
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.Farm'
-            type: array
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 내 텃밭 조회
-      tags:
-      - Farm
-  /farms/private/year:
-    get:
-      description: 내가 활동한 가장 오래된 연도를 조회합니다.
-      responses:
-        "200":
-          description: Success
-          schema:
-            type: integer
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 내 텃밭 활동 연도 조회
-      tags:
-      - Farm
-  /users/:
-    get:
-      description: 모든 사용자 목록을 조회합니다.
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.User'
-            type: array
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 사용자 목록 조회
-      tags:
-      - User
-  /users/{id}:
-    get:
-      description: 특정 사용자의 정보를 조회합니다.
-      parameters:
-      - description: 사용자 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: Success
-          schema:
-            $ref: '#/definitions/presenter.User'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 사용자 정보 조회
-      tags:
-      - User
-  /users/commit:
-    get:
-      description: GitHub에서 커밋을 로드합니다.
-      responses:
-        "200":
-          description: OK
-      summary: 커밋 로드
-      tags:
-      - User
-  /users/events:
-    get:
-      description: 모든 이벤트 목록을 조회합니다.
-      responses:
-        "200":
-          description: Success
-          schema:
-            items:
-              $ref: '#/definitions/presenter.Event'
-            type: array
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: 이벤트 목록 조회
-      tags:
-      - User
-  /users/private/{id}:
-    delete:
-      description: 특정 사용자의 정보를 삭제합니다.
-      parameters:
-      - description: 사용자 ID
-        in: path
-        name: id
-        required: true
-        type: string
-      responses:
-        "200":
-          description: Success
-          schema:
-            $ref: '#/definitions/presenter.SuccessResponse'
-        "403":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: 사용자 정보 삭제
-      tags:
-      - User
+        - Auth
 swagger: "2.0"

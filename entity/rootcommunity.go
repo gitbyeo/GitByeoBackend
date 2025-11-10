@@ -7,11 +7,3 @@ import (
 type RootCommunity struct {
 	ent.RootCommunity
 }
-
-func NewRootCommunity(language string) *RootCommunity {
-	return &RootCommunity{
-		RootCommunity: ent.RootCommunity{
-			Language: language,
-		},
-	}
-}

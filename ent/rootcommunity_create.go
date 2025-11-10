@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/janghanul090801/GitByeo/ent/post"
 	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
 	"github.com/janghanul090801/GitByeo/ent/subcommunity"
 )
@@ -28,12 +29,6 @@ type RootCommunityCreate struct {
 // SetLanguage sets the "language" field.
 func (_c *RootCommunityCreate) SetLanguage(v string) *RootCommunityCreate {
 	_c.mutation.SetLanguage(v)
-	return _c
-}
-
-// SetLanguageRealName sets the "language_real_name" field.
-func (_c *RootCommunityCreate) SetLanguageRealName(v string) *RootCommunityCreate {
-	_c.mutation.SetLanguageRealName(v)
 	return _c
 }
 
@@ -79,19 +74,34 @@ func (_c *RootCommunityCreate) SetNillableID(v *uuid.UUID) *RootCommunityCreate 
 	return _c
 }
 
-// AddSubCommunityIDs adds the "sub_community" edge to the SubCommunity entity by IDs.
+// AddSubCommunityIDs adds the "sub_communities" edge to the SubCommunity entity by IDs.
 func (_c *RootCommunityCreate) AddSubCommunityIDs(ids ...uuid.UUID) *RootCommunityCreate {
 	_c.mutation.AddSubCommunityIDs(ids...)
 	return _c
 }
 
-// AddSubCommunity adds the "sub_community" edges to the SubCommunity entity.
-func (_c *RootCommunityCreate) AddSubCommunity(v ...*SubCommunity) *RootCommunityCreate {
+// AddSubCommunities adds the "sub_communities" edges to the SubCommunity entity.
+func (_c *RootCommunityCreate) AddSubCommunities(v ...*SubCommunity) *RootCommunityCreate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
 	return _c.AddSubCommunityIDs(ids...)
+}
+
+// AddPostIDs adds the "posts" edge to the Post entity by IDs.
+func (_c *RootCommunityCreate) AddPostIDs(ids ...uuid.UUID) *RootCommunityCreate {
+	_c.mutation.AddPostIDs(ids...)
+	return _c
+}
+
+// AddPosts adds the "posts" edges to the Post entity.
+func (_c *RootCommunityCreate) AddPosts(v ...*Post) *RootCommunityCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPostIDs(ids...)
 }
 
 // Mutation returns the RootCommunityMutation object of the builder.
@@ -153,14 +163,6 @@ func (_c *RootCommunityCreate) check() error {
 			return &ValidationError{Name: "language", err: fmt.Errorf(`ent: validator failed for field "RootCommunity.language": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.LanguageRealName(); !ok {
-		return &ValidationError{Name: "language_real_name", err: errors.New(`ent: missing required field "RootCommunity.language_real_name"`)}
-	}
-	if v, ok := _c.mutation.LanguageRealName(); ok {
-		if err := rootcommunity.LanguageRealNameValidator(v); err != nil {
-			return &ValidationError{Name: "language_real_name", err: fmt.Errorf(`ent: validator failed for field "RootCommunity.language_real_name": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "RootCommunity.created_at"`)}
 	}
@@ -207,10 +209,6 @@ func (_c *RootCommunityCreate) createSpec() (*RootCommunity, *sqlgraph.CreateSpe
 		_spec.SetField(rootcommunity.FieldLanguage, field.TypeString, value)
 		_node.Language = value
 	}
-	if value, ok := _c.mutation.LanguageRealName(); ok {
-		_spec.SetField(rootcommunity.FieldLanguageRealName, field.TypeString, value)
-		_node.LanguageRealName = value
-	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(rootcommunity.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -219,15 +217,31 @@ func (_c *RootCommunityCreate) createSpec() (*RootCommunity, *sqlgraph.CreateSpe
 		_spec.SetField(rootcommunity.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if nodes := _c.mutation.SubCommunityIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.SubCommunitiesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   rootcommunity.SubCommunityTable,
-			Columns: []string{rootcommunity.SubCommunityColumn},
+			Table:   rootcommunity.SubCommunitiesTable,
+			Columns: []string{rootcommunity.SubCommunitiesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PostsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   rootcommunity.PostsTable,
+			Columns: []string{rootcommunity.PostsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(post.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -299,30 +313,6 @@ func (u *RootCommunityUpsert) UpdateLanguage() *RootCommunityUpsert {
 	return u
 }
 
-// SetLanguageRealName sets the "language_real_name" field.
-func (u *RootCommunityUpsert) SetLanguageRealName(v string) *RootCommunityUpsert {
-	u.Set(rootcommunity.FieldLanguageRealName, v)
-	return u
-}
-
-// UpdateLanguageRealName sets the "language_real_name" field to the value that was provided on create.
-func (u *RootCommunityUpsert) UpdateLanguageRealName() *RootCommunityUpsert {
-	u.SetExcluded(rootcommunity.FieldLanguageRealName)
-	return u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *RootCommunityUpsert) SetCreatedAt(v time.Time) *RootCommunityUpsert {
-	u.Set(rootcommunity.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *RootCommunityUpsert) UpdateCreatedAt() *RootCommunityUpsert {
-	u.SetExcluded(rootcommunity.FieldCreatedAt)
-	return u
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (u *RootCommunityUpsert) SetUpdatedAt(v time.Time) *RootCommunityUpsert {
 	u.Set(rootcommunity.FieldUpdatedAt, v)
@@ -351,6 +341,9 @@ func (u *RootCommunityUpsertOne) UpdateNewValues() *RootCommunityUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(rootcommunity.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(rootcommunity.FieldCreatedAt)
 		}
 	}))
 	return u
@@ -394,34 +387,6 @@ func (u *RootCommunityUpsertOne) SetLanguage(v string) *RootCommunityUpsertOne {
 func (u *RootCommunityUpsertOne) UpdateLanguage() *RootCommunityUpsertOne {
 	return u.Update(func(s *RootCommunityUpsert) {
 		s.UpdateLanguage()
-	})
-}
-
-// SetLanguageRealName sets the "language_real_name" field.
-func (u *RootCommunityUpsertOne) SetLanguageRealName(v string) *RootCommunityUpsertOne {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.SetLanguageRealName(v)
-	})
-}
-
-// UpdateLanguageRealName sets the "language_real_name" field to the value that was provided on create.
-func (u *RootCommunityUpsertOne) UpdateLanguageRealName() *RootCommunityUpsertOne {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.UpdateLanguageRealName()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *RootCommunityUpsertOne) SetCreatedAt(v time.Time) *RootCommunityUpsertOne {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *RootCommunityUpsertOne) UpdateCreatedAt() *RootCommunityUpsertOne {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 
@@ -622,6 +587,9 @@ func (u *RootCommunityUpsertBulk) UpdateNewValues() *RootCommunityUpsertBulk {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(rootcommunity.FieldID)
 			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(rootcommunity.FieldCreatedAt)
+			}
 		}
 	}))
 	return u
@@ -665,34 +633,6 @@ func (u *RootCommunityUpsertBulk) SetLanguage(v string) *RootCommunityUpsertBulk
 func (u *RootCommunityUpsertBulk) UpdateLanguage() *RootCommunityUpsertBulk {
 	return u.Update(func(s *RootCommunityUpsert) {
 		s.UpdateLanguage()
-	})
-}
-
-// SetLanguageRealName sets the "language_real_name" field.
-func (u *RootCommunityUpsertBulk) SetLanguageRealName(v string) *RootCommunityUpsertBulk {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.SetLanguageRealName(v)
-	})
-}
-
-// UpdateLanguageRealName sets the "language_real_name" field to the value that was provided on create.
-func (u *RootCommunityUpsertBulk) UpdateLanguageRealName() *RootCommunityUpsertBulk {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.UpdateLanguageRealName()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *RootCommunityUpsertBulk) SetCreatedAt(v time.Time) *RootCommunityUpsertBulk {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *RootCommunityUpsertBulk) UpdateCreatedAt() *RootCommunityUpsertBulk {
-	return u.Update(func(s *RootCommunityUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

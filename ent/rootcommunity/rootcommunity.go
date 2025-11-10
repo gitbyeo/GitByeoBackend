@@ -17,30 +17,36 @@ const (
 	FieldID = "id"
 	// FieldLanguage holds the string denoting the language field in the database.
 	FieldLanguage = "language"
-	// FieldLanguageRealName holds the string denoting the language_real_name field in the database.
-	FieldLanguageRealName = "language_real_name"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
-	// EdgeSubCommunity holds the string denoting the sub_community edge name in mutations.
-	EdgeSubCommunity = "sub_community"
+	// EdgeSubCommunities holds the string denoting the sub_communities edge name in mutations.
+	EdgeSubCommunities = "sub_communities"
+	// EdgePosts holds the string denoting the posts edge name in mutations.
+	EdgePosts = "posts"
 	// Table holds the table name of the rootcommunity in the database.
 	Table = "root_communities"
-	// SubCommunityTable is the table that holds the sub_community relation/edge.
-	SubCommunityTable = "sub_communities"
-	// SubCommunityInverseTable is the table name for the SubCommunity entity.
+	// SubCommunitiesTable is the table that holds the sub_communities relation/edge.
+	SubCommunitiesTable = "sub_communities"
+	// SubCommunitiesInverseTable is the table name for the SubCommunity entity.
 	// It exists in this package in order to avoid circular dependency with the "subcommunity" package.
-	SubCommunityInverseTable = "sub_communities"
-	// SubCommunityColumn is the table column denoting the sub_community relation/edge.
-	SubCommunityColumn = "root_community_sub_community"
+	SubCommunitiesInverseTable = "sub_communities"
+	// SubCommunitiesColumn is the table column denoting the sub_communities relation/edge.
+	SubCommunitiesColumn = "root_community_sub_communities"
+	// PostsTable is the table that holds the posts relation/edge.
+	PostsTable = "posts"
+	// PostsInverseTable is the table name for the Post entity.
+	// It exists in this package in order to avoid circular dependency with the "post" package.
+	PostsInverseTable = "posts"
+	// PostsColumn is the table column denoting the posts relation/edge.
+	PostsColumn = "root_community_posts"
 )
 
 // Columns holds all SQL columns for rootcommunity fields.
 var Columns = []string{
 	FieldID,
 	FieldLanguage,
-	FieldLanguageRealName,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -58,8 +64,6 @@ func ValidColumn(column string) bool {
 var (
 	// LanguageValidator is a validator for the "language" field. It is called by the builders before save.
 	LanguageValidator func(string) error
-	// LanguageRealNameValidator is a validator for the "language_real_name" field. It is called by the builders before save.
-	LanguageRealNameValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -83,11 +87,6 @@ func ByLanguage(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLanguage, opts...).ToFunc()
 }
 
-// ByLanguageRealName orders the results by the language_real_name field.
-func ByLanguageRealName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLanguageRealName, opts...).ToFunc()
-}
-
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -98,23 +97,44 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
-// BySubCommunityCount orders the results by sub_community count.
-func BySubCommunityCount(opts ...sql.OrderTermOption) OrderOption {
+// BySubCommunitiesCount orders the results by sub_communities count.
+func BySubCommunitiesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newSubCommunityStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newSubCommunitiesStep(), opts...)
 	}
 }
 
-// BySubCommunity orders the results by sub_community terms.
-func BySubCommunity(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// BySubCommunities orders the results by sub_communities terms.
+func BySubCommunities(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newSubCommunityStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newSubCommunitiesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-func newSubCommunityStep() *sqlgraph.Step {
+
+// ByPostsCount orders the results by posts count.
+func ByPostsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPostsStep(), opts...)
+	}
+}
+
+// ByPosts orders the results by posts terms.
+func ByPosts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPostsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+func newSubCommunitiesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(SubCommunityInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, SubCommunityTable, SubCommunityColumn),
+		sqlgraph.To(SubCommunitiesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SubCommunitiesTable, SubCommunitiesColumn),
+	)
+}
+func newPostsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PostsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PostsTable, PostsColumn),
 	)
 }

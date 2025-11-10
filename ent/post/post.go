@@ -15,24 +15,38 @@ const (
 	Label = "post"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldName holds the string denoting the name field in the database.
-	FieldName = "name"
-	// FieldContext holds the string denoting the context field in the database.
-	FieldContext = "context"
-	// FieldViewCount holds the string denoting the view_count field in the database.
-	FieldViewCount = "view_count"
+	// FieldContent holds the string denoting the content field in the database.
+	FieldContent = "content"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// EdgeRootCommunity holds the string denoting the root_community edge name in mutations.
+	EdgeRootCommunity = "root_community"
+	// EdgeSubCommunity holds the string denoting the sub_community edge name in mutations.
+	EdgeSubCommunity = "sub_community"
 	// EdgeAuthor holds the string denoting the author edge name in mutations.
 	EdgeAuthor = "author"
-	// EdgeSubject holds the string denoting the subject edge name in mutations.
-	EdgeSubject = "subject"
+	// EdgeComments holds the string denoting the comments edge name in mutations.
+	EdgeComments = "comments"
 	// EdgeAnswers holds the string denoting the answers edge name in mutations.
 	EdgeAnswers = "answers"
 	// Table holds the table name of the post in the database.
 	Table = "posts"
+	// RootCommunityTable is the table that holds the root_community relation/edge.
+	RootCommunityTable = "posts"
+	// RootCommunityInverseTable is the table name for the RootCommunity entity.
+	// It exists in this package in order to avoid circular dependency with the "rootcommunity" package.
+	RootCommunityInverseTable = "root_communities"
+	// RootCommunityColumn is the table column denoting the root_community relation/edge.
+	RootCommunityColumn = "root_community_posts"
+	// SubCommunityTable is the table that holds the sub_community relation/edge.
+	SubCommunityTable = "posts"
+	// SubCommunityInverseTable is the table name for the SubCommunity entity.
+	// It exists in this package in order to avoid circular dependency with the "subcommunity" package.
+	SubCommunityInverseTable = "sub_communities"
+	// SubCommunityColumn is the table column denoting the sub_community relation/edge.
+	SubCommunityColumn = "sub_community_posts"
 	// AuthorTable is the table that holds the author relation/edge.
 	AuthorTable = "posts"
 	// AuthorInverseTable is the table name for the User entity.
@@ -40,13 +54,13 @@ const (
 	AuthorInverseTable = "users"
 	// AuthorColumn is the table column denoting the author relation/edge.
 	AuthorColumn = "user_posts"
-	// SubjectTable is the table that holds the subject relation/edge.
-	SubjectTable = "posts"
-	// SubjectInverseTable is the table name for the SubCommunity entity.
-	// It exists in this package in order to avoid circular dependency with the "subcommunity" package.
-	SubjectInverseTable = "sub_communities"
-	// SubjectColumn is the table column denoting the subject relation/edge.
-	SubjectColumn = "sub_community_posts"
+	// CommentsTable is the table that holds the comments relation/edge.
+	CommentsTable = "comments"
+	// CommentsInverseTable is the table name for the Comment entity.
+	// It exists in this package in order to avoid circular dependency with the "comment" package.
+	CommentsInverseTable = "comments"
+	// CommentsColumn is the table column denoting the comments relation/edge.
+	CommentsColumn = "post_comments"
 	// AnswersTable is the table that holds the answers relation/edge.
 	AnswersTable = "answers"
 	// AnswersInverseTable is the table name for the Answer entity.
@@ -59,9 +73,7 @@ const (
 // Columns holds all SQL columns for post fields.
 var Columns = []string{
 	FieldID,
-	FieldName,
-	FieldContext,
-	FieldViewCount,
+	FieldContent,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -69,6 +81,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "posts"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
+	"root_community_posts",
 	"sub_community_posts",
 	"user_posts",
 }
@@ -89,14 +102,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
-	// NameValidator is a validator for the "name" field. It is called by the builders before save.
-	NameValidator func(string) error
-	// ContextValidator is a validator for the "context" field. It is called by the builders before save.
-	ContextValidator func(string) error
-	// DefaultViewCount holds the default value on creation for the "view_count" field.
-	DefaultViewCount int
-	// ViewCountValidator is a validator for the "view_count" field. It is called by the builders before save.
-	ViewCountValidator func(int) error
+	// ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	ContentValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -115,19 +122,9 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByName orders the results by the name field.
-func ByName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldName, opts...).ToFunc()
-}
-
-// ByContext orders the results by the context field.
-func ByContext(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldContext, opts...).ToFunc()
-}
-
-// ByViewCount orders the results by the view_count field.
-func ByViewCount(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldViewCount, opts...).ToFunc()
+// ByContent orders the results by the content field.
+func ByContent(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContent, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.
@@ -140,6 +137,20 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
+// ByRootCommunityField orders the results by root_community field.
+func ByRootCommunityField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRootCommunityStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// BySubCommunityField orders the results by sub_community field.
+func BySubCommunityField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSubCommunityStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByAuthorField orders the results by author field.
 func ByAuthorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -147,10 +158,17 @@ func ByAuthorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// BySubjectField orders the results by subject field.
-func BySubjectField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByCommentsCount orders the results by comments count.
+func ByCommentsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newSubjectStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborsCount(s, newCommentsStep(), opts...)
+	}
+}
+
+// ByComments orders the results by comments terms.
+func ByComments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCommentsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -167,6 +185,20 @@ func ByAnswers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAnswersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+func newRootCommunityStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RootCommunityInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, RootCommunityTable, RootCommunityColumn),
+	)
+}
+func newSubCommunityStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SubCommunityInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, SubCommunityTable, SubCommunityColumn),
+	)
+}
 func newAuthorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -174,11 +206,11 @@ func newAuthorStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, AuthorTable, AuthorColumn),
 	)
 }
-func newSubjectStep() *sqlgraph.Step {
+func newCommentsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(SubjectInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, SubjectTable, SubjectColumn),
+		sqlgraph.To(CommentsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CommentsTable, CommentsColumn),
 	)
 }
 func newAnswersStep() *sqlgraph.Step {

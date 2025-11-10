@@ -19,19 +19,17 @@ type SubCommunity struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// Subject holds the value of the "subject" field.
+	// Framework or library name (e.g., Fiber, React, Django)
 	Subject string `json:"subject,omitempty"`
-	// SubjectRealName holds the value of the "subject_real_name" field.
-	SubjectRealName string `json:"subject_real_name,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SubCommunityQuery when eager-loading is set.
-	Edges                        SubCommunityEdges `json:"edges"`
-	root_community_sub_community *uuid.UUID
-	selectValues                 sql.SelectValues
+	Edges                          SubCommunityEdges `json:"edges"`
+	root_community_sub_communities *uuid.UUID
+	selectValues                   sql.SelectValues
 }
 
 // SubCommunityEdges holds the relations/edges for other nodes in the graph.
@@ -70,13 +68,13 @@ func (*SubCommunity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case subcommunity.FieldSubject, subcommunity.FieldSubjectRealName:
+		case subcommunity.FieldSubject:
 			values[i] = new(sql.NullString)
 		case subcommunity.FieldCreatedAt, subcommunity.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case subcommunity.FieldID:
 			values[i] = new(uuid.UUID)
-		case subcommunity.ForeignKeys[0]: // root_community_sub_community
+		case subcommunity.ForeignKeys[0]: // root_community_sub_communities
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -105,12 +103,6 @@ func (_m *SubCommunity) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Subject = value.String
 			}
-		case subcommunity.FieldSubjectRealName:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field subject_real_name", values[i])
-			} else if value.Valid {
-				_m.SubjectRealName = value.String
-			}
 		case subcommunity.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -125,10 +117,10 @@ func (_m *SubCommunity) assignValues(columns []string, values []any) error {
 			}
 		case subcommunity.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field root_community_sub_community", values[i])
+				return fmt.Errorf("unexpected type %T for field root_community_sub_communities", values[i])
 			} else if value.Valid {
-				_m.root_community_sub_community = new(uuid.UUID)
-				*_m.root_community_sub_community = *value.S.(*uuid.UUID)
+				_m.root_community_sub_communities = new(uuid.UUID)
+				*_m.root_community_sub_communities = *value.S.(*uuid.UUID)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -178,9 +170,6 @@ func (_m *SubCommunity) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("subject=")
 	builder.WriteString(_m.Subject)
-	builder.WriteString(", ")
-	builder.WriteString("subject_real_name=")
-	builder.WriteString(_m.SubjectRealName)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

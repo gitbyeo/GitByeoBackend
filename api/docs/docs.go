@@ -15,7 +15,360 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/auth/github/oauth/callback": {
+        "/api/community": {
+            "get": {
+                "description": "Get list of all root communities (languages)",
+                "tags": [
+                    "Community"
+                ],
+                "summary": "List root communities",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/community/private": {
+            "post": {
+                "description": "Create a new root community (language)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Create root community",
+                "parameters": [
+                    {
+                        "description": "Root community info",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.CreateRootCommunityRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.RootCommunity"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/community/private/{language}": {
+            "post": {
+                "description": "Create a new sub community (framework/library)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Create sub community",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Programming language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Sub community info",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.CreateSubCommunityRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.SubCommunity"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/community/private/{language}/{subject}": {
+            "post": {
+                "description": "Create a new post in a community",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Create post",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Programming language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Framework/Library or language for root community",
+                        "name": "subject",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Post content",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.CreatePostRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.Post"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/community/private/{language}/{subject}/{postID}": {
+            "post": {
+                "description": "Create a new comment on a post",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Create comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Programming language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Framework/Library",
+                        "name": "subject",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Post ID",
+                        "name": "postID",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Comment content",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.CreateCommentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.Comment"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/community/{language}/sub": {
+            "get": {
+                "description": "Get list of sub communities by language",
+                "tags": [
+                    "Community"
+                ],
+                "summary": "List sub communities",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Programming language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/community/{language}/{subject}": {
+            "get": {
+                "description": "Get posts by language and subject. For root community posts, use language as subject parameter.",
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Get posts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Programming language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Framework/Library or language for root community",
+                        "name": "subject",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/github/oauth/callback": {
             "get": {
                 "description": "GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.",
                 "tags": [
@@ -52,733 +405,57 @@ const docTemplate = `{
                     }
                 }
             }
-        },
-        "/auth/login": {
-            "get": {
-                "description": "GitHub OAuth 로그인을 시작합니다.",
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "GitHub 로그인",
-                "responses": {
-                    "307": {
-                        "description": "Temporary Redirect"
-                    }
-                }
-            }
-        },
-        "/commit/analysis/{id}": {
-            "get": {
-                "description": "특정 커밋의 분석 결과를 조회합니다.",
-                "tags": [
-                    "Commit"
-                ],
-                "summary": "커밋 분석 결과 조회",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "커밋 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.CommitAnalysis"
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/commit/analysis/{id}/feedback": {
-            "get": {
-                "description": "특정 커밋 분석에 대한 피드백 목록을 조회합니다.",
-                "tags": [
-                    "Commit"
-                ],
-                "summary": "피드백 목록 조회",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "커밋 분석 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.Feedback"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/commit/private/": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "내가 작성한 커밋 목록을 조회합니다.",
-                "tags": [
-                    "Commit"
-                ],
-                "summary": "내 커밋 목록 조회",
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.Commit"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/commit/private/analysis/{id}": {
-            "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "특정 커밋 분석에 대한 피드백을 작성합니다.",
-                "tags": [
-                    "Commit"
-                ],
-                "summary": "피드백 작성",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "커밋 분석 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "부모 피드백 ID",
-                        "name": "parentID",
-                        "in": "query"
-                    },
-                    {
-                        "description": "Request Body",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.CreateFeedbackRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.Feedback"
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/commit/private/{id}": {
-            "patch": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "특정 커밋의 공개 여부를 설정합니다.",
-                "tags": [
-                    "Commit"
-                ],
-                "summary": "커밋 공개 여부 설정",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "커밋 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Request Body",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.SetIsPublicRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.SuccessResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/commit/user/{id}": {
-            "get": {
-                "description": "특정 사용자가 작성한 커밋 목록을 조회합니다.",
-                "tags": [
-                    "Commit"
-                ],
-                "summary": "특정 사용자의 커밋 목록 조회",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "사용자 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.Commit"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/community/": {
-            "get": {
-                "description": "루트 커뮤니티 목록을 조회합니다.",
-                "tags": [
-                    "Community"
-                ],
-                "summary": "루트 커뮤니티 목록 조회",
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.RootCommunity"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/farms/private/year": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "내가 활동한 가장 오래된 연도를 조회합니다.",
-                "tags": [
-                    "Farm"
-                ],
-                "summary": "내 텃밭 활동 연도 조회",
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/farms/private/{year}": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "내 텃밭 정보를 조회합니다.",
-                "tags": [
-                    "Farm"
-                ],
-                "summary": "내 텃밭 조회",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "연도",
-                        "name": "year",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.Farm"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/farms/{id}/year": {
-            "get": {
-                "description": "특정 사용자가 활동한 가장 오래된 연도를 조회합니다.",
-                "tags": [
-                    "Farm"
-                ],
-                "summary": "사용자 텃밭 활동 연도 조회",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "사용자 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/farms/{id}/{year}": {
-            "get": {
-                "description": "특정 사용자의 텃밭 정보를 조회합니다.",
-                "tags": [
-                    "Farm"
-                ],
-                "summary": "사용자 텃밭 조회",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "사용자 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "연도",
-                        "name": "year",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.Farm"
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/users/": {
-            "get": {
-                "description": "모든 사용자 목록을 조회합니다.",
-                "tags": [
-                    "User"
-                ],
-                "summary": "사용자 목록 조회",
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.User"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/users/commit": {
-            "get": {
-                "description": "GitHub에서 커밋을 로드합니다.",
-                "tags": [
-                    "User"
-                ],
-                "summary": "커밋 로드",
-                "responses": {
-                    "200": {
-                        "description": "OK"
-                    }
-                }
-            }
-        },
-        "/users/events": {
-            "get": {
-                "description": "모든 이벤트 목록을 조회합니다.",
-                "tags": [
-                    "User"
-                ],
-                "summary": "이벤트 목록 조회",
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/presenter.Event"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/users/private/{id}": {
-            "delete": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "특정 사용자의 정보를 삭제합니다.",
-                "tags": [
-                    "User"
-                ],
-                "summary": "사용자 정보 삭제",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "사용자 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.SuccessResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/users/{id}": {
-            "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "description": "특정 사용자의 정보를 조회합니다.",
-                "tags": [
-                    "User"
-                ],
-                "summary": "사용자 정보 조회",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "사용자 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.User"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
         }
     },
     "definitions": {
-        "dto.CreateFeedbackRequest": {
+        "handler.CreateCommentRequest": {
             "type": "object",
             "properties": {
                 "content": {
                     "type": "string"
-                },
-                "mention": {
+                }
+            }
+        },
+        "handler.CreatePostRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
                     "type": "string"
                 }
             }
         },
-        "dto.SetIsPublicRequest": {
+        "handler.CreateRootCommunityRequest": {
             "type": "object",
             "properties": {
-                "isPublic": {
-                    "type": "boolean"
+                "language": {
+                    "type": "string"
                 }
             }
         },
-        "presenter.Commit": {
+        "handler.CreateSubCommunityRequest": {
             "type": "object",
             "properties": {
-                "additions": {
-                    "type": "integer"
+                "subject": {
+                    "type": "string"
+                }
+            }
+        },
+        "presenter.Comment": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "$ref": "#/definitions/presenter.User"
                 },
-                "branch_name": {
+                "content": {
                     "type": "string"
                 },
-                "commit_message": {
-                    "type": "string"
-                },
-                "deletions": {
-                    "type": "integer"
-                },
-                "github_created_at": {
+                "created_at": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
                 },
-                "is_public": {
-                    "type": "boolean"
-                },
-                "repository_name": {
-                    "type": "string"
-                }
-            }
-        },
-        "presenter.CommitAnalysis": {
-            "type": "object",
-            "properties": {
-                "additions": {
-                    "type": "integer"
-                },
-                "branch_name": {
-                    "type": "string"
-                },
-                "commit_message": {
-                    "type": "string"
-                },
-                "context": {
-                    "type": "string"
-                },
-                "deletions": {
-                    "type": "integer"
-                },
-                "files": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/presenter.CommitFile"
-                    }
-                },
-                "github_created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_public": {
-                    "type": "boolean"
-                },
-                "repository_name": {
-                    "type": "string"
-                }
-            }
-        },
-        "presenter.CommitFile": {
-            "type": "object",
-            "properties": {
-                "addition": {
-                    "type": "integer"
-                },
-                "deletion": {
-                    "type": "integer"
-                },
-                "filename": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "patch": {
-                    "type": "string"
-                },
-                "status": {
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -794,58 +471,17 @@ const docTemplate = `{
                 }
             }
         },
-        "presenter.Event": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "event_id": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "payload": {
-                    "type": "object",
-                    "additionalProperties": {}
-                },
-                "public": {
-                    "type": "boolean"
-                },
-                "type": {
-                    "type": "string"
-                }
-            }
-        },
-        "presenter.Farm": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "month": {
-                    "type": "integer"
-                },
-                "rices": {
-                    "type": "array",
-                    "items": {
-                        "type": "integer"
-                    }
-                },
-                "user_id": {
-                    "type": "string"
-                },
-                "year": {
-                    "type": "integer"
-                }
-            }
-        },
-        "presenter.Feedback": {
+        "presenter.Post": {
             "type": "object",
             "properties": {
                 "author": {
                     "$ref": "#/definitions/presenter.User"
+                },
+                "comments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/presenter.Comment"
+                    }
                 },
                 "content": {
                     "type": "string"
@@ -854,12 +490,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
-                    "type": "string"
-                },
-                "mention": {
-                    "$ref": "#/definitions/presenter.User"
-                },
-                "parent": {
                     "type": "string"
                 },
                 "updated_at": {
@@ -879,21 +509,27 @@ const docTemplate = `{
                 "language": {
                     "type": "string"
                 },
-                "language_real_name": {
-                    "type": "string"
-                },
                 "updated_at": {
                     "type": "string"
                 }
             }
         },
-        "presenter.SuccessResponse": {
+        "presenter.SubCommunity": {
             "type": "object",
             "properties": {
-                "data": {
+                "created_at": {
                     "type": "string"
                 },
-                "status": {
+                "id": {
+                    "type": "string"
+                },
+                "language": {
+                    "type": "string"
+                },
+                "subject": {
+                    "type": "string"
+                },
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -942,8 +578,8 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:8000",
-	BasePath:         "/api",
+	Host:             "localhost:3030",
+	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "Fiber API",
 	Description:      "This is swagger for Fiber",

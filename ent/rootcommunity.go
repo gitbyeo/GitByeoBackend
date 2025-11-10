@@ -18,10 +18,8 @@ type RootCommunity struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// Language holds the value of the "language" field.
+	// Programming language name (e.g., Go, Python, JavaScript)
 	Language string `json:"language,omitempty"`
-	// LanguageRealName holds the value of the "language_real_name" field.
-	LanguageRealName string `json:"language_real_name,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -34,20 +32,31 @@ type RootCommunity struct {
 
 // RootCommunityEdges holds the relations/edges for other nodes in the graph.
 type RootCommunityEdges struct {
-	// SubCommunity holds the value of the sub_community edge.
-	SubCommunity []*SubCommunity `json:"sub_community,omitempty"`
+	// SubCommunities holds the value of the sub_communities edge.
+	SubCommunities []*SubCommunity `json:"sub_communities,omitempty"`
+	// Posts holds the value of the posts edge.
+	Posts []*Post `json:"posts,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
-// SubCommunityOrErr returns the SubCommunity value or an error if the edge
+// SubCommunitiesOrErr returns the SubCommunities value or an error if the edge
 // was not loaded in eager-loading.
-func (e RootCommunityEdges) SubCommunityOrErr() ([]*SubCommunity, error) {
+func (e RootCommunityEdges) SubCommunitiesOrErr() ([]*SubCommunity, error) {
 	if e.loadedTypes[0] {
-		return e.SubCommunity, nil
+		return e.SubCommunities, nil
 	}
-	return nil, &NotLoadedError{edge: "sub_community"}
+	return nil, &NotLoadedError{edge: "sub_communities"}
+}
+
+// PostsOrErr returns the Posts value or an error if the edge
+// was not loaded in eager-loading.
+func (e RootCommunityEdges) PostsOrErr() ([]*Post, error) {
+	if e.loadedTypes[1] {
+		return e.Posts, nil
+	}
+	return nil, &NotLoadedError{edge: "posts"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -55,7 +64,7 @@ func (*RootCommunity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case rootcommunity.FieldLanguage, rootcommunity.FieldLanguageRealName:
+		case rootcommunity.FieldLanguage:
 			values[i] = new(sql.NullString)
 		case rootcommunity.FieldCreatedAt, rootcommunity.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -88,12 +97,6 @@ func (_m *RootCommunity) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Language = value.String
 			}
-		case rootcommunity.FieldLanguageRealName:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field language_real_name", values[i])
-			} else if value.Valid {
-				_m.LanguageRealName = value.String
-			}
 		case rootcommunity.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -119,9 +122,14 @@ func (_m *RootCommunity) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QuerySubCommunity queries the "sub_community" edge of the RootCommunity entity.
-func (_m *RootCommunity) QuerySubCommunity() *SubCommunityQuery {
-	return NewRootCommunityClient(_m.config).QuerySubCommunity(_m)
+// QuerySubCommunities queries the "sub_communities" edge of the RootCommunity entity.
+func (_m *RootCommunity) QuerySubCommunities() *SubCommunityQuery {
+	return NewRootCommunityClient(_m.config).QuerySubCommunities(_m)
+}
+
+// QueryPosts queries the "posts" edge of the RootCommunity entity.
+func (_m *RootCommunity) QueryPosts() *PostQuery {
+	return NewRootCommunityClient(_m.config).QueryPosts(_m)
 }
 
 // Update returns a builder for updating this RootCommunity.
@@ -149,9 +157,6 @@ func (_m *RootCommunity) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("language=")
 	builder.WriteString(_m.Language)
-	builder.WriteString(", ")
-	builder.WriteString("language_real_name=")
-	builder.WriteString(_m.LanguageRealName)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

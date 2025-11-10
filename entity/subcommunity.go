@@ -7,11 +7,3 @@ import (
 type SubCommunity struct {
 	ent.SubCommunity
 }
-
-func NewSubCommunity(subject string) *SubCommunity {
-	return &SubCommunity{
-		SubCommunity: ent.SubCommunity{
-			Subject: subject,
-		},
-	}
-}
