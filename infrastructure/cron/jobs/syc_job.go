@@ -32,7 +32,7 @@ func LoadEventsFromGithub(ctx context.Context, githubService github.UseCase, use
 			continue
 		}
 		score, err = analysisService.GetScore(ctx, &u.ID, now)
-		_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day()), score)
+		_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day())-1, score)
 		if err != nil {
 			log.Printf("Failed to update day: %v", err)
 		}

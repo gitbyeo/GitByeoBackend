@@ -146,7 +146,7 @@ func commitLoad(service user.UseCase, githubService github.UseCase, farmService 
 				continue
 			}
 			score, err = analysisService.GetScore(ctx, &u.ID, now)
-			_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day()), score)
+			_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day())-1, score)
 
 		}
 

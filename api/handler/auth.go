@@ -80,6 +80,7 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
+
 		accessToken := tokenResp["access_token"].(string)
 		userReq, _ := http.NewRequest("GET", "https://api.github.com/user", nil)
 		userReq.Header.Set("Authorization", "Bearer "+accessToken)
