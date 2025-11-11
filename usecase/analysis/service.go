@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/usecase/commitfile"
-	"math/rand/v2"
 	"time"
 )
 
@@ -39,12 +38,26 @@ func (s *Service) SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error
 
 func (s *Service) GetScore(ctx context.Context, userID *entity.ID, day time.Time) (uint8, error) {
 
-	_, err := s.analysisRepo.GetListByUserIDAndDay(ctx, userID, day)
+	var score uint8
+
+	analyses, err := s.analysisRepo.GetListByUserIDAndDay(ctx, userID, day)
 	if err != nil {
 		return 0, err
 	}
 
-	return uint8(rand.IntN(5) + 1), nil
+	score = uint8(len(analyses) / 2)
+
+	for _, analysis := range analyses {
+		if analysis.Additions > 500 {
+			score++
+		}
+	}
+
+	if score > 5 {
+		score = 5
+	}
+
+	return score, nil
 }
 
 func NewService(analysisRepo Repository, commitFileRepo commitfile.Repository) *Service {
