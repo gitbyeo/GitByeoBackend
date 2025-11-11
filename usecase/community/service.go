@@ -42,7 +42,17 @@ func (s *Service) CreateRootCommunity(ctx context.Context, language string) (*en
 	}
 	e := &entity.RootCommunity{}
 	e.Language = language
-	return s.rootRepo.Create(ctx, e)
+	e, err = s.rootRepo.Create(ctx, e)
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = s.CreateSubCommunity(ctx, language, language)
+	if err != nil {
+		return nil, err
+	}
+
+	return e, nil
 }
 
 // ListSubCommunitiesByLanguage list sub communities
