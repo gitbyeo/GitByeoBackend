@@ -97,7 +97,7 @@ func (r *eventRepoEnt) List(ctx context.Context) ([]*entity.Event, error) {
 
 func (r *eventRepoEnt) ListUser(ctx context.Context, userID *entity.ID) ([]*entity.Event, error) {
 	entEvents, err := r.client.Event.Query().
-		Where(event.HasActorWith(user.IDEQ(*userID))).
+		Where(event.HasActorWith(user.IDEQ(*userID))).Order(ent.Desc(event.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
 		return nil, err
