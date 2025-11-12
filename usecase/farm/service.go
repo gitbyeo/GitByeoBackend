@@ -2,7 +2,6 @@ package farm
 
 import (
 	"context"
-	"fmt"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/usecase/analysis"
@@ -27,7 +26,14 @@ func (s *Service) GetListByUserIDAndYear(ctx context.Context, userID *entity.ID,
 }
 
 func (s *Service) GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error) {
-	return s.farmRepo.GetByUserIDAndYearAndMonth(ctx, userID, year, month)
+	f, err := s.farmRepo.GetByUserIDAndYearAndMonth(ctx, userID, year, month)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.farmRepo.Create(ctx, entity.NewFarm(make([]byte, 14), year, month), userID)
+		}
+	}
+
+	return f, err
 }
 
 func (s *Service) GetOldYearByUserID(ctx context.Context, userID *entity.ID) (int, error) {
@@ -67,9 +73,6 @@ func (s *Service) GeneralFromHistory(ctx context.Context, userID *entity.ID) ([]
 	farms := make([]*entity.Farm, len(analyses))
 	for i, a := range analyses {
 		score, err = s.analysisService.GetScore(ctx, &a.Edges.User.ID, a.GithubCreatedAt)
-		fmt.Println("")
-		fmt.Println(a.GithubCreatedAt)
-		fmt.Println("")
 		if err != nil {
 			return nil, err
 		}
