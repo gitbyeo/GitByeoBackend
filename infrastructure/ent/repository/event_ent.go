@@ -130,7 +130,7 @@ func (r *eventRepoEnt) Create(ctx context.Context, event_ *entity.Event, repoID 
 		SetRepoID(*repoID).
 		SetActorID(*actorID).
 		OnConflictColumns(
-			event_.EventID,
+			event.FieldEventID,
 		).DoNothing().
 		ID(ctx)
 
