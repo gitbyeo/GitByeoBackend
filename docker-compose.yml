@@ -9,7 +9,7 @@ services:
   #     - ./:/project-package/
   api:
     container_name: gitbyeo-api
-    build: .
+    image: janghanul090801/gitbyeo-api:latest
     ports:
       - "8000:8000"
     restart: always
