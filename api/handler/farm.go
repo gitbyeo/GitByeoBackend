@@ -2,6 +2,7 @@ package handler
 
 import (
 	"github.com/gofiber/fiber/v2"
+	"github.com/janghanul090801/GitByeo/api/middleware"
 	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
@@ -11,7 +12,7 @@ import (
 )
 
 func NewFarmHandler(app fiber.Router, farmService farm.UseCase, userService user.UseCase) {
-	private := app.Group("/private") // .Use(middleware.JwtMiddleware)
+	private := app.Group("/private").Use(middleware.JwtMiddleware)
 	private.Get("/year", getMyOldYear(farmService))
 	private.Get("/:year", getMyFarm(farmService))
 	private.Post("/:year/:month", getRices(farmService, userService))
