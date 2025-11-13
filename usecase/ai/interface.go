@@ -1,5 +1,7 @@
 package ai
 
+import "context"
+
 type UseCase interface {
-	GetCommitAnalyze(patches string) (string, error)
+	GetCommitAnalyze(ctx context.Context, patches string) (string, error)
 }

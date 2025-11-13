@@ -113,7 +113,7 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) error
 			}
 			patches += f.Patch + "\n"
 		}
-		result, err := s.aiService.GetCommitAnalyze(patches)
+		result, err := s.aiService.GetCommitAnalyze(ctx, patches)
 		if err != nil {
 			return err
 		}
