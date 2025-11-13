@@ -4385,6 +4385,7 @@ type FarmMutation struct {
 	addyear       *int
 	month         *int8
 	addmonth      *int8
+	isHarvested   *bool
 	clearedFields map[string]struct{}
 	user          *uuid.UUID
 	cleareduser   bool
@@ -4645,6 +4646,42 @@ func (m *FarmMutation) ResetMonth() {
 	m.addmonth = nil
 }
 
+// SetIsHarvested sets the "isHarvested" field.
+func (m *FarmMutation) SetIsHarvested(b bool) {
+	m.isHarvested = &b
+}
+
+// IsHarvested returns the value of the "isHarvested" field in the mutation.
+func (m *FarmMutation) IsHarvested() (r bool, exists bool) {
+	v := m.isHarvested
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsHarvested returns the old "isHarvested" field's value of the Farm entity.
+// If the Farm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FarmMutation) OldIsHarvested(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsHarvested is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsHarvested requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsHarvested: %w", err)
+	}
+	return oldValue.IsHarvested, nil
+}
+
+// ResetIsHarvested resets all changes to the "isHarvested" field.
+func (m *FarmMutation) ResetIsHarvested() {
+	m.isHarvested = nil
+}
+
 // SetUserID sets the "user" edge to the User entity by id.
 func (m *FarmMutation) SetUserID(id uuid.UUID) {
 	m.user = &id
@@ -4718,7 +4755,7 @@ func (m *FarmMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FarmMutation) Fields() []string {
-	fields := make([]string, 0, 3)
+	fields := make([]string, 0, 4)
 	if m.rices != nil {
 		fields = append(fields, farm.FieldRices)
 	}
@@ -4727,6 +4764,9 @@ func (m *FarmMutation) Fields() []string {
 	}
 	if m.month != nil {
 		fields = append(fields, farm.FieldMonth)
+	}
+	if m.isHarvested != nil {
+		fields = append(fields, farm.FieldIsHarvested)
 	}
 	return fields
 }
@@ -4742,6 +4782,8 @@ func (m *FarmMutation) Field(name string) (ent.Value, bool) {
 		return m.Year()
 	case farm.FieldMonth:
 		return m.Month()
+	case farm.FieldIsHarvested:
+		return m.IsHarvested()
 	}
 	return nil, false
 }
@@ -4757,6 +4799,8 @@ func (m *FarmMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldYear(ctx)
 	case farm.FieldMonth:
 		return m.OldMonth(ctx)
+	case farm.FieldIsHarvested:
+		return m.OldIsHarvested(ctx)
 	}
 	return nil, fmt.Errorf("unknown Farm field %s", name)
 }
@@ -4786,6 +4830,13 @@ func (m *FarmMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMonth(v)
+		return nil
+	case farm.FieldIsHarvested:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsHarvested(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Farm field %s", name)
@@ -4871,6 +4922,9 @@ func (m *FarmMutation) ResetField(name string) error {
 		return nil
 	case farm.FieldMonth:
 		m.ResetMonth()
+		return nil
+	case farm.FieldIsHarvested:
+		m.ResetIsHarvested()
 		return nil
 	}
 	return fmt.Errorf("unknown Farm field %s", name)

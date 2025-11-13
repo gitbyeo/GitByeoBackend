@@ -182,6 +182,7 @@ var (
 		{Name: "rices", Type: field.TypeBytes},
 		{Name: "year", Type: field.TypeInt},
 		{Name: "month", Type: field.TypeInt8},
+		{Name: "is_harvested", Type: field.TypeBool, Default: false},
 		{Name: "user_farm", Type: field.TypeUUID},
 	}
 	// FarmsTable holds the schema information for the "farms" table.
@@ -192,7 +193,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "farms_users_farm",
-				Columns:    []*schema.Column{FarmsColumns[4]},
+				Columns:    []*schema.Column{FarmsColumns[5]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},

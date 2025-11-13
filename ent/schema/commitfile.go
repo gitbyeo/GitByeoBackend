@@ -20,7 +20,7 @@ func (CommitFile) Fields() []ent.Field {
 		field.String("status").NotEmpty(),
 		field.Int("addition").NonNegative(),
 		field.Int("deletion").NonNegative(),
-		field.String("patch").NotEmpty(),
+		field.String("patch"),
 	}
 }
 

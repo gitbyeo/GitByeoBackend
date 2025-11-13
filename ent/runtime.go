@@ -149,10 +149,6 @@ func init() {
 	commitfileDescDeletion := commitfileFields[4].Descriptor()
 	// commitfile.DeletionValidator is a validator for the "deletion" field. It is called by the builders before save.
 	commitfile.DeletionValidator = commitfileDescDeletion.Validators[0].(func(int) error)
-	// commitfileDescPatch is the schema descriptor for patch field.
-	commitfileDescPatch := commitfileFields[5].Descriptor()
-	// commitfile.PatchValidator is a validator for the "patch" field. It is called by the builders before save.
-	commitfile.PatchValidator = commitfileDescPatch.Validators[0].(func(string) error)
 	// commitfileDescID is the schema descriptor for id field.
 	commitfileDescID := commitfileFields[0].Descriptor()
 	// commitfile.DefaultID holds the default value on creation for the id field.
@@ -191,6 +187,10 @@ func init() {
 	farmDescMonth := farmFields[3].Descriptor()
 	// farm.MonthValidator is a validator for the "month" field. It is called by the builders before save.
 	farm.MonthValidator = farmDescMonth.Validators[0].(func(int8) error)
+	// farmDescIsHarvested is the schema descriptor for isHarvested field.
+	farmDescIsHarvested := farmFields[4].Descriptor()
+	// farm.DefaultIsHarvested holds the default value on creation for the isHarvested field.
+	farm.DefaultIsHarvested = farmDescIsHarvested.Default.(bool)
 	// farmDescID is the schema descriptor for id field.
 	farmDescID := farmFields[0].Descriptor()
 	// farm.DefaultID holds the default value on creation for the id field.

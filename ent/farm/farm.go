@@ -19,6 +19,8 @@ const (
 	FieldYear = "year"
 	// FieldMonth holds the string denoting the month field in the database.
 	FieldMonth = "month"
+	// FieldIsHarvested holds the string denoting the isharvested field in the database.
+	FieldIsHarvested = "is_harvested"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
 	// Table holds the table name of the farm in the database.
@@ -38,6 +40,7 @@ var Columns = []string{
 	FieldRices,
 	FieldYear,
 	FieldMonth,
+	FieldIsHarvested,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "farms"
@@ -70,6 +73,8 @@ var (
 	YearValidator func(int) error
 	// MonthValidator is a validator for the "month" field. It is called by the builders before save.
 	MonthValidator func(int8) error
+	// DefaultIsHarvested holds the default value on creation for the "isHarvested" field.
+	DefaultIsHarvested bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -90,6 +95,11 @@ func ByYear(opts ...sql.OrderTermOption) OrderOption {
 // ByMonth orders the results by the month field.
 func ByMonth(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMonth, opts...).ToFunc()
+}
+
+// ByIsHarvested orders the results by the isHarvested field.
+func ByIsHarvested(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsHarvested, opts...).ToFunc()
 }
 
 // ByUserField orders the results by user field.

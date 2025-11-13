@@ -152,9 +152,14 @@ func setIsPublic(analysisService analysis.UseCase) fiber.Handler {
 			return infra_util.NewError(c, fiber.StatusBadRequest, err)
 		}
 
+		a, err := analysisService.Get(ctx, &id)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
 		userID := c.Locals("id").(entity.ID)
 
-		if userID != id {
+		if userID != a.Edges.User.ID {
 			return infra_util.NewError(c, fiber.StatusForbidden, errors.New("user is not allowed"))
 		}
 

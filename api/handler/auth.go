@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gofiber/fiber/v2"
-	"github.com/janghanul090801/GitByeo/api/presenter"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
 	"github.com/janghanul090801/GitByeo/infrastructure/jwt"
 	"github.com/janghanul090801/GitByeo/pkg/util"
@@ -103,8 +102,6 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
-		response := presenter.ToUserResponse(u)
-
 		t, err := jwt.GenerateJWT(u.ID)
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
@@ -120,10 +117,6 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			Path:     "/",
 		})
 
-		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
-			"status": "success",
-			"data":   response,
-			"error":  nil,
-		})
+		return c.Redirect("http://13.209.189.170/", http.StatusTemporaryRedirect)
 	}
 }

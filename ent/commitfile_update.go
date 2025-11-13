@@ -184,11 +184,6 @@ func (_u *CommitFileUpdate) check() error {
 			return &ValidationError{Name: "deletion", err: fmt.Errorf(`ent: validator failed for field "CommitFile.deletion": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Patch(); ok {
-		if err := commitfile.PatchValidator(v); err != nil {
-			return &ValidationError{Name: "patch", err: fmt.Errorf(`ent: validator failed for field "CommitFile.patch": %w`, err)}
-		}
-	}
 	if _u.mutation.AnalysisCleared() && len(_u.mutation.AnalysisIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "CommitFile.analysis"`)
 	}
@@ -443,11 +438,6 @@ func (_u *CommitFileUpdateOne) check() error {
 	if v, ok := _u.mutation.Deletion(); ok {
 		if err := commitfile.DeletionValidator(v); err != nil {
 			return &ValidationError{Name: "deletion", err: fmt.Errorf(`ent: validator failed for field "CommitFile.deletion": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Patch(); ok {
-		if err := commitfile.PatchValidator(v); err != nil {
-			return &ValidationError{Name: "patch", err: fmt.Errorf(`ent: validator failed for field "CommitFile.patch": %w`, err)}
 		}
 	}
 	if _u.mutation.AnalysisCleared() && len(_u.mutation.AnalysisIDs()) > 0 {

@@ -77,6 +77,20 @@ func (_u *FarmUpdate) AddMonth(v int8) *FarmUpdate {
 	return _u
 }
 
+// SetIsHarvested sets the "isHarvested" field.
+func (_u *FarmUpdate) SetIsHarvested(v bool) *FarmUpdate {
+	_u.mutation.SetIsHarvested(v)
+	return _u
+}
+
+// SetNillableIsHarvested sets the "isHarvested" field if the given value is not nil.
+func (_u *FarmUpdate) SetNillableIsHarvested(v *bool) *FarmUpdate {
+	if v != nil {
+		_u.SetIsHarvested(*v)
+	}
+	return _u
+}
+
 // SetUserID sets the "user" edge to the User entity by ID.
 func (_u *FarmUpdate) SetUserID(id uuid.UUID) *FarmUpdate {
 	_u.mutation.SetUserID(id)
@@ -176,6 +190,9 @@ func (_u *FarmUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedMonth(); ok {
 		_spec.AddField(farm.FieldMonth, field.TypeInt8, value)
 	}
+	if value, ok := _u.mutation.IsHarvested(); ok {
+		_spec.SetField(farm.FieldIsHarvested, field.TypeBool, value)
+	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -270,6 +287,20 @@ func (_u *FarmUpdateOne) SetNillableMonth(v *int8) *FarmUpdateOne {
 // AddMonth adds value to the "month" field.
 func (_u *FarmUpdateOne) AddMonth(v int8) *FarmUpdateOne {
 	_u.mutation.AddMonth(v)
+	return _u
+}
+
+// SetIsHarvested sets the "isHarvested" field.
+func (_u *FarmUpdateOne) SetIsHarvested(v bool) *FarmUpdateOne {
+	_u.mutation.SetIsHarvested(v)
+	return _u
+}
+
+// SetNillableIsHarvested sets the "isHarvested" field if the given value is not nil.
+func (_u *FarmUpdateOne) SetNillableIsHarvested(v *bool) *FarmUpdateOne {
+	if v != nil {
+		_u.SetIsHarvested(*v)
+	}
 	return _u
 }
 
@@ -401,6 +432,9 @@ func (_u *FarmUpdateOne) sqlSave(ctx context.Context) (_node *Farm, err error) {
 	}
 	if value, ok := _u.mutation.AddedMonth(); ok {
 		_spec.AddField(farm.FieldMonth, field.TypeInt8, value)
+	}
+	if value, ok := _u.mutation.IsHarvested(); ok {
+		_spec.SetField(farm.FieldIsHarvested, field.TypeBool, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

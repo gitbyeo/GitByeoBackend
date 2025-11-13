@@ -27,6 +27,7 @@ func (Farm) Fields() []ent.Field {
 		}),
 		field.Int("year").NonNegative(),
 		field.Int8("month").NonNegative(),
+		field.Bool("isHarvested").Default(false),
 	}
 }
 

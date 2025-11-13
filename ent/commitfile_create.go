@@ -157,11 +157,6 @@ func (_c *CommitFileCreate) check() error {
 	if _, ok := _c.mutation.Patch(); !ok {
 		return &ValidationError{Name: "patch", err: errors.New(`ent: missing required field "CommitFile.patch"`)}
 	}
-	if v, ok := _c.mutation.Patch(); ok {
-		if err := commitfile.PatchValidator(v); err != nil {
-			return &ValidationError{Name: "patch", err: fmt.Errorf(`ent: validator failed for field "CommitFile.patch": %w`, err)}
-		}
-	}
 	if len(_c.mutation.AnalysisIDs()) == 0 {
 		return &ValidationError{Name: "analysis", err: errors.New(`ent: missing required edge "CommitFile.analysis"`)}
 	}

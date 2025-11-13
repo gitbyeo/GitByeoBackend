@@ -42,6 +42,20 @@ func (_c *FarmCreate) SetMonth(v int8) *FarmCreate {
 	return _c
 }
 
+// SetIsHarvested sets the "isHarvested" field.
+func (_c *FarmCreate) SetIsHarvested(v bool) *FarmCreate {
+	_c.mutation.SetIsHarvested(v)
+	return _c
+}
+
+// SetNillableIsHarvested sets the "isHarvested" field if the given value is not nil.
+func (_c *FarmCreate) SetNillableIsHarvested(v *bool) *FarmCreate {
+	if v != nil {
+		_c.SetIsHarvested(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *FarmCreate) SetID(v uuid.UUID) *FarmCreate {
 	_c.mutation.SetID(v)
@@ -106,6 +120,10 @@ func (_c *FarmCreate) defaults() {
 		v := farm.DefaultRices
 		_c.mutation.SetRices(v)
 	}
+	if _, ok := _c.mutation.IsHarvested(); !ok {
+		v := farm.DefaultIsHarvested
+		_c.mutation.SetIsHarvested(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := farm.DefaultID()
 		_c.mutation.SetID(v)
@@ -137,6 +155,9 @@ func (_c *FarmCreate) check() error {
 		if err := farm.MonthValidator(v); err != nil {
 			return &ValidationError{Name: "month", err: fmt.Errorf(`ent: validator failed for field "Farm.month": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.IsHarvested(); !ok {
+		return &ValidationError{Name: "isHarvested", err: errors.New(`ent: missing required field "Farm.isHarvested"`)}
 	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "Farm.user"`)}
@@ -188,6 +209,10 @@ func (_c *FarmCreate) createSpec() (*Farm, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Month(); ok {
 		_spec.SetField(farm.FieldMonth, field.TypeInt8, value)
 		_node.Month = value
+	}
+	if value, ok := _c.mutation.IsHarvested(); ok {
+		_spec.SetField(farm.FieldIsHarvested, field.TypeBool, value)
+		_node.IsHarvested = value
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -306,6 +331,18 @@ func (u *FarmUpsert) AddMonth(v int8) *FarmUpsert {
 	return u
 }
 
+// SetIsHarvested sets the "isHarvested" field.
+func (u *FarmUpsert) SetIsHarvested(v bool) *FarmUpsert {
+	u.Set(farm.FieldIsHarvested, v)
+	return u
+}
+
+// UpdateIsHarvested sets the "isHarvested" field to the value that was provided on create.
+func (u *FarmUpsert) UpdateIsHarvested() *FarmUpsert {
+	u.SetExcluded(farm.FieldIsHarvested)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -407,6 +444,20 @@ func (u *FarmUpsertOne) AddMonth(v int8) *FarmUpsertOne {
 func (u *FarmUpsertOne) UpdateMonth() *FarmUpsertOne {
 	return u.Update(func(s *FarmUpsert) {
 		s.UpdateMonth()
+	})
+}
+
+// SetIsHarvested sets the "isHarvested" field.
+func (u *FarmUpsertOne) SetIsHarvested(v bool) *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetIsHarvested(v)
+	})
+}
+
+// UpdateIsHarvested sets the "isHarvested" field to the value that was provided on create.
+func (u *FarmUpsertOne) UpdateIsHarvested() *FarmUpsertOne {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateIsHarvested()
 	})
 }
 
@@ -678,6 +729,20 @@ func (u *FarmUpsertBulk) AddMonth(v int8) *FarmUpsertBulk {
 func (u *FarmUpsertBulk) UpdateMonth() *FarmUpsertBulk {
 	return u.Update(func(s *FarmUpsert) {
 		s.UpdateMonth()
+	})
+}
+
+// SetIsHarvested sets the "isHarvested" field.
+func (u *FarmUpsertBulk) SetIsHarvested(v bool) *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.SetIsHarvested(v)
+	})
+}
+
+// UpdateIsHarvested sets the "isHarvested" field to the value that was provided on create.
+func (u *FarmUpsertBulk) UpdateIsHarvested() *FarmUpsertBulk {
+	return u.Update(func(s *FarmUpsert) {
+		s.UpdateIsHarvested()
 	})
 }
 

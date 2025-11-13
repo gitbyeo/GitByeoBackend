@@ -110,7 +110,9 @@ func (r *AnalysisRepo) GetListByUserIDAndIsNotEnd(ctx context.Context, userID *e
 }
 
 func (r *AnalysisRepo) Get(ctx context.Context, ID *entity.ID) (*entity.Analysis, error) {
-	a, err := r.client.Analysis.Get(ctx, *ID)
+	a, err := r.client.Analysis.Query().Where(
+		analysis.IDEQ(*ID),
+	).WithUser().Only(ctx)
 	if err != nil {
 		return nil, err
 	}

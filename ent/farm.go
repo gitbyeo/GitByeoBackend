@@ -24,6 +24,8 @@ type Farm struct {
 	Year int `json:"year,omitempty"`
 	// Month holds the value of the "month" field.
 	Month int8 `json:"month,omitempty"`
+	// IsHarvested holds the value of the "isHarvested" field.
+	IsHarvested bool `json:"isHarvested,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the FarmQuery when eager-loading is set.
 	Edges        FarmEdges `json:"edges"`
@@ -58,6 +60,8 @@ func (*Farm) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case farm.FieldRices:
 			values[i] = new([]byte)
+		case farm.FieldIsHarvested:
+			values[i] = new(sql.NullBool)
 		case farm.FieldYear, farm.FieldMonth:
 			values[i] = new(sql.NullInt64)
 		case farm.FieldID:
@@ -102,6 +106,12 @@ func (_m *Farm) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field month", values[i])
 			} else if value.Valid {
 				_m.Month = int8(value.Int64)
+			}
+		case farm.FieldIsHarvested:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field isHarvested", values[i])
+			} else if value.Valid {
+				_m.IsHarvested = value.Bool
 			}
 		case farm.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -159,6 +169,9 @@ func (_m *Farm) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("month=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Month))
+	builder.WriteString(", ")
+	builder.WriteString("isHarvested=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsHarvested))
 	builder.WriteByte(')')
 	return builder.String()
 }

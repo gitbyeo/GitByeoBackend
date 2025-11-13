@@ -2,6 +2,7 @@ package farm
 
 import (
 	"context"
+	"errors"
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/entity"
 	"github.com/janghanul090801/GitByeo/usecase/analysis"
@@ -42,6 +43,16 @@ type Service struct {
 
 func (s *Service) GetRices(ctx context.Context, ID *entity.ID) (int, error) {
 	farm, err := s.farmRepo.Get(ctx, ID)
+	if err != nil {
+		return 0, err
+	}
+
+	if farm.IsHarvested {
+		return 0, errors.New("harvested")
+	}
+
+	farm.IsHarvested = true
+	farm, err = s.farmRepo.Update(ctx, farm)
 	if err != nil {
 		return 0, err
 	}
