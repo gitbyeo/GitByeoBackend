@@ -34,6 +34,7 @@ type Comment struct {
 	ID        entity.ID `json:"id"`
 	Content   string    `json:"content"`
 	Author    User      `json:"author"`
+	Replies   []Comment `json:"replies,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -92,10 +93,19 @@ func ToCommentResponse(e *entity.Comment) Comment {
 		author = *ToUserResponse(&entity.User{User: *e.Edges.Author})
 	}
 
+	replies := make([]Comment, 0)
+	if e.Edges.Replies != nil && len(e.Edges.Replies) > 0 {
+		replies = make([]Comment, len(e.Edges.Replies))
+		for i, r := range e.Edges.Replies {
+			replies[i] = ToCommentResponse(&entity.Comment{Comment: *r})
+		}
+	}
+
 	return Comment{
 		ID:        e.ID,
 		Content:   e.Content,
 		Author:    author,
+		Replies:   replies,
 		CreatedAt: e.CreatedAt,
 		UpdatedAt: e.UpdatedAt,
 	}

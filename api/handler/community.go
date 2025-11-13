@@ -22,6 +22,7 @@ func NewCommunityHandler(app fiber.Router, service *community.Service, userServi
 	private.Post("/:language", createSubCommunity(service))
 	private.Post("/:language/:subject", createPost(service))
 	private.Post("/:language/:subject/:postID", createComment(service))
+	private.Post("/comment/:commentID/reply", createReply(service))
 
 	app.Get("/", listRootCommunities(service))
 	app.Get("/:language/sub", listSubCommunities(service))
@@ -378,6 +379,58 @@ func createComment(service *community.Service) fiber.Handler {
 		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
 			"status": "success",
 			"data":   presenter.ToCommentResponse(comment),
+			"error":  nil,
+		})
+	}
+}
+
+// @Summary Create reply
+// @Description Create a reply to a comment
+// @Tags Community
+// @Accept json
+// @Produce json
+// @Param commentID path string true "Comment ID"
+// @Param body body dto.CreateReplyRequest true "Reply content"
+// @Success 201 {object} presenter.Comment "Success"
+// @Failure 400 {object} presenter.ErrorResponse "Error"
+// @Failure 404 {object} presenter.ErrorResponse "Error"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /api/community/private/comment/{commentID}/reply [post]
+func createReply(service *community.Service) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+		commentIDStr := c.Params("commentID")
+		var req dto.CreateReplyRequest
+
+		if err := c.BodyParser(&req); err != nil {
+			return infra_util.NewError(c, fiber.StatusBadRequest, errors.New("invalid request body"))
+		}
+
+		req.Content = strings.TrimSpace(req.Content)
+		if req.Content == "" {
+			return infra_util.NewError(c, fiber.StatusBadRequest, errors.New("content is required"))
+		}
+
+		if len(req.Content) > 2000 {
+			return infra_util.NewError(c, fiber.StatusBadRequest, errors.New("content must be 2000 characters or less"))
+		}
+
+		commentID, err := uuid.Parse(commentIDStr)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusBadRequest, err)
+		}
+
+		// TODO: Get user ID from auth context
+		authorID := uuid.New()
+
+		reply, err := service.CreateReply(ctx, commentID, req.Content, authorID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
+			"status": "success",
+			"data":   presenter.ToCommentResponse(reply),
 			"error":  nil,
 		})
 	}

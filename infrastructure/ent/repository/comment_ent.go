@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 
 	"github.com/janghanul090801/GitByeo/ent"
 	"github.com/janghanul090801/GitByeo/ent/comment"
@@ -36,6 +37,10 @@ func (r *commentRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.Commen
 	c, err := r.client.Comment.
 		Query().
 		Where(comment.IDEQ(*id)).
+		WithAuthor().
+		WithPost().
+		WithParent().
+		Where(comment.IDEQ(*id)).
 		WithAuthor().WithPost(func(pq *ent.PostQuery) {
 		pq.WithAuthor()
 	}).
@@ -49,12 +54,18 @@ func (r *commentRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.Commen
 	return &entity.Comment{Comment: *c}, nil
 }
 
-// ListByPost list comments by post
+// ListByPost list comments by post (only top-level comments with their replies)
 func (r *commentRepoEnt) ListByPost(ctx context.Context, postID entity.ID) ([]*entity.Comment, error) {
 	comments, err := r.client.Comment.
 		Query().
-		Where(comment.HasPostWith(entpost.IDEQ(postID))).
-		WithAuthor().WithPost().
+		Where(
+			comment.HasPostWith(entpost.IDEQ(postID)),
+			comment.Not(comment.HasParent()), // Only top-level comments
+		).
+		WithAuthor().
+		WithReplies(func(q *ent.CommentQuery) {
+			q.WithAuthor().Order(ent.Asc(comment.FieldCreatedAt))
+		}).
 		Order(ent.Desc(comment.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
@@ -70,13 +81,22 @@ func (r *commentRepoEnt) ListByPost(ctx context.Context, postID entity.ID) ([]*e
 
 // Create a comment
 func (r *commentRepoEnt) Create(ctx context.Context, e *entity.Comment) (*entity.Comment, error) {
+	if e.Edges.Post == nil || e.Edges.Author == nil {
+		return nil, errors.New("failed to create")
+	}
 
-	c, err := r.client.Comment.
+	builder := r.client.Comment.
 		Create().
 		SetContent(e.Content).
 		SetPostID(e.Edges.Post.ID).
-		SetAuthorID(e.Edges.Author.ID).
-		Save(ctx)
+		SetAuthorID(e.Edges.Author.ID)
+
+	// If parent comment exists, set it (for replies)
+	if e.Edges.Parent != nil {
+		builder.SetParent(e.Edges.Parent)
+	}
+
+	c, err := builder.Save(ctx)
 
 	if err != nil {
 		return nil, err

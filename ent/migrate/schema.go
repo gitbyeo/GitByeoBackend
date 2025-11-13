@@ -82,6 +82,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "is_selected", Type: field.TypeBool, Default: false},
+		{Name: "comment_replies", Type: field.TypeUUID, Nullable: true},
 		{Name: "post_comments", Type: field.TypeUUID},
 		{Name: "user_comments", Type: field.TypeUUID},
 	}
@@ -92,14 +93,20 @@ var (
 		PrimaryKey: []*schema.Column{CommentsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "comments_posts_comments",
+				Symbol:     "comments_comments_replies",
 				Columns:    []*schema.Column{CommentsColumns[5]},
+				RefColumns: []*schema.Column{CommentsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "comments_posts_comments",
+				Columns:    []*schema.Column{CommentsColumns[6]},
 				RefColumns: []*schema.Column{PostsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "comments_users_comments",
-				Columns:    []*schema.Column{CommentsColumns[6]},
+				Columns:    []*schema.Column{CommentsColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -370,8 +377,9 @@ func init() {
 	AnswersTable.ForeignKeys[0].RefTable = AnswersTable
 	AnswersTable.ForeignKeys[1].RefTable = PostsTable
 	AnswersTable.ForeignKeys[2].RefTable = UsersTable
-	CommentsTable.ForeignKeys[0].RefTable = PostsTable
-	CommentsTable.ForeignKeys[1].RefTable = UsersTable
+	CommentsTable.ForeignKeys[0].RefTable = CommentsTable
+	CommentsTable.ForeignKeys[1].RefTable = PostsTable
+	CommentsTable.ForeignKeys[2].RefTable = UsersTable
 	CommitFilesTable.ForeignKeys[0].RefTable = AnalysesTable
 	EventsTable.ForeignKeys[0].RefTable = AnalysesTable
 	EventsTable.ForeignKeys[1].RefTable = RepositoriesTable
