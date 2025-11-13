@@ -135,6 +135,28 @@ func (s *Service) CreateComment(ctx context.Context, postID entity.ID, content s
 	return s.commRepo.Create(ctx, e)
 }
 
+// CreateReply create reply to a comment
+func (s *Service) CreateReply(ctx context.Context, commentID entity.ID, content string, authorID entity.ID) (*entity.Comment, error) {
+	parentComment, err := s.commRepo.Get(ctx, commentID)
+	if err != nil {
+		return nil, entity.ErrNotFound
+	}
+
+	// Prevent nested replies: only allow replies to top-level comments
+	if parentComment.Edges.Parent != nil {
+		return nil, entity.ErrInvalidEntity
+	}
+
+	e := &entity.Comment{}
+	e.Content = content
+	e.Edges.Post = parentComment.Edges.Post
+	e.Edges.Parent = &parentComment.Comment
+	author := &entity.User{}
+	author.ID = authorID
+	e.Edges.Author = &author.User
+	return s.commRepo.Create(ctx, e)
+}
+
 // GetPost get post
 func (s *Service) GetPost(ctx context.Context, postID entity.ID) (*entity.Post, error) {
 	return s.postRepo.Get(ctx, postID)

@@ -44,5 +44,8 @@ func (Comment) Edges() []ent.Edge {
 			Ref("comments").
 			Required().
 			Unique(),
+		edge.To("replies", Comment.Type).
+			From("parent").
+			Unique(),
 	}
 }

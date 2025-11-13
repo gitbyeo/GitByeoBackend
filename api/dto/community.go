@@ -19,3 +19,8 @@ type CreatePostRequest struct {
 type CreateCommentRequest struct {
 	Content string `json:"content"`
 }
+
+// CreateReplyRequest request body for creating a reply to a comment
+type CreateReplyRequest struct {
+	Content string `json:"content"`
+}

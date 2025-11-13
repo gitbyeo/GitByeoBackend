@@ -28,6 +28,8 @@ func (r *commentRepoEnt) Get(ctx context.Context, id entity.ID) (*entity.Comment
 		Query().
 		Where(comment.IDEQ(id)).
 		WithAuthor().
+		WithPost().
+		WithParent().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -38,12 +40,18 @@ func (r *commentRepoEnt) Get(ctx context.Context, id entity.ID) (*entity.Comment
 	return &entity.Comment{Comment: *c}, nil
 }
 
-// ListByPost list comments by post
+// ListByPost list comments by post (only top-level comments with their replies)
 func (r *commentRepoEnt) ListByPost(ctx context.Context, postID entity.ID) ([]*entity.Comment, error) {
 	comments, err := r.client.Comment.
 		Query().
-		Where(comment.HasPostWith(entpost.IDEQ(postID))).
+		Where(
+			comment.HasPostWith(entpost.IDEQ(postID)),
+			comment.Not(comment.HasParent()), // Only top-level comments
+		).
 		WithAuthor().
+		WithReplies(func(q *ent.CommentQuery) {
+			q.WithAuthor().Order(ent.Asc(comment.FieldCreatedAt))
+		}).
 		Order(ent.Desc(comment.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
@@ -63,12 +71,18 @@ func (r *commentRepoEnt) Create(ctx context.Context, e *entity.Comment) (*entity
 		return nil, entity.ErrInvalidEntity
 	}
 
-	c, err := r.client.Comment.
+	builder := r.client.Comment.
 		Create().
 		SetContent(e.Content).
 		SetPostID(e.Edges.Post.ID).
-		SetAuthorID(e.Edges.Author.ID).
-		Save(ctx)
+		SetAuthorID(e.Edges.Author.ID)
+
+	// If parent comment exists, set it (for replies)
+	if e.Edges.Parent != nil {
+		builder.SetParent(e.Edges.Parent)
+	}
+
+	c, err := builder.Save(ctx)
 
 	if err != nil {
 		if ent.IsConstraintError(err) {

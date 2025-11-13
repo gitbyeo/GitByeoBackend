@@ -28,10 +28,11 @@ type Comment struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the CommentQuery when eager-loading is set.
-	Edges         CommentEdges `json:"edges"`
-	post_comments *uuid.UUID
-	user_comments *uuid.UUID
-	selectValues  sql.SelectValues
+	Edges           CommentEdges `json:"edges"`
+	comment_replies *uuid.UUID
+	post_comments   *uuid.UUID
+	user_comments   *uuid.UUID
+	selectValues    sql.SelectValues
 }
 
 // CommentEdges holds the relations/edges for other nodes in the graph.
@@ -40,9 +41,13 @@ type CommentEdges struct {
 	Post *Post `json:"post,omitempty"`
 	// Author holds the value of the author edge.
 	Author *User `json:"author,omitempty"`
+	// Parent holds the value of the parent edge.
+	Parent *Comment `json:"parent,omitempty"`
+	// Replies holds the value of the replies edge.
+	Replies []*Comment `json:"replies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [4]bool
 }
 
 // PostOrErr returns the Post value or an error if the edge
@@ -67,6 +72,26 @@ func (e CommentEdges) AuthorOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "author"}
 }
 
+// ParentOrErr returns the Parent value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e CommentEdges) ParentOrErr() (*Comment, error) {
+	if e.Parent != nil {
+		return e.Parent, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: comment.Label}
+	}
+	return nil, &NotLoadedError{edge: "parent"}
+}
+
+// RepliesOrErr returns the Replies value or an error if the edge
+// was not loaded in eager-loading.
+func (e CommentEdges) RepliesOrErr() ([]*Comment, error) {
+	if e.loadedTypes[3] {
+		return e.Replies, nil
+	}
+	return nil, &NotLoadedError{edge: "replies"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Comment) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -78,9 +103,11 @@ func (*Comment) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case comment.FieldID:
 			values[i] = new(uuid.UUID)
-		case comment.ForeignKeys[0]: // post_comments
+		case comment.ForeignKeys[0]: // comment_replies
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case comment.ForeignKeys[1]: // user_comments
+		case comment.ForeignKeys[1]: // post_comments
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case comment.ForeignKeys[2]: // user_comments
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -123,12 +150,19 @@ func (_m *Comment) assignValues(columns []string, values []any) error {
 			}
 		case comment.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field comment_replies", values[i])
+			} else if value.Valid {
+				_m.comment_replies = new(uuid.UUID)
+				*_m.comment_replies = *value.S.(*uuid.UUID)
+			}
+		case comment.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field post_comments", values[i])
 			} else if value.Valid {
 				_m.post_comments = new(uuid.UUID)
 				*_m.post_comments = *value.S.(*uuid.UUID)
 			}
-		case comment.ForeignKeys[1]:
+		case comment.ForeignKeys[2]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field user_comments", values[i])
 			} else if value.Valid {
@@ -156,6 +190,16 @@ func (_m *Comment) QueryPost() *PostQuery {
 // QueryAuthor queries the "author" edge of the Comment entity.
 func (_m *Comment) QueryAuthor() *UserQuery {
 	return NewCommentClient(_m.config).QueryAuthor(_m)
+}
+
+// QueryParent queries the "parent" edge of the Comment entity.
+func (_m *Comment) QueryParent() *CommentQuery {
+	return NewCommentClient(_m.config).QueryParent(_m)
+}
+
+// QueryReplies queries the "replies" edge of the Comment entity.
+func (_m *Comment) QueryReplies() *CommentQuery {
+	return NewCommentClient(_m.config).QueryReplies(_m)
 }
 
 // Update returns a builder for updating this Comment.

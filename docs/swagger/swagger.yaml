@@ -1,0 +1,425 @@
+basePath: /
+definitions:
+  dto.CreateCommentRequest:
+    properties:
+      content:
+        type: string
+    type: object
+  dto.CreatePostRequest:
+    properties:
+      content:
+        type: string
+    type: object
+  dto.CreateReplyRequest:
+    properties:
+      content:
+        type: string
+    type: object
+  dto.CreateRootCommunityRequest:
+    properties:
+      language:
+        type: string
+    type: object
+  dto.CreateSubCommunityRequest:
+    properties:
+      subject:
+        type: string
+    type: object
+  presenter.Comment:
+    properties:
+      author:
+        $ref: '#/definitions/presenter.User'
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      replies:
+        items:
+          $ref: '#/definitions/presenter.Comment'
+        type: array
+      updated_at:
+        type: string
+    type: object
+  presenter.ErrorResponse:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  presenter.Post:
+    properties:
+      author:
+        $ref: '#/definitions/presenter.User'
+      comments:
+        items:
+          $ref: '#/definitions/presenter.Comment'
+        type: array
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  presenter.RootCommunity:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      language:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  presenter.SubCommunity:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      language:
+        type: string
+      subject:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  presenter.User:
+    properties:
+      created_at:
+        type: string
+      github_avatar_url:
+        type: string
+      github_bio:
+        type: string
+      github_created_at:
+        type: string
+      github_email:
+        type: string
+      github_html_url:
+        type: string
+      github_id:
+        type: integer
+      github_login:
+        type: string
+      github_name:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost:3030
+info:
+  contact: {}
+  description: This is swagger for Fiber
+  title: Fiber API
+  version: "1.0"
+paths:
+  /api/community/{language}/{subject}:
+    get:
+      description: Get posts by language and subject. For root community posts, use
+        language as subject parameter.
+      parameters:
+      - description: Programming language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Framework/Library or language for root community
+        in: path
+        name: subject
+        required: true
+        type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Get posts
+      tags:
+      - Community
+  /api/community/{language}/sub:
+    get:
+      description: Get list of sub communities by language
+      parameters:
+      - description: Programming language
+        in: path
+        name: language
+        required: true
+        type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: List sub communities
+      tags:
+      - Community
+  /api/community/private:
+    post:
+      consumes:
+      - application/json
+      description: Create a new root community (language)
+      parameters:
+      - description: Root community info
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateRootCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.RootCommunity'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create root community
+      tags:
+      - Community
+  /api/community/private/{language}:
+    post:
+      consumes:
+      - application/json
+      description: Create a new sub community (framework/library)
+      parameters:
+      - description: Programming language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Sub community info
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateSubCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.SubCommunity'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create sub community
+      tags:
+      - Community
+  /api/community/private/{language}/{subject}:
+    post:
+      consumes:
+      - application/json
+      description: Create a new post in a community
+      parameters:
+      - description: Programming language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Framework/Library or language for root community
+        in: path
+        name: subject
+        required: true
+        type: string
+      - description: Post content
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreatePostRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.Post'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create post
+      tags:
+      - Community
+  /api/community/private/{language}/{subject}/{postID}:
+    post:
+      consumes:
+      - application/json
+      description: Create a new comment on a post
+      parameters:
+      - description: Programming language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Framework/Library
+        in: path
+        name: subject
+        required: true
+        type: string
+      - description: Post ID
+        in: path
+        name: postID
+        required: true
+        type: string
+      - description: Comment content
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.Comment'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create comment
+      tags:
+      - Community
+  /api/community/private/comment/{commentID}/reply:
+    post:
+      consumes:
+      - application/json
+      description: Create a reply to a comment
+      parameters:
+      - description: Comment ID
+        in: path
+        name: commentID
+        required: true
+        type: string
+      - description: Reply content
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateReplyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.Comment'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create reply
+      tags:
+      - Community
+  /community:
+    get:
+      description: Get list of all root communities (languages)
+      responses:
+        "200":
+          description: Success
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: List root communities
+      tags:
+      - Community
+  /github/oauth/callback:
+    get:
+      description: GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.
+      parameters:
+      - description: GitHub에서 반환된 인증 코드
+        in: query
+        name: code
+        required: true
+        type: string
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.User'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: GitHub OAuth 콜백
+      tags:
+      - Auth
+swagger: "2.0"
