@@ -56,13 +56,13 @@ func main() {
 	})
 
 	// Use global middlewares.
-	cors.New(cors.Config{
+	app.Use(cors.New(cors.Config{
 		AllowOriginsFunc: func(origin string) bool {
 			return true
 		},
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
 		AllowCredentials: true,
-	})
+	}))
 	app.Use(compress.New())
 	app.Use(etag.New())
 	app.Use(favicon.New())
