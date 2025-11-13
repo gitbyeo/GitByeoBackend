@@ -12,6 +12,15 @@ type Service struct {
 	commitFileRepo commitfile.Repository
 }
 
+func (s *Service) HasCommitOnDate(ctx context.Context, ID *entity.ID, day time.Time) (bool, error) {
+	list, err := s.analysisRepo.GetListByUserIDAndDay(ctx, ID, day)
+	if err != nil {
+		return false, err
+	}
+
+	return len(list) > 0, nil
+}
+
 func (s *Service) GetFilesByID(ctx context.Context, ID *entity.ID) ([]*entity.CommitFile, error) {
 	return s.commitFileRepo.GetListByAnalysisID(ctx, ID)
 }

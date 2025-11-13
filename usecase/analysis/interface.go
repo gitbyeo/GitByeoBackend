@@ -36,4 +36,5 @@ type UseCase interface {
 	SetIsEnd(ctx context.Context, ID *entity.ID, isEnd bool) error
 	GetScore(ctx context.Context, userID *entity.ID, day time.Time) (uint8, error)
 	GetListByUserIDAndIsNotEnd(ctx context.Context, userID *entity.ID) ([]*entity.Analysis, error)
+	HasCommitOnDate(ctx context.Context, ID *entity.ID, day time.Time) (bool, error)
 }

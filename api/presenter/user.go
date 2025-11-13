@@ -15,6 +15,7 @@ type User struct {
 	GithubBio       *string   `json:"github_bio"`
 	GithubHTMLURL   string    `json:"github_html_url"`
 	GithubCreatedAt time.Time `json:"github_created_at"`
+	Badge           int       `json:"grade"`
 	CreatedAt       time.Time `json:"created_at"`
 	UpdatedAt       time.Time `json:"updated_at"`
 }
@@ -33,6 +34,7 @@ func ToUserResponse(u *entity.User) *User {
 		GithubBio:       u.GithubBio,
 		GithubHTMLURL:   u.GithubHTMLURL,
 		GithubCreatedAt: u.GithubCreatedAt,
+		Badge:           u.Badge,
 		CreatedAt:       u.CreatedAt,
 		UpdatedAt:       u.UpdatedAt,
 	}
