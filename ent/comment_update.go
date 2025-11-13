@@ -51,6 +51,20 @@ func (_u *CommentUpdate) SetUpdatedAt(v time.Time) *CommentUpdate {
 	return _u
 }
 
+// SetIsSelected sets the "is_selected" field.
+func (_u *CommentUpdate) SetIsSelected(v bool) *CommentUpdate {
+	_u.mutation.SetIsSelected(v)
+	return _u
+}
+
+// SetNillableIsSelected sets the "is_selected" field if the given value is not nil.
+func (_u *CommentUpdate) SetNillableIsSelected(v *bool) *CommentUpdate {
+	if v != nil {
+		_u.SetIsSelected(*v)
+	}
+	return _u
+}
+
 // SetPostID sets the "post" edge to the Post entity by ID.
 func (_u *CommentUpdate) SetPostID(id uuid.UUID) *CommentUpdate {
 	_u.mutation.SetPostID(id)
@@ -160,6 +174,9 @@ func (_u *CommentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(comment.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.IsSelected(); ok {
+		_spec.SetField(comment.FieldIsSelected, field.TypeBool, value)
+	}
 	if _u.mutation.PostCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -255,6 +272,20 @@ func (_u *CommentUpdateOne) SetNillableContent(v *string) *CommentUpdateOne {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *CommentUpdateOne) SetUpdatedAt(v time.Time) *CommentUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsSelected sets the "is_selected" field.
+func (_u *CommentUpdateOne) SetIsSelected(v bool) *CommentUpdateOne {
+	_u.mutation.SetIsSelected(v)
+	return _u
+}
+
+// SetNillableIsSelected sets the "is_selected" field if the given value is not nil.
+func (_u *CommentUpdateOne) SetNillableIsSelected(v *bool) *CommentUpdateOne {
+	if v != nil {
+		_u.SetIsSelected(*v)
+	}
 	return _u
 }
 
@@ -396,6 +427,9 @@ func (_u *CommentUpdateOne) sqlSave(ctx context.Context) (_node *Comment, err er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(comment.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsSelected(); ok {
+		_spec.SetField(comment.FieldIsSelected, field.TypeBool, value)
 	}
 	if _u.mutation.PostCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -26,7 +26,7 @@ func NewCommitHandler(app fiber.Router, analysisService analysis.UseCase, feedba
 // @Summary 내 커밋 목록 조회
 // @Description 내가 작성한 커밋 목록을 조회합니다.
 // @Tags Commit
-// @Security ApiKeyAuth
+// @Security BearerAuth
 // @Success 200 {array} presenter.Commit "Success"
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 500 {object} presenter.ErrorResponse "Error"
@@ -135,7 +135,7 @@ func getCommitAnalysis(analysisService analysis.UseCase) fiber.Handler {
 // @Summary 커밋 공개 여부 설정
 // @Description 특정 커밋의 공개 여부를 설정합니다.
 // @Tags Commit
-// @Security ApiKeyAuth
+// @Security BearerAuth
 // @Param id path string true "커밋 ID"
 // @Param body body dto.SetIsPublicRequest true "Request Body"
 // @Success 200 {object} presenter.SuccessResponse "Success"
@@ -215,7 +215,7 @@ func getFeedbacks(feedbackService feedback.UseCase) fiber.Handler {
 // @Summary 피드백 작성
 // @Description 특정 커밋 분석에 대한 피드백을 작성합니다.
 // @Tags Commit
-// @Security ApiKeyAuth
+// @Security BearerAuth
 // @Param id path string true "커밋 분석 ID"
 // @Param parentID query string false "부모 피드백 ID"
 // @Param body body dto.CreateFeedbackRequest true "Request Body"

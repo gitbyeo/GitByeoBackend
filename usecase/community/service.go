@@ -145,7 +145,15 @@ func (s *Service) CreateComment(ctx context.Context, postID *entity.ID, content 
 	return s.commRepo.Create(ctx, e)
 }
 
+func (s *Service) SetIsSelectedToTrue(ctx context.Context, id *entity.ID) (*entity.Comment, error) {
+	return s.commRepo.IsSelectedToTrue(ctx, id)
+}
+
 // GetPost get post
 func (s *Service) GetPost(ctx context.Context, postID *entity.ID) (*entity.Post, error) {
 	return s.postRepo.Get(ctx, postID)
+}
+
+func (s *Service) GetComment(ctx context.Context, commentID *entity.ID) (*entity.Comment, error) {
+	return s.commRepo.Get(ctx, commentID)
 }

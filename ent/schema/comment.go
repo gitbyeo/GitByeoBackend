@@ -30,6 +30,8 @@ func (Comment) Fields() []ent.Field {
 		field.Time("updated_at").
 			Default(time.Now).
 			UpdateDefault(time.Now),
+
+		field.Bool("is_selected").Default(false),
 	}
 }
 

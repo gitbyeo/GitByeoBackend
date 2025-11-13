@@ -15,6 +15,15 @@ type commentRepoEnt struct {
 	client *ent.Client
 }
 
+func (r *commentRepoEnt) IsSelectedToTrue(ctx context.Context, id *entity.ID) (*entity.Comment, error) {
+	c, err := r.client.Comment.UpdateOneID(*id).SetIsSelected(true).Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &entity.Comment{Comment: *c}, nil
+}
+
 // NewCommentRepoEnt create new repository
 func NewCommentRepoEnt(client *ent.Client) usecase.CommentRepository {
 	return &commentRepoEnt{
@@ -27,7 +36,9 @@ func (r *commentRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.Commen
 	c, err := r.client.Comment.
 		Query().
 		Where(comment.IDEQ(*id)).
-		WithAuthor().WithPost().
+		WithAuthor().WithPost(func(pq *ent.PostQuery) {
+		pq.WithAuthor()
+	}).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

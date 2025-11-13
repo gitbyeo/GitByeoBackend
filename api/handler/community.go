@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
+	"github.com/janghanul090801/GitByeo/usecase/user"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -13,10 +14,11 @@ import (
 	"github.com/janghanul090801/GitByeo/usecase/community"
 )
 
-func NewCommunityHandler(app fiber.Router, service *community.Service) {
+func NewCommunityHandler(app fiber.Router, service *community.Service, userService user.UseCase) {
 
 	private := app.Group("/private")
 	private.Post("/", createRootCommunity(service))
+	private.Post("/w/:id", selectComment(service, userService))
 	private.Post("/:language", createSubCommunity(service))
 	private.Post("/:language/:subject", createPost(service))
 	private.Post("/:language/:subject/:postID", createComment(service))
@@ -24,6 +26,66 @@ func NewCommunityHandler(app fiber.Router, service *community.Service) {
 	app.Get("/", listRootCommunities(service))
 	app.Get("/:language/sub", listSubCommunities(service))
 	app.Get("/:language/:subject", getPosts(service))
+}
+
+// @Summary Select Comment
+// @Description Select own post's comment
+// @Tags Community
+// @Param id path string true "Comment ID"
+// @Success 200 {object} map[string]interface{} "Success"
+// @Failure 404 {object} presenter.ErrorResponse "Error"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /community/private/w/{id} [post]
+func selectComment(service *community.Service, userService user.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+
+		userID := c.Locals("id").(entity.ID)
+
+		commentID, err := entity.StringToID(c.Params("commentID"))
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusBadRequest, err)
+		}
+
+		comm, err := service.GetComment(ctx, &commentID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		postAuthor := comm.Edges.Post.Edges.Author
+		if postAuthor.ID != userID {
+			return infra_util.NewError(c, fiber.StatusForbidden, errors.New("not author"))
+		}
+
+		comm, err = service.SetIsSelectedToTrue(ctx, &commentID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		u := comm.Edges.Author
+		u.Rice++
+		_, err = userService.Update(ctx, &entity.User{User: *u})
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		currentUser, err := userService.Get(ctx, &userID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		currentUser.Rice--
+		_, err = userService.Update(ctx, currentUser)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   comm,
+			"error":  nil,
+		})
+	}
 }
 
 // @Summary List root communities

@@ -18,6 +18,7 @@ type Reader interface {
 // Writer interface
 type Writer interface {
 	Create(ctx context.Context, event *entity.Event, repoID *entity.ID, actorID *entity.ID) (*entity.Event, error)
+	SetIsAnalysed(ctx context.Context, id *entity.ID) error
 }
 
 type Repository interface {

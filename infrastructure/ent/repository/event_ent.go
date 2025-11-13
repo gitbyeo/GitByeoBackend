@@ -14,6 +14,11 @@ type eventRepoEnt struct {
 	client *ent.Client
 }
 
+func (r *eventRepoEnt) SetIsAnalysed(ctx context.Context, id *entity.ID) error {
+	_, err := r.client.Event.UpdateOneID(*id).SetIsAnalyzed(true).Save(ctx)
+	return err
+}
+
 func NewEventRepoEnt(client *ent.Client) usecase.Repository {
 	return &eventRepoEnt{
 		client: client,
@@ -66,6 +71,7 @@ func (r *eventRepoEnt) GetPushEventListByUserID(ctx context.Context, userID *ent
 			event.HasActorWith(
 				user.IDEQ(*userID),
 			),
+			event.IsAnalyzed(false),
 		).WithActor().WithRepo().
 		All(ctx)
 

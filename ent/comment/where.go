@@ -71,6 +71,11 @@ func UpdatedAt(v time.Time) predicate.Comment {
 	return predicate.Comment(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
+// IsSelected applies equality check predicate on the "is_selected" field. It's identical to IsSelectedEQ.
+func IsSelected(v bool) predicate.Comment {
+	return predicate.Comment(sql.FieldEQ(FieldIsSelected, v))
+}
+
 // ContentEQ applies the EQ predicate on the "content" field.
 func ContentEQ(v string) predicate.Comment {
 	return predicate.Comment(sql.FieldEQ(FieldContent, v))
@@ -214,6 +219,16 @@ func UpdatedAtLT(v time.Time) predicate.Comment {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.Comment {
 	return predicate.Comment(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// IsSelectedEQ applies the EQ predicate on the "is_selected" field.
+func IsSelectedEQ(v bool) predicate.Comment {
+	return predicate.Comment(sql.FieldEQ(FieldIsSelected, v))
+}
+
+// IsSelectedNEQ applies the NEQ predicate on the "is_selected" field.
+func IsSelectedNEQ(v bool) predicate.Comment {
+	return predicate.Comment(sql.FieldNEQ(FieldIsSelected, v))
 }
 
 // HasPost applies the HasEdge predicate on the "post" edge.

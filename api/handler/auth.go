@@ -30,7 +30,7 @@ func NewAuthHandler(app fiber.Router, userService user.UseCase) {
 func githubLogin() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		redirectURL := fmt.Sprintf(
-			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s",
+			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s&scope=read:user%%20repo",
 			os.Getenv("OAUTH_CLIENT_ID"),
 			os.Getenv("OAUTH_REDIRECT_URL"),
 		)
@@ -80,6 +80,8 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
+
+		fmt.Println("tokenResp", tokenResp)
 
 		accessToken := tokenResp["access_token"].(string)
 		userReq, _ := http.NewRequest("GET", "https://api.github.com/user", nil)

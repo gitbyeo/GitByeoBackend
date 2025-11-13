@@ -8,9 +8,47 @@ import (
 	"time"
 )
 
+func sum3BitValuesMSB(data []byte) int {
+	sum := 0
+	totalBits := len(data) * 8
+	bitPos := 0
+
+	for bitPos+3 <= totalBits {
+		byteIndex := bitPos / 8
+		bitOffset := bitPos % 8
+
+		var value byte
+		if bitOffset <= 5 {
+			value = (data[byteIndex] >> (8 - 3 - bitOffset)) & 0x07
+		} else {
+			bitsInFirstByte := 8 - bitOffset
+			bitsInNextByte := 3 - bitsInFirstByte
+
+			value = ((data[byteIndex] & ((1 << bitsInFirstByte) - 1)) << bitsInNextByte) |
+				((data[byteIndex+1] >> (8 - bitsInNextByte)) & ((1 << bitsInNextByte) - 1))
+		}
+
+		sum += int(value)
+		bitPos += 3
+	}
+
+	return sum
+}
+
 type Service struct {
 	farmRepo        Repository
 	analysisService analysis.UseCase
+}
+
+func (s *Service) GetRices(ctx context.Context, ID *entity.ID) (int, error) {
+	farm, err := s.farmRepo.Get(ctx, ID)
+	if err != nil {
+		return 0, err
+	}
+
+	result := sum3BitValuesMSB(farm.Rices)
+
+	return result / 4, nil
 }
 
 func (s *Service) Get(ctx context.Context, ID *entity.ID) (*entity.Farm, error) {

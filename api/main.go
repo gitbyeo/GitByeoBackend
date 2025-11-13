@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 	_ "github.com/janghanul090801/GitByeo/api/docs"
 	"github.com/janghanul090801/GitByeo/infrastructure/cron"
 	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
@@ -27,7 +28,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/compress"
-	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/etag"
 	"github.com/gofiber/fiber/v2/middleware/favicon"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
@@ -41,7 +41,7 @@ import (
 // @title			Fiber API
 // @version		1.0
 // @description	This is swagger for Fiber
-// @host			localhost:8000
+// @host			13.209.189.170
 // @BasePath		/api
 func main() {
 
@@ -110,14 +110,14 @@ func main() {
 	s.RegisterJobs()
 	go s.Run()
 
-	api := app.Group("/api")
+	api := app.Group("/")
 
 	// Register Handler
 	handler.NewUserHandler(api.Group("/users"), userService, githubService, eventService, farmService, analysisService)
 	handler.NewAuthHandler(api.Group("/auth"), userService)
 	handler.NewCommitHandler(api.Group("/commit"), analysisService, feedbackService)
-	handler.NewFarmHandler(api.Group("/farms"), farmService)
-	handler.NewCommunityHandler(api.Group("/community"), communityService)
+	handler.NewFarmHandler(api.Group("/farms"), farmService, userService)
+	handler.NewCommunityHandler(api.Group("/community"), communityService, userService)
 
 	// Prepare an endpoint for 'Not Found'.
 	app.All("*", func(c *fiber.Ctx) error {

@@ -11,7 +11,6 @@ import (
 	"github.com/janghanul090801/GitByeo/usecase/commitfile"
 	"github.com/janghanul090801/GitByeo/usecase/event"
 	"github.com/janghanul090801/GitByeo/usecase/repository"
-	"log"
 	"net/http"
 )
 
@@ -28,7 +27,7 @@ func (s *Service) LoadFromGithub(ctx context.Context, user *entity.User) error {
 
 	req, _ := http.NewRequest("GET", url, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("Authorization", "Bearer "+user.GithubAccessToken)
+	req.Header.Set("Authorization", "token "+user.GithubAccessToken)
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -80,16 +79,19 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) error
 
 		req, err := http.NewRequest("GET", url, nil)
 		if err != nil {
-			log.Fatal(err)
+			return err
 		}
 
-		req.Header.Set("Authorization", "token "+event.Edges.Actor.GithubAccessToken)
+		req.Header.Set("Authorization", "Bearer "+event.Edges.Actor.GithubAccessToken)
 		req.Header.Set("Accept", "application/vnd.github+json")
 
 		client := &http.Client{}
 		resp, err := client.Do(req)
 		if err != nil {
-			log.Fatal(err)
+			return err
+		}
+		if resp.StatusCode != 200 {
+			continue
 		}
 		defer resp.Body.Close()
 
@@ -107,11 +109,11 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) error
 		patches := ""
 
 		for _, f := range commitDetail.Files {
-			_, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
+			file, err := s.commitFileRepo.Create(ctx, entity.NewCommitFile(f.Filename, f.Status, f.Additions, f.Deletions, f.Patch), &anal.ID)
 			if err != nil {
 				return err
 			}
-			patches += f.Patch + "\n"
+			patches += file.Patch + "\n"
 		}
 		result, err := s.aiService.GetCommitAnalyze(ctx, patches)
 		if err != nil {
@@ -120,6 +122,7 @@ func (s *Service) SaveCommitDetail(ctx context.Context, userID *entity.ID) error
 		anal.Context = result
 		anal, err = s.analysisRepo.Update(ctx, anal)
 
+		s.repo.SetIsAnalysed(ctx, &event.ID)
 	}
 	return nil
 }

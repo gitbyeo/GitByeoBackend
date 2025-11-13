@@ -60,6 +60,20 @@ func (_c *CommentCreate) SetNillableUpdatedAt(v *time.Time) *CommentCreate {
 	return _c
 }
 
+// SetIsSelected sets the "is_selected" field.
+func (_c *CommentCreate) SetIsSelected(v bool) *CommentCreate {
+	_c.mutation.SetIsSelected(v)
+	return _c
+}
+
+// SetNillableIsSelected sets the "is_selected" field if the given value is not nil.
+func (_c *CommentCreate) SetNillableIsSelected(v *bool) *CommentCreate {
+	if v != nil {
+		_c.SetIsSelected(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *CommentCreate) SetID(v uuid.UUID) *CommentCreate {
 	_c.mutation.SetID(v)
@@ -139,6 +153,10 @@ func (_c *CommentCreate) defaults() {
 		v := comment.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.IsSelected(); !ok {
+		v := comment.DefaultIsSelected
+		_c.mutation.SetIsSelected(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := comment.DefaultID()
 		_c.mutation.SetID(v)
@@ -160,6 +178,9 @@ func (_c *CommentCreate) check() error {
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Comment.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsSelected(); !ok {
+		return &ValidationError{Name: "is_selected", err: errors.New(`ent: missing required field "Comment.is_selected"`)}
 	}
 	if len(_c.mutation.PostIDs()) == 0 {
 		return &ValidationError{Name: "post", err: errors.New(`ent: missing required edge "Comment.post"`)}
@@ -214,6 +235,10 @@ func (_c *CommentCreate) createSpec() (*Comment, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(comment.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsSelected(); ok {
+		_spec.SetField(comment.FieldIsSelected, field.TypeBool, value)
+		_node.IsSelected = value
 	}
 	if nodes := _c.mutation.PostIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -325,6 +350,18 @@ func (u *CommentUpsert) UpdateUpdatedAt() *CommentUpsert {
 	return u
 }
 
+// SetIsSelected sets the "is_selected" field.
+func (u *CommentUpsert) SetIsSelected(v bool) *CommentUpsert {
+	u.Set(comment.FieldIsSelected, v)
+	return u
+}
+
+// UpdateIsSelected sets the "is_selected" field to the value that was provided on create.
+func (u *CommentUpsert) UpdateIsSelected() *CommentUpsert {
+	u.SetExcluded(comment.FieldIsSelected)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -401,6 +438,20 @@ func (u *CommentUpsertOne) SetUpdatedAt(v time.Time) *CommentUpsertOne {
 func (u *CommentUpsertOne) UpdateUpdatedAt() *CommentUpsertOne {
 	return u.Update(func(s *CommentUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsSelected sets the "is_selected" field.
+func (u *CommentUpsertOne) SetIsSelected(v bool) *CommentUpsertOne {
+	return u.Update(func(s *CommentUpsert) {
+		s.SetIsSelected(v)
+	})
+}
+
+// UpdateIsSelected sets the "is_selected" field to the value that was provided on create.
+func (u *CommentUpsertOne) UpdateIsSelected() *CommentUpsertOne {
+	return u.Update(func(s *CommentUpsert) {
+		s.UpdateIsSelected()
 	})
 }
 
@@ -647,6 +698,20 @@ func (u *CommentUpsertBulk) SetUpdatedAt(v time.Time) *CommentUpsertBulk {
 func (u *CommentUpsertBulk) UpdateUpdatedAt() *CommentUpsertBulk {
 	return u.Update(func(s *CommentUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsSelected sets the "is_selected" field.
+func (u *CommentUpsertBulk) SetIsSelected(v bool) *CommentUpsertBulk {
+	return u.Update(func(s *CommentUpsert) {
+		s.SetIsSelected(v)
+	})
+}
+
+// UpdateIsSelected sets the "is_selected" field to the value that was provided on create.
+func (u *CommentUpsertBulk) UpdateIsSelected() *CommentUpsertBulk {
+	return u.Update(func(s *CommentUpsert) {
+		s.UpdateIsSelected()
 	})
 }
 

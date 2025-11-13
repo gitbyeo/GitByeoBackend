@@ -123,6 +123,10 @@ func init() {
 	comment.DefaultUpdatedAt = commentDescUpdatedAt.Default.(func() time.Time)
 	// comment.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	comment.UpdateDefaultUpdatedAt = commentDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// commentDescIsSelected is the schema descriptor for is_selected field.
+	commentDescIsSelected := commentFields[4].Descriptor()
+	// comment.DefaultIsSelected holds the default value on creation for the is_selected field.
+	comment.DefaultIsSelected = commentDescIsSelected.Default.(bool)
 	// commentDescID is the schema descriptor for id field.
 	commentDescID := commentFields[0].Descriptor()
 	// comment.DefaultID holds the default value on creation for the id field.

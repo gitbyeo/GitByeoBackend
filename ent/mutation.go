@@ -2094,6 +2094,7 @@ type CommentMutation struct {
 	content       *string
 	created_at    *time.Time
 	updated_at    *time.Time
+	is_selected   *bool
 	clearedFields map[string]struct{}
 	post          *uuid.UUID
 	clearedpost   bool
@@ -2316,6 +2317,42 @@ func (m *CommentMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
+// SetIsSelected sets the "is_selected" field.
+func (m *CommentMutation) SetIsSelected(b bool) {
+	m.is_selected = &b
+}
+
+// IsSelected returns the value of the "is_selected" field in the mutation.
+func (m *CommentMutation) IsSelected() (r bool, exists bool) {
+	v := m.is_selected
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsSelected returns the old "is_selected" field's value of the Comment entity.
+// If the Comment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CommentMutation) OldIsSelected(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsSelected is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsSelected requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsSelected: %w", err)
+	}
+	return oldValue.IsSelected, nil
+}
+
+// ResetIsSelected resets all changes to the "is_selected" field.
+func (m *CommentMutation) ResetIsSelected() {
+	m.is_selected = nil
+}
+
 // SetPostID sets the "post" edge to the Post entity by id.
 func (m *CommentMutation) SetPostID(id uuid.UUID) {
 	m.post = &id
@@ -2428,7 +2465,7 @@ func (m *CommentMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CommentMutation) Fields() []string {
-	fields := make([]string, 0, 3)
+	fields := make([]string, 0, 4)
 	if m.content != nil {
 		fields = append(fields, comment.FieldContent)
 	}
@@ -2437,6 +2474,9 @@ func (m *CommentMutation) Fields() []string {
 	}
 	if m.updated_at != nil {
 		fields = append(fields, comment.FieldUpdatedAt)
+	}
+	if m.is_selected != nil {
+		fields = append(fields, comment.FieldIsSelected)
 	}
 	return fields
 }
@@ -2452,6 +2492,8 @@ func (m *CommentMutation) Field(name string) (ent.Value, bool) {
 		return m.CreatedAt()
 	case comment.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case comment.FieldIsSelected:
+		return m.IsSelected()
 	}
 	return nil, false
 }
@@ -2467,6 +2509,8 @@ func (m *CommentMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCreatedAt(ctx)
 	case comment.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case comment.FieldIsSelected:
+		return m.OldIsSelected(ctx)
 	}
 	return nil, fmt.Errorf("unknown Comment field %s", name)
 }
@@ -2496,6 +2540,13 @@ func (m *CommentMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
+		return nil
+	case comment.FieldIsSelected:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsSelected(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Comment field %s", name)
@@ -2554,6 +2605,9 @@ func (m *CommentMutation) ResetField(name string) error {
 		return nil
 	case comment.FieldUpdatedAt:
 		m.ResetUpdatedAt()
+		return nil
+	case comment.FieldIsSelected:
+		m.ResetIsSelected()
 		return nil
 	}
 	return fmt.Errorf("unknown Comment field %s", name)

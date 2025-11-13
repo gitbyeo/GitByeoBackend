@@ -77,6 +77,7 @@ type CommentWriter interface {
 	Create(ctx context.Context, e *entity.Comment) (*entity.Comment, error)
 	Update(ctx context.Context, e *entity.Comment) (*entity.Comment, error)
 	Delete(ctx context.Context, id *entity.ID) error
+	IsSelectedToTrue(ctx context.Context, id *entity.ID) (*entity.Comment, error)
 }
 
 // CommentRepository interface

@@ -150,7 +150,7 @@ const docTemplate = `{
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "내가 작성한 커밋 목록을 조회합니다.",
@@ -187,7 +187,7 @@ const docTemplate = `{
             "post": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "특정 커밋 분석에 대한 피드백을 작성합니다.",
@@ -245,7 +245,7 @@ const docTemplate = `{
             "patch": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "특정 커밋의 공개 여부를 설정합니다.",
@@ -396,6 +396,45 @@ const docTemplate = `{
                         }
                     },
                     "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/community/private/w/{id}": {
+            "post": {
+                "description": "Select own post's comment",
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Select Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Comment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
                         "description": "Error",
                         "schema": {
                             "$ref": "#/definitions/presenter.ErrorResponse"
@@ -697,7 +736,7 @@ const docTemplate = `{
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "내가 활동한 가장 오래된 연도를 조회합니다.",
@@ -725,7 +764,7 @@ const docTemplate = `{
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "내 텃밭 정보를 조회합니다.",
@@ -750,6 +789,56 @@ const docTemplate = `{
                             "items": {
                                 "$ref": "#/definitions/presenter.Farm"
                             }
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/farms/private/{year}/{month}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "특정 사용자의 특정 연월의 쌀 수확",
+                "tags": [
+                    "Farm"
+                ],
+                "summary": "사용자 쌀 수확",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "year",
+                        "name": "year",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "month",
+                        "name": "month",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "integer"
                         }
                     },
                     "400": {
@@ -923,7 +1012,7 @@ const docTemplate = `{
             "delete": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "특정 사용자의 정보를 삭제합니다.",
@@ -1350,8 +1439,14 @@ const docTemplate = `{
                 "github_name": {
                     "type": "string"
                 },
+                "grade": {
+                    "type": "integer"
+                },
                 "id": {
                     "type": "string"
+                },
+                "rices": {
+                    "type": "integer"
                 },
                 "updated_at": {
                     "type": "string"
@@ -1364,7 +1459,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:8000",
+	Host:             "13.209.189.170",
 	BasePath:         "/api",
 	Schemes:          []string{},
 	Title:            "Fiber API",

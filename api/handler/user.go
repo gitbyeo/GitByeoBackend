@@ -83,7 +83,7 @@ func getUser(service user.UseCase) fiber.Handler {
 // @Summary 사용자 정보 삭제
 // @Description 특정 사용자의 정보를 삭제합니다.
 // @Tags User
-// @Security ApiKeyAuth
+// @Security BearerAuth
 // @Param id path string true "사용자 ID"
 // @Success 200 {object} presenter.SuccessResponse "Success"
 // @Failure 403 {object} presenter.ErrorResponse "Error"
@@ -129,12 +129,8 @@ func commitLoad(service user.UseCase, githubService github.UseCase, farmService 
 
 		users, _ := service.List(ctx)
 		for _, u := range users {
-			err := githubService.LoadFromGithub(ctx, u)
-			if err != nil {
-				return errors.New("Failed to load event: " + err.Error())
-			}
 
-			err = githubService.SaveCommitDetail(ctx, &u.ID)
+			err := githubService.SaveCommitDetail(ctx, &u.ID)
 			if err != nil {
 				return errors.New("Failed to save commit detail: " + err.Error())
 			}
