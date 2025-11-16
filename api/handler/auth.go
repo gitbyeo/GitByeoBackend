@@ -112,11 +112,11 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			Value:    t,
 			Expires:  time.Now().Add(24 * time.Hour),
 			HTTPOnly: true,
-			Secure:   true,
-			SameSite: "None",
+			Secure:   false,
+			SameSite: fiber.CookieSameSiteNoneMode,
 			Path:     "/",
 		})
 
-		return c.Redirect("http://13.209.189.170/", http.StatusTemporaryRedirect)
+		return c.Redirect("https://gitbyeo.juyoungk09.dev/", http.StatusTemporaryRedirect)
 	}
 }

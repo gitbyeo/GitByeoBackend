@@ -241,7 +241,7 @@ func createRootCommunity(service *community.Service) fiber.Handler {
 // @Failure 400 {object} presenter.ErrorResponse "Error"
 // @Failure 404 {object} presenter.ErrorResponse "Error"
 // @Failure 500 {object} presenter.ErrorResponse "Error"
-// @Router /community/private/{language} [post]
+// @Router /api/community/private/{language} [post]
 func createSubCommunity(service *community.Service) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		ctx := c.Context()

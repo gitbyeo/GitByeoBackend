@@ -41,7 +41,7 @@ import (
 // @title			Fiber API
 // @version		1.0
 // @description	This is swagger for Fiber
-// @host			13.209.189.170
+// @host			localhost
 // @BasePath		/api
 func main() {
 
@@ -110,7 +110,7 @@ func main() {
 	s.RegisterJobs()
 	go s.Run()
 
-	api := app.Group("/")
+	api := app.Group("/api")
 
 	// Register Handler
 	handler.NewUserHandler(api.Group("/users"), userService, githubService, eventService, farmService, analysisService)

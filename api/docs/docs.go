@@ -15,6 +15,65 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/community/private/comment/{commentID}/reply": {
+            "post": {
+                "description": "Create a reply to a comment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Create reply",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Comment ID",
+                        "name": "commentID",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Reply content",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreateReplyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.Comment"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/github/oauth/callback": {
             "get": {
                 "description": "GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.",
@@ -1008,6 +1067,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/private/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "특정 사용자의 정보를 조회합니다.",
+                "tags": [
+                    "User"
+                ],
+                "summary": "사용자 정보 조회",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.SuccessResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users/private/{id}": {
             "delete": {
                 "security": [
@@ -1117,6 +1210,14 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.CreateReplyRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                }
+            }
+        },
         "dto.CreateRootCommunityRequest": {
             "type": "object",
             "properties": {
@@ -1155,6 +1256,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "replies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/presenter.Comment"
+                    }
                 },
                 "updated_at": {
                     "type": "string"
@@ -1459,7 +1566,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "13.209.189.170",
+	Host:             "localhost",
 	BasePath:         "/api",
 	Schemes:          []string{},
 	Title:            "Fiber API",

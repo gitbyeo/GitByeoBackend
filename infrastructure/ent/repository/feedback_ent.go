@@ -52,7 +52,7 @@ func (r *FeedbackRepo) GetListByAnalysisID(ctx context.Context, analysisID *enti
 		feedback.HasAnalysisWith(
 			analysis.IDEQ(*analysisID),
 		),
-	).All(ctx)
+	).WithParent().WithMention().WithAuthor().WithReplies().All(ctx)
 
 	if err != nil {
 		return nil, err

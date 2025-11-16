@@ -17,6 +17,11 @@ definitions:
       content:
         type: string
     type: object
+  dto.CreateReplyRequest:
+    properties:
+      content:
+        type: string
+    type: object
   dto.CreateRootCommunityRequest:
     properties:
       language:
@@ -42,6 +47,10 @@ definitions:
         type: string
       id:
         type: string
+      replies:
+        items:
+          $ref: '#/definitions/presenter.Comment'
+        type: array
       updated_at:
         type: string
     type: object
@@ -236,13 +245,52 @@ definitions:
       updated_at:
         type: string
     type: object
-host: 13.209.189.170
+host: localhost
 info:
   contact: {}
   description: This is swagger for Fiber
   title: Fiber API
   version: "1.0"
 paths:
+  /api/community/private/comment/{commentID}/reply:
+    post:
+      consumes:
+      - application/json
+      description: Create a reply to a comment
+      parameters:
+      - description: Comment ID
+        in: path
+        name: commentID
+        required: true
+        type: string
+      - description: Reply content
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateReplyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.Comment'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create reply
+      tags:
+      - Community
   /auth/github/oauth/callback:
     get:
       description: GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.
@@ -941,6 +989,27 @@ paths:
       security:
       - BearerAuth: []
       summary: 사용자 정보 삭제
+      tags:
+      - User
+  /users/private/me:
+    get:
+      description: 특정 사용자의 정보를 조회합니다.
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.SuccessResponse'
+        "403":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: 사용자 정보 조회
       tags:
       - User
 swagger: "2.0"

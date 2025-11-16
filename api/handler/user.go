@@ -17,12 +17,40 @@ import (
 
 func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase, analysisService analysis.UseCase) {
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
+	private.Get("/me", getMe(service))
 	private.Delete("/:id", deleteUser(service))
 
 	app.Get("/", listUser(service))
 	app.Get("/commit", commitLoad(service, githubService, farmService, analysisService))
 	app.Get("/events", getEvents(eventService))
 	app.Get("/:id", getUser(service))
+}
+
+// @Summary 사용자 정보 조회
+// @Description 특정 사용자의 정보를 조회합니다.
+// @Tags User
+// @Security BearerAuth
+// @Success 200 {object} presenter.SuccessResponse "Success"
+// @Failure 403 {object} presenter.ErrorResponse "Error"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/private/me [get]
+func getMe(service user.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+
+		userID := c.Locals("id").(entity.ID)
+		u, err := service.Get(ctx, &userID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		userResponse := presenter.ToUserResponse(u)
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   userResponse,
+			"error":  nil,
+		})
+	}
 }
 
 // @Summary 사용자 목록 조회
