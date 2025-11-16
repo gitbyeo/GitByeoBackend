@@ -155,6 +155,9 @@ func createRootCommunity(service *community.Service) fiber.Handler {
 
 		community, err := service.CreateRootCommunity(ctx, req.Language)
 		if err != nil {
+			if err == entity.ErrInvalidEntity {
+				return c.Status(fiber.StatusConflict).JSON(presenter.NewErrorMessage("이미 추가된 커뮤니티 이름입니다"))
+			}
 			return c.Status(fiber.StatusInternalServerError).JSON(presenter.NewError(err))
 		}
 
@@ -199,7 +202,13 @@ func createSubCommunity(service *community.Service) fiber.Handler {
 
 		community, err := service.CreateSubCommunity(ctx, language, req.Subject)
 		if err != nil {
-			return c.Status(fiber.StatusNotFound).JSON(presenter.NewError(err))
+			if err == entity.ErrInvalidEntity {
+				return c.Status(fiber.StatusConflict).JSON(presenter.NewErrorMessage("이미 추가된 커뮤니티 이름입니다"))
+			}
+			if err == entity.ErrNotFound {
+				return c.Status(fiber.StatusNotFound).JSON(presenter.NewErrorMessage("Language not found"))
+			}
+			return c.Status(fiber.StatusInternalServerError).JSON(presenter.NewError(err))
 		}
 
 		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
