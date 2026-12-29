@@ -2,68 +2,104 @@ package repository
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/entity"
-	"strings"
+
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	usecase "github.com/GitByeo/GitByeoBackend/usecase/community"
 )
 
-type SubCommunityRepo struct {
+// subCommunityRepoEnt ent repo
+type subCommunityRepoEnt struct {
 	client *ent.Client
 }
 
-func NewSubCommunityRepoEnt(client *ent.Client) *SubCommunityRepo {
-	return &SubCommunityRepo{
+// NewSubCommunityRepoEnt create new repository
+func NewSubCommunityRepoEnt(client *ent.Client) usecase.SubCommunityRepository {
+	return &subCommunityRepoEnt{
 		client: client,
 	}
 }
 
-func (r *SubCommunityRepo) Get(ctx context.Context, ID *entity.ID) (*entity.SubCommunity, error) {
-	sc, err := r.client.SubCommunity.Get(ctx, *ID)
+// Get a sub community
+func (r *subCommunityRepoEnt) Get(ctx context.Context, id *entity.ID) (*entity.SubCommunity, error) {
+	sc, err := r.client.SubCommunity.Query().Where(
+		subcommunity.IDEQ(*id),
+	).WithRootCommunity().WithPosts().Only(ctx)
 	if err != nil {
 		return nil, err
 	}
-
 	return &entity.SubCommunity{SubCommunity: *sc}, nil
 }
 
-func (r *SubCommunityRepo) List(ctx context.Context) ([]*entity.SubCommunity, error) {
-	entScs, err := r.client.SubCommunity.Query().All(ctx)
+// GetByLanguageAndSubject get sub community
+func (r *subCommunityRepoEnt) GetByLanguageAndSubject(ctx context.Context, language, subject string) (*entity.SubCommunity, error) {
+	sc, err := r.client.SubCommunity.
+		Query().
+		Where(
+			subcommunity.SubjectEQ(subject),
+			subcommunity.HasRootCommunityWith(rootcommunity.LanguageEQ(language)),
+		).WithPosts().WithRootCommunity().
+		Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &entity.SubCommunity{SubCommunity: *sc}, nil
+}
+
+// ListByLanguage list sub communities by language
+func (r *subCommunityRepoEnt) ListByLanguage(ctx context.Context, language string) ([]*entity.SubCommunity, error) {
+	scs, err := r.client.SubCommunity.
+		Query().
+		Where(subcommunity.HasRootCommunityWith(rootcommunity.LanguageEQ(language))).
+		WithRootCommunity().
+		Order(ent.Desc(subcommunity.FieldCreatedAt)).WithPosts().WithRootCommunity().
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	scs := make([]*entity.SubCommunity, len(entScs))
-	for i, entSc := range entScs {
-		scs[i] = &entity.SubCommunity{SubCommunity: *entSc}
+	result := make([]*entity.SubCommunity, len(scs))
+	for i, sc := range scs {
+		result[i] = &entity.SubCommunity{SubCommunity: *sc}
 	}
-
-	return scs, nil
+	return result, nil
 }
 
-func (r *SubCommunityRepo) Create(ctx context.Context, sub *entity.SubCommunity) (*entity.SubCommunity, error) {
-	sc, err := r.client.SubCommunity.Create().
-		SetSubject(strings.TrimSpace(strings.ToLower(sub.Subject))).
-		SetSubjectRealName(strings.TrimSpace(sub.Subject)).
+// Create a sub community
+func (r *subCommunityRepoEnt) Create(ctx context.Context, e *entity.SubCommunity) (*entity.SubCommunity, error) {
+
+	sc, err := r.client.SubCommunity.
+		Create().
+		SetSubject(e.Subject).
+		SetRootCommunityID(e.Edges.RootCommunity.ID).
 		Save(ctx)
+
 	if err != nil {
 		return nil, err
 	}
-
 	return &entity.SubCommunity{SubCommunity: *sc}, nil
 }
 
-func (r *SubCommunityRepo) Update(ctx context.Context, sub *entity.SubCommunity) (*entity.SubCommunity, error) {
-	sc, err := r.client.SubCommunity.Create().
-		SetSubject(strings.TrimSpace(strings.ToLower(sub.Subject))).
-		SetSubjectRealName(strings.TrimSpace(sub.Subject)).
+// Update a sub community
+func (r *subCommunityRepoEnt) Update(ctx context.Context, e *entity.SubCommunity) (*entity.SubCommunity, error) {
+	sc, err := r.client.SubCommunity.
+		UpdateOneID(e.ID).
+		SetSubject(e.Subject).
 		Save(ctx)
+
 	if err != nil {
 		return nil, err
 	}
-
 	return &entity.SubCommunity{SubCommunity: *sc}, nil
 }
 
-func (r *SubCommunityRepo) Delete(ctx context.Context, ID *entity.ID) error {
-	return r.client.SubCommunity.DeleteOneID(*ID).Exec(ctx)
+// Delete a sub community
+func (r *subCommunityRepoEnt) Delete(ctx context.Context, id *entity.ID) error {
+	err := r.client.SubCommunity.DeleteOneID(*id).Exec(ctx)
+	if err != nil {
+		return err
+	}
+	return nil
 }

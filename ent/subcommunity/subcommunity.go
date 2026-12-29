@@ -17,8 +17,6 @@ const (
 	FieldID = "id"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
-	// FieldSubjectRealName holds the string denoting the subject_real_name field in the database.
-	FieldSubjectRealName = "subject_real_name"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -35,7 +33,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "rootcommunity" package.
 	RootCommunityInverseTable = "root_communities"
 	// RootCommunityColumn is the table column denoting the root_community relation/edge.
-	RootCommunityColumn = "root_community_sub_community"
+	RootCommunityColumn = "root_community_sub_communities"
 	// PostsTable is the table that holds the posts relation/edge.
 	PostsTable = "posts"
 	// PostsInverseTable is the table name for the Post entity.
@@ -49,7 +47,6 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldSubject,
-	FieldSubjectRealName,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -57,7 +54,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "sub_communities"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
-	"root_community_sub_community",
+	"root_community_sub_communities",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -78,8 +75,6 @@ func ValidColumn(column string) bool {
 var (
 	// SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
 	SubjectValidator func(string) error
-	// SubjectRealNameValidator is a validator for the "subject_real_name" field. It is called by the builders before save.
-	SubjectRealNameValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -101,11 +96,6 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // BySubject orders the results by the subject field.
 func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
-}
-
-// BySubjectRealName orders the results by the subject_real_name field.
-func BySubjectRealName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSubjectRealName, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

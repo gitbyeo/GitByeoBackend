@@ -5,12 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/infra_util"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/jwt"
+	"github.com/GitByeo/GitByeoBackend/pkg/util"
+	"github.com/GitByeo/GitByeoBackend/usecase/user"
 	"github.com/gofiber/fiber/v2"
-	"github.com/janghanul090801/GitByeo/api/presenter"
-	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
-	"github.com/janghanul090801/GitByeo/infrastructure/jwt"
-	"github.com/janghanul090801/GitByeo/pkg/util"
-	"github.com/janghanul090801/GitByeo/usecase/user"
 	"io"
 	"net/http"
 	"os"
@@ -30,7 +29,7 @@ func NewAuthHandler(app fiber.Router, userService user.UseCase) {
 func githubLogin() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		redirectURL := fmt.Sprintf(
-			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s",
+			"https://github.com/login/oauth/authorize?client_id=%s&redirect_uri=%s&scope=read:user%%20repo",
 			os.Getenv("OAUTH_CLIENT_ID"),
 			os.Getenv("OAUTH_REDIRECT_URL"),
 		)
@@ -81,6 +80,8 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
+		fmt.Println("tokenResp", tokenResp)
+
 		accessToken := tokenResp["access_token"].(string)
 		userReq, _ := http.NewRequest("GET", "https://api.github.com/user", nil)
 		userReq.Header.Set("Authorization", "Bearer "+accessToken)
@@ -101,8 +102,6 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
 		}
 
-		response := presenter.ToUserResponse(u)
-
 		t, err := jwt.GenerateJWT(u.ID)
 		if err != nil {
 			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
@@ -113,15 +112,11 @@ func githubOauthCallback(userService user.UseCase) fiber.Handler {
 			Value:    t,
 			Expires:  time.Now().Add(24 * time.Hour),
 			HTTPOnly: true,
-			Secure:   true,
-			SameSite: "None",
+			Secure:   false,
+			SameSite: fiber.CookieSameSiteNoneMode,
 			Path:     "/",
 		})
 
-		return c.Status(fiber.StatusCreated).JSON(&fiber.Map{
-			"status": "success",
-			"data":   response,
-			"error":  nil,
-		})
+		return c.Redirect("https://gitbyeo.juyoungk09.dev/", http.StatusTemporaryRedirect)
 	}
 }

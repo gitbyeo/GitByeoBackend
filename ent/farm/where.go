@@ -6,7 +6,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
@@ -67,6 +67,11 @@ func Year(v int) predicate.Farm {
 // Month applies equality check predicate on the "month" field. It's identical to MonthEQ.
 func Month(v int8) predicate.Farm {
 	return predicate.Farm(sql.FieldEQ(FieldMonth, v))
+}
+
+// IsHarvested applies equality check predicate on the "isHarvested" field. It's identical to IsHarvestedEQ.
+func IsHarvested(v bool) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldIsHarvested, v))
 }
 
 // RicesEQ applies the EQ predicate on the "rices" field.
@@ -187,6 +192,16 @@ func MonthLT(v int8) predicate.Farm {
 // MonthLTE applies the LTE predicate on the "month" field.
 func MonthLTE(v int8) predicate.Farm {
 	return predicate.Farm(sql.FieldLTE(FieldMonth, v))
+}
+
+// IsHarvestedEQ applies the EQ predicate on the "isHarvested" field.
+func IsHarvestedEQ(v bool) predicate.Farm {
+	return predicate.Farm(sql.FieldEQ(FieldIsHarvested, v))
+}
+
+// IsHarvestedNEQ applies the NEQ predicate on the "isHarvested" field.
+func IsHarvestedNEQ(v bool) predicate.Farm {
+	return predicate.Farm(sql.FieldNEQ(FieldIsHarvested, v))
 }
 
 // HasUser applies the HasEdge predicate on the "user" edge.

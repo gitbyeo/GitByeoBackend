@@ -12,10 +12,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/user"
+	"github.com/GitByeo/GitByeoBackend/ent/answer"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
 )
 
 // AnswerUpdate is the builder for updating Answer entities.

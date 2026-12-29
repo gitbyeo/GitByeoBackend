@@ -1,8 +1,8 @@
 package jwt
 
 import (
+	"github.com/GitByeo/GitByeoBackend/entity"
 	"github.com/golang-jwt/jwt/v4"
-	"github.com/janghanul090801/GitByeo/entity"
 	"os"
 	"time"
 )

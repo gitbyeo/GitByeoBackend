@@ -1,9 +1,9 @@
 package middleware
 
 import (
+	"github.com/GitByeo/GitByeoBackend/api/presenter"
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v4"
-	"github.com/janghanul090801/GitByeo/api/presenter"
 	"os"
 )
 

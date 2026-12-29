@@ -2,16 +2,64 @@ package farm
 
 import (
 	"context"
-	"fmt"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/entity"
-	"github.com/janghanul090801/GitByeo/usecase/analysis"
+	"errors"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	"github.com/GitByeo/GitByeoBackend/usecase/analysis"
 	"time"
 )
+
+func sum3BitValuesMSB(data []byte) int {
+	sum := 0
+	totalBits := len(data) * 8
+	bitPos := 0
+
+	for bitPos+3 <= totalBits {
+		byteIndex := bitPos / 8
+		bitOffset := bitPos % 8
+
+		var value byte
+		if bitOffset <= 5 {
+			value = (data[byteIndex] >> (8 - 3 - bitOffset)) & 0x07
+		} else {
+			bitsInFirstByte := 8 - bitOffset
+			bitsInNextByte := 3 - bitsInFirstByte
+
+			value = ((data[byteIndex] & ((1 << bitsInFirstByte) - 1)) << bitsInNextByte) |
+				((data[byteIndex+1] >> (8 - bitsInNextByte)) & ((1 << bitsInNextByte) - 1))
+		}
+
+		sum += int(value)
+		bitPos += 3
+	}
+
+	return sum
+}
 
 type Service struct {
 	farmRepo        Repository
 	analysisService analysis.UseCase
+}
+
+func (s *Service) GetRices(ctx context.Context, ID *entity.ID) (int, error) {
+	farm, err := s.farmRepo.Get(ctx, ID)
+	if err != nil {
+		return 0, err
+	}
+
+	if farm.IsHarvested {
+		return 0, errors.New("harvested")
+	}
+
+	farm.IsHarvested = true
+	farm, err = s.farmRepo.Update(ctx, farm)
+	if err != nil {
+		return 0, err
+	}
+
+	result := sum3BitValuesMSB(farm.Rices)
+
+	return result / 4, nil
 }
 
 func (s *Service) Get(ctx context.Context, ID *entity.ID) (*entity.Farm, error) {
@@ -27,7 +75,14 @@ func (s *Service) GetListByUserIDAndYear(ctx context.Context, userID *entity.ID,
 }
 
 func (s *Service) GetByUserIDAndYearAndMonth(ctx context.Context, userID *entity.ID, year int, month int8) (*entity.Farm, error) {
-	return s.farmRepo.GetByUserIDAndYearAndMonth(ctx, userID, year, month)
+	f, err := s.farmRepo.GetByUserIDAndYearAndMonth(ctx, userID, year, month)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.farmRepo.Create(ctx, entity.NewFarm(make([]byte, 14), year, month), userID)
+		}
+	}
+
+	return f, err
 }
 
 func (s *Service) GetOldYearByUserID(ctx context.Context, userID *entity.ID) (int, error) {
@@ -67,9 +122,6 @@ func (s *Service) GeneralFromHistory(ctx context.Context, userID *entity.ID) ([]
 	farms := make([]*entity.Farm, len(analyses))
 	for i, a := range analyses {
 		score, err = s.analysisService.GetScore(ctx, &a.Edges.User.ID, a.GithubCreatedAt)
-		fmt.Println("")
-		fmt.Println(a.GithubCreatedAt)
-		fmt.Println("")
 		if err != nil {
 			return nil, err
 		}

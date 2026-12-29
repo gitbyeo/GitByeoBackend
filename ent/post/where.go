@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
@@ -56,19 +56,9 @@ func IDLTE(id uuid.UUID) predicate.Post {
 	return predicate.Post(sql.FieldLTE(FieldID, id))
 }
 
-// Name applies equality check predicate on the "name" field. It's identical to NameEQ.
-func Name(v string) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldName, v))
-}
-
-// Context applies equality check predicate on the "context" field. It's identical to ContextEQ.
-func Context(v string) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldContext, v))
-}
-
-// ViewCount applies equality check predicate on the "view_count" field. It's identical to ViewCountEQ.
-func ViewCount(v int) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldViewCount, v))
+// Content applies equality check predicate on the "content" field. It's identical to ContentEQ.
+func Content(v string) predicate.Post {
+	return predicate.Post(sql.FieldEQ(FieldContent, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -81,174 +71,69 @@ func UpdatedAt(v time.Time) predicate.Post {
 	return predicate.Post(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// NameEQ applies the EQ predicate on the "name" field.
-func NameEQ(v string) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldName, v))
+// ContentEQ applies the EQ predicate on the "content" field.
+func ContentEQ(v string) predicate.Post {
+	return predicate.Post(sql.FieldEQ(FieldContent, v))
 }
 
-// NameNEQ applies the NEQ predicate on the "name" field.
-func NameNEQ(v string) predicate.Post {
-	return predicate.Post(sql.FieldNEQ(FieldName, v))
+// ContentNEQ applies the NEQ predicate on the "content" field.
+func ContentNEQ(v string) predicate.Post {
+	return predicate.Post(sql.FieldNEQ(FieldContent, v))
 }
 
-// NameIn applies the In predicate on the "name" field.
-func NameIn(vs ...string) predicate.Post {
-	return predicate.Post(sql.FieldIn(FieldName, vs...))
+// ContentIn applies the In predicate on the "content" field.
+func ContentIn(vs ...string) predicate.Post {
+	return predicate.Post(sql.FieldIn(FieldContent, vs...))
 }
 
-// NameNotIn applies the NotIn predicate on the "name" field.
-func NameNotIn(vs ...string) predicate.Post {
-	return predicate.Post(sql.FieldNotIn(FieldName, vs...))
+// ContentNotIn applies the NotIn predicate on the "content" field.
+func ContentNotIn(vs ...string) predicate.Post {
+	return predicate.Post(sql.FieldNotIn(FieldContent, vs...))
 }
 
-// NameGT applies the GT predicate on the "name" field.
-func NameGT(v string) predicate.Post {
-	return predicate.Post(sql.FieldGT(FieldName, v))
+// ContentGT applies the GT predicate on the "content" field.
+func ContentGT(v string) predicate.Post {
+	return predicate.Post(sql.FieldGT(FieldContent, v))
 }
 
-// NameGTE applies the GTE predicate on the "name" field.
-func NameGTE(v string) predicate.Post {
-	return predicate.Post(sql.FieldGTE(FieldName, v))
+// ContentGTE applies the GTE predicate on the "content" field.
+func ContentGTE(v string) predicate.Post {
+	return predicate.Post(sql.FieldGTE(FieldContent, v))
 }
 
-// NameLT applies the LT predicate on the "name" field.
-func NameLT(v string) predicate.Post {
-	return predicate.Post(sql.FieldLT(FieldName, v))
+// ContentLT applies the LT predicate on the "content" field.
+func ContentLT(v string) predicate.Post {
+	return predicate.Post(sql.FieldLT(FieldContent, v))
 }
 
-// NameLTE applies the LTE predicate on the "name" field.
-func NameLTE(v string) predicate.Post {
-	return predicate.Post(sql.FieldLTE(FieldName, v))
+// ContentLTE applies the LTE predicate on the "content" field.
+func ContentLTE(v string) predicate.Post {
+	return predicate.Post(sql.FieldLTE(FieldContent, v))
 }
 
-// NameContains applies the Contains predicate on the "name" field.
-func NameContains(v string) predicate.Post {
-	return predicate.Post(sql.FieldContains(FieldName, v))
+// ContentContains applies the Contains predicate on the "content" field.
+func ContentContains(v string) predicate.Post {
+	return predicate.Post(sql.FieldContains(FieldContent, v))
 }
 
-// NameHasPrefix applies the HasPrefix predicate on the "name" field.
-func NameHasPrefix(v string) predicate.Post {
-	return predicate.Post(sql.FieldHasPrefix(FieldName, v))
+// ContentHasPrefix applies the HasPrefix predicate on the "content" field.
+func ContentHasPrefix(v string) predicate.Post {
+	return predicate.Post(sql.FieldHasPrefix(FieldContent, v))
 }
 
-// NameHasSuffix applies the HasSuffix predicate on the "name" field.
-func NameHasSuffix(v string) predicate.Post {
-	return predicate.Post(sql.FieldHasSuffix(FieldName, v))
+// ContentHasSuffix applies the HasSuffix predicate on the "content" field.
+func ContentHasSuffix(v string) predicate.Post {
+	return predicate.Post(sql.FieldHasSuffix(FieldContent, v))
 }
 
-// NameEqualFold applies the EqualFold predicate on the "name" field.
-func NameEqualFold(v string) predicate.Post {
-	return predicate.Post(sql.FieldEqualFold(FieldName, v))
+// ContentEqualFold applies the EqualFold predicate on the "content" field.
+func ContentEqualFold(v string) predicate.Post {
+	return predicate.Post(sql.FieldEqualFold(FieldContent, v))
 }
 
-// NameContainsFold applies the ContainsFold predicate on the "name" field.
-func NameContainsFold(v string) predicate.Post {
-	return predicate.Post(sql.FieldContainsFold(FieldName, v))
-}
-
-// ContextEQ applies the EQ predicate on the "context" field.
-func ContextEQ(v string) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldContext, v))
-}
-
-// ContextNEQ applies the NEQ predicate on the "context" field.
-func ContextNEQ(v string) predicate.Post {
-	return predicate.Post(sql.FieldNEQ(FieldContext, v))
-}
-
-// ContextIn applies the In predicate on the "context" field.
-func ContextIn(vs ...string) predicate.Post {
-	return predicate.Post(sql.FieldIn(FieldContext, vs...))
-}
-
-// ContextNotIn applies the NotIn predicate on the "context" field.
-func ContextNotIn(vs ...string) predicate.Post {
-	return predicate.Post(sql.FieldNotIn(FieldContext, vs...))
-}
-
-// ContextGT applies the GT predicate on the "context" field.
-func ContextGT(v string) predicate.Post {
-	return predicate.Post(sql.FieldGT(FieldContext, v))
-}
-
-// ContextGTE applies the GTE predicate on the "context" field.
-func ContextGTE(v string) predicate.Post {
-	return predicate.Post(sql.FieldGTE(FieldContext, v))
-}
-
-// ContextLT applies the LT predicate on the "context" field.
-func ContextLT(v string) predicate.Post {
-	return predicate.Post(sql.FieldLT(FieldContext, v))
-}
-
-// ContextLTE applies the LTE predicate on the "context" field.
-func ContextLTE(v string) predicate.Post {
-	return predicate.Post(sql.FieldLTE(FieldContext, v))
-}
-
-// ContextContains applies the Contains predicate on the "context" field.
-func ContextContains(v string) predicate.Post {
-	return predicate.Post(sql.FieldContains(FieldContext, v))
-}
-
-// ContextHasPrefix applies the HasPrefix predicate on the "context" field.
-func ContextHasPrefix(v string) predicate.Post {
-	return predicate.Post(sql.FieldHasPrefix(FieldContext, v))
-}
-
-// ContextHasSuffix applies the HasSuffix predicate on the "context" field.
-func ContextHasSuffix(v string) predicate.Post {
-	return predicate.Post(sql.FieldHasSuffix(FieldContext, v))
-}
-
-// ContextEqualFold applies the EqualFold predicate on the "context" field.
-func ContextEqualFold(v string) predicate.Post {
-	return predicate.Post(sql.FieldEqualFold(FieldContext, v))
-}
-
-// ContextContainsFold applies the ContainsFold predicate on the "context" field.
-func ContextContainsFold(v string) predicate.Post {
-	return predicate.Post(sql.FieldContainsFold(FieldContext, v))
-}
-
-// ViewCountEQ applies the EQ predicate on the "view_count" field.
-func ViewCountEQ(v int) predicate.Post {
-	return predicate.Post(sql.FieldEQ(FieldViewCount, v))
-}
-
-// ViewCountNEQ applies the NEQ predicate on the "view_count" field.
-func ViewCountNEQ(v int) predicate.Post {
-	return predicate.Post(sql.FieldNEQ(FieldViewCount, v))
-}
-
-// ViewCountIn applies the In predicate on the "view_count" field.
-func ViewCountIn(vs ...int) predicate.Post {
-	return predicate.Post(sql.FieldIn(FieldViewCount, vs...))
-}
-
-// ViewCountNotIn applies the NotIn predicate on the "view_count" field.
-func ViewCountNotIn(vs ...int) predicate.Post {
-	return predicate.Post(sql.FieldNotIn(FieldViewCount, vs...))
-}
-
-// ViewCountGT applies the GT predicate on the "view_count" field.
-func ViewCountGT(v int) predicate.Post {
-	return predicate.Post(sql.FieldGT(FieldViewCount, v))
-}
-
-// ViewCountGTE applies the GTE predicate on the "view_count" field.
-func ViewCountGTE(v int) predicate.Post {
-	return predicate.Post(sql.FieldGTE(FieldViewCount, v))
-}
-
-// ViewCountLT applies the LT predicate on the "view_count" field.
-func ViewCountLT(v int) predicate.Post {
-	return predicate.Post(sql.FieldLT(FieldViewCount, v))
-}
-
-// ViewCountLTE applies the LTE predicate on the "view_count" field.
-func ViewCountLTE(v int) predicate.Post {
-	return predicate.Post(sql.FieldLTE(FieldViewCount, v))
+// ContentContainsFold applies the ContainsFold predicate on the "content" field.
+func ContentContainsFold(v string) predicate.Post {
+	return predicate.Post(sql.FieldContainsFold(FieldContent, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -331,6 +216,52 @@ func UpdatedAtLTE(v time.Time) predicate.Post {
 	return predicate.Post(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
+// HasRootCommunity applies the HasEdge predicate on the "root_community" edge.
+func HasRootCommunity() predicate.Post {
+	return predicate.Post(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, RootCommunityTable, RootCommunityColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRootCommunityWith applies the HasEdge predicate on the "root_community" edge with a given conditions (other predicates).
+func HasRootCommunityWith(preds ...predicate.RootCommunity) predicate.Post {
+	return predicate.Post(func(s *sql.Selector) {
+		step := newRootCommunityStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasSubCommunity applies the HasEdge predicate on the "sub_community" edge.
+func HasSubCommunity() predicate.Post {
+	return predicate.Post(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, SubCommunityTable, SubCommunityColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSubCommunityWith applies the HasEdge predicate on the "sub_community" edge with a given conditions (other predicates).
+func HasSubCommunityWith(preds ...predicate.SubCommunity) predicate.Post {
+	return predicate.Post(func(s *sql.Selector) {
+		step := newSubCommunityStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAuthor applies the HasEdge predicate on the "author" edge.
 func HasAuthor() predicate.Post {
 	return predicate.Post(func(s *sql.Selector) {
@@ -354,21 +285,21 @@ func HasAuthorWith(preds ...predicate.User) predicate.Post {
 	})
 }
 
-// HasSubject applies the HasEdge predicate on the "subject" edge.
-func HasSubject() predicate.Post {
+// HasComments applies the HasEdge predicate on the "comments" edge.
+func HasComments() predicate.Post {
 	return predicate.Post(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, SubjectTable, SubjectColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, CommentsTable, CommentsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasSubjectWith applies the HasEdge predicate on the "subject" edge with a given conditions (other predicates).
-func HasSubjectWith(preds ...predicate.SubCommunity) predicate.Post {
+// HasCommentsWith applies the HasEdge predicate on the "comments" edge with a given conditions (other predicates).
+func HasCommentsWith(preds ...predicate.Comment) predicate.Post {
 	return predicate.Post(func(s *sql.Selector) {
-		step := newSubjectStep()
+		step := newCommentsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

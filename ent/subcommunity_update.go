@@ -12,10 +12,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
 )
 
 // SubCommunityUpdate is the builder for updating SubCommunity entities.
@@ -41,34 +41,6 @@ func (_u *SubCommunityUpdate) SetSubject(v string) *SubCommunityUpdate {
 func (_u *SubCommunityUpdate) SetNillableSubject(v *string) *SubCommunityUpdate {
 	if v != nil {
 		_u.SetSubject(*v)
-	}
-	return _u
-}
-
-// SetSubjectRealName sets the "subject_real_name" field.
-func (_u *SubCommunityUpdate) SetSubjectRealName(v string) *SubCommunityUpdate {
-	_u.mutation.SetSubjectRealName(v)
-	return _u
-}
-
-// SetNillableSubjectRealName sets the "subject_real_name" field if the given value is not nil.
-func (_u *SubCommunityUpdate) SetNillableSubjectRealName(v *string) *SubCommunityUpdate {
-	if v != nil {
-		_u.SetSubjectRealName(*v)
-	}
-	return _u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (_u *SubCommunityUpdate) SetCreatedAt(v time.Time) *SubCommunityUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *SubCommunityUpdate) SetNillableCreatedAt(v *time.Time) *SubCommunityUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
 	}
 	return _u
 }
@@ -180,11 +152,6 @@ func (_u *SubCommunityUpdate) check() error {
 			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "SubCommunity.subject": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.SubjectRealName(); ok {
-		if err := subcommunity.SubjectRealNameValidator(v); err != nil {
-			return &ValidationError{Name: "subject_real_name", err: fmt.Errorf(`ent: validator failed for field "SubCommunity.subject_real_name": %w`, err)}
-		}
-	}
 	if _u.mutation.RootCommunityCleared() && len(_u.mutation.RootCommunityIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SubCommunity.root_community"`)
 	}
@@ -205,12 +172,6 @@ func (_u *SubCommunityUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(subcommunity.FieldSubject, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.SubjectRealName(); ok {
-		_spec.SetField(subcommunity.FieldSubjectRealName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(subcommunity.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(subcommunity.FieldUpdatedAt, field.TypeTime, value)
@@ -319,34 +280,6 @@ func (_u *SubCommunityUpdateOne) SetSubject(v string) *SubCommunityUpdateOne {
 func (_u *SubCommunityUpdateOne) SetNillableSubject(v *string) *SubCommunityUpdateOne {
 	if v != nil {
 		_u.SetSubject(*v)
-	}
-	return _u
-}
-
-// SetSubjectRealName sets the "subject_real_name" field.
-func (_u *SubCommunityUpdateOne) SetSubjectRealName(v string) *SubCommunityUpdateOne {
-	_u.mutation.SetSubjectRealName(v)
-	return _u
-}
-
-// SetNillableSubjectRealName sets the "subject_real_name" field if the given value is not nil.
-func (_u *SubCommunityUpdateOne) SetNillableSubjectRealName(v *string) *SubCommunityUpdateOne {
-	if v != nil {
-		_u.SetSubjectRealName(*v)
-	}
-	return _u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (_u *SubCommunityUpdateOne) SetCreatedAt(v time.Time) *SubCommunityUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *SubCommunityUpdateOne) SetNillableCreatedAt(v *time.Time) *SubCommunityUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
 	}
 	return _u
 }
@@ -471,11 +404,6 @@ func (_u *SubCommunityUpdateOne) check() error {
 			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "SubCommunity.subject": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.SubjectRealName(); ok {
-		if err := subcommunity.SubjectRealNameValidator(v); err != nil {
-			return &ValidationError{Name: "subject_real_name", err: fmt.Errorf(`ent: validator failed for field "SubCommunity.subject_real_name": %w`, err)}
-		}
-	}
 	if _u.mutation.RootCommunityCleared() && len(_u.mutation.RootCommunityIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SubCommunity.root_community"`)
 	}
@@ -513,12 +441,6 @@ func (_u *SubCommunityUpdateOne) sqlSave(ctx context.Context) (_node *SubCommuni
 	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(subcommunity.FieldSubject, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.SubjectRealName(); ok {
-		_spec.SetField(subcommunity.FieldSubjectRealName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(subcommunity.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(subcommunity.FieldUpdatedAt, field.TypeTime, value)

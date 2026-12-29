@@ -2,16 +2,21 @@ package repository
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/event"
-	"github.com/janghanul090801/GitByeo/ent/user"
-	"github.com/janghanul090801/GitByeo/entity"
-	usecase "github.com/janghanul090801/GitByeo/usecase/event"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/event"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	usecase "github.com/GitByeo/GitByeoBackend/usecase/event"
 )
 
 // eventRepoEnt ent repo
 type eventRepoEnt struct {
 	client *ent.Client
+}
+
+func (r *eventRepoEnt) SetIsAnalysed(ctx context.Context, id *entity.ID) error {
+	_, err := r.client.Event.UpdateOneID(*id).SetIsAnalyzed(true).Save(ctx)
+	return err
 }
 
 func NewEventRepoEnt(client *ent.Client) usecase.Repository {
@@ -66,6 +71,7 @@ func (r *eventRepoEnt) GetPushEventListByUserID(ctx context.Context, userID *ent
 			event.HasActorWith(
 				user.IDEQ(*userID),
 			),
+			event.IsAnalyzed(false),
 		).WithActor().WithRepo().
 		All(ctx)
 
@@ -97,7 +103,7 @@ func (r *eventRepoEnt) List(ctx context.Context) ([]*entity.Event, error) {
 
 func (r *eventRepoEnt) ListUser(ctx context.Context, userID *entity.ID) ([]*entity.Event, error) {
 	entEvents, err := r.client.Event.Query().
-		Where(event.HasActorWith(user.IDEQ(*userID))).
+		Where(event.HasActorWith(user.IDEQ(*userID))).Order(ent.Desc(event.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
 		return nil, err
@@ -130,7 +136,7 @@ func (r *eventRepoEnt) Create(ctx context.Context, event_ *entity.Event, repoID 
 		SetRepoID(*repoID).
 		SetActorID(*actorID).
 		OnConflictColumns(
-			event_.EventID,
+			event.FieldEventID,
 		).DoNothing().
 		ID(ctx)
 

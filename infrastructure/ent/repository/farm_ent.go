@@ -3,10 +3,10 @@ package repository
 import (
 	"context"
 	"fmt"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/farm"
-	"github.com/janghanul090801/GitByeo/ent/user"
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/farm"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
+	"github.com/GitByeo/GitByeoBackend/entity"
 )
 
 func setBit(b *byte, pos uint, value bool) {

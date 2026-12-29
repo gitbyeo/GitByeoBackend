@@ -2,7 +2,7 @@ package event
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/entity"
 )
 
 // 삭제할수도

@@ -2,11 +2,11 @@ package repository
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/analysis"
-	"github.com/janghanul090801/GitByeo/ent/feedback"
-	"github.com/janghanul090801/GitByeo/ent/user"
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/analysis"
+	"github.com/GitByeo/GitByeoBackend/ent/feedback"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
+	"github.com/GitByeo/GitByeoBackend/entity"
 )
 
 type FeedbackRepo struct {
@@ -52,7 +52,7 @@ func (r *FeedbackRepo) GetListByAnalysisID(ctx context.Context, analysisID *enti
 		feedback.HasAnalysisWith(
 			analysis.IDEQ(*analysisID),
 		),
-	).All(ctx)
+	).WithParent().WithMention().WithAuthor().WithReplies().All(ctx)
 
 	if err != nil {
 		return nil, err

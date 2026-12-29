@@ -13,9 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
 )
 
 // SubCommunityCreate is the builder for creating a SubCommunity entity.
@@ -29,12 +29,6 @@ type SubCommunityCreate struct {
 // SetSubject sets the "subject" field.
 func (_c *SubCommunityCreate) SetSubject(v string) *SubCommunityCreate {
 	_c.mutation.SetSubject(v)
-	return _c
-}
-
-// SetSubjectRealName sets the "subject_real_name" field.
-func (_c *SubCommunityCreate) SetSubjectRealName(v string) *SubCommunityCreate {
-	_c.mutation.SetSubjectRealName(v)
 	return _c
 }
 
@@ -165,14 +159,6 @@ func (_c *SubCommunityCreate) check() error {
 			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "SubCommunity.subject": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.SubjectRealName(); !ok {
-		return &ValidationError{Name: "subject_real_name", err: errors.New(`ent: missing required field "SubCommunity.subject_real_name"`)}
-	}
-	if v, ok := _c.mutation.SubjectRealName(); ok {
-		if err := subcommunity.SubjectRealNameValidator(v); err != nil {
-			return &ValidationError{Name: "subject_real_name", err: fmt.Errorf(`ent: validator failed for field "SubCommunity.subject_real_name": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SubCommunity.created_at"`)}
 	}
@@ -222,10 +208,6 @@ func (_c *SubCommunityCreate) createSpec() (*SubCommunity, *sqlgraph.CreateSpec)
 		_spec.SetField(subcommunity.FieldSubject, field.TypeString, value)
 		_node.Subject = value
 	}
-	if value, ok := _c.mutation.SubjectRealName(); ok {
-		_spec.SetField(subcommunity.FieldSubjectRealName, field.TypeString, value)
-		_node.SubjectRealName = value
-	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(subcommunity.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -248,7 +230,7 @@ func (_c *SubCommunityCreate) createSpec() (*SubCommunity, *sqlgraph.CreateSpec)
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.root_community_sub_community = &nodes[0]
+		_node.root_community_sub_communities = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.PostsIDs(); len(nodes) > 0 {
@@ -331,30 +313,6 @@ func (u *SubCommunityUpsert) UpdateSubject() *SubCommunityUpsert {
 	return u
 }
 
-// SetSubjectRealName sets the "subject_real_name" field.
-func (u *SubCommunityUpsert) SetSubjectRealName(v string) *SubCommunityUpsert {
-	u.Set(subcommunity.FieldSubjectRealName, v)
-	return u
-}
-
-// UpdateSubjectRealName sets the "subject_real_name" field to the value that was provided on create.
-func (u *SubCommunityUpsert) UpdateSubjectRealName() *SubCommunityUpsert {
-	u.SetExcluded(subcommunity.FieldSubjectRealName)
-	return u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *SubCommunityUpsert) SetCreatedAt(v time.Time) *SubCommunityUpsert {
-	u.Set(subcommunity.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *SubCommunityUpsert) UpdateCreatedAt() *SubCommunityUpsert {
-	u.SetExcluded(subcommunity.FieldCreatedAt)
-	return u
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (u *SubCommunityUpsert) SetUpdatedAt(v time.Time) *SubCommunityUpsert {
 	u.Set(subcommunity.FieldUpdatedAt, v)
@@ -383,6 +341,9 @@ func (u *SubCommunityUpsertOne) UpdateNewValues() *SubCommunityUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(subcommunity.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(subcommunity.FieldCreatedAt)
 		}
 	}))
 	return u
@@ -426,34 +387,6 @@ func (u *SubCommunityUpsertOne) SetSubject(v string) *SubCommunityUpsertOne {
 func (u *SubCommunityUpsertOne) UpdateSubject() *SubCommunityUpsertOne {
 	return u.Update(func(s *SubCommunityUpsert) {
 		s.UpdateSubject()
-	})
-}
-
-// SetSubjectRealName sets the "subject_real_name" field.
-func (u *SubCommunityUpsertOne) SetSubjectRealName(v string) *SubCommunityUpsertOne {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.SetSubjectRealName(v)
-	})
-}
-
-// UpdateSubjectRealName sets the "subject_real_name" field to the value that was provided on create.
-func (u *SubCommunityUpsertOne) UpdateSubjectRealName() *SubCommunityUpsertOne {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.UpdateSubjectRealName()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *SubCommunityUpsertOne) SetCreatedAt(v time.Time) *SubCommunityUpsertOne {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *SubCommunityUpsertOne) UpdateCreatedAt() *SubCommunityUpsertOne {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 
@@ -654,6 +587,9 @@ func (u *SubCommunityUpsertBulk) UpdateNewValues() *SubCommunityUpsertBulk {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(subcommunity.FieldID)
 			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(subcommunity.FieldCreatedAt)
+			}
 		}
 	}))
 	return u
@@ -697,34 +633,6 @@ func (u *SubCommunityUpsertBulk) SetSubject(v string) *SubCommunityUpsertBulk {
 func (u *SubCommunityUpsertBulk) UpdateSubject() *SubCommunityUpsertBulk {
 	return u.Update(func(s *SubCommunityUpsert) {
 		s.UpdateSubject()
-	})
-}
-
-// SetSubjectRealName sets the "subject_real_name" field.
-func (u *SubCommunityUpsertBulk) SetSubjectRealName(v string) *SubCommunityUpsertBulk {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.SetSubjectRealName(v)
-	})
-}
-
-// UpdateSubjectRealName sets the "subject_real_name" field to the value that was provided on create.
-func (u *SubCommunityUpsertBulk) UpdateSubjectRealName() *SubCommunityUpsertBulk {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.UpdateSubjectRealName()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *SubCommunityUpsertBulk) SetCreatedAt(v time.Time) *SubCommunityUpsertBulk {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *SubCommunityUpsertBulk) UpdateCreatedAt() *SubCommunityUpsertBulk {
-	return u.Update(func(s *SubCommunityUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

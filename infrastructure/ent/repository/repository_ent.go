@@ -3,12 +3,13 @@ package repository
 import (
 	"context"
 	"fmt"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/event"
-	"github.com/janghanul090801/GitByeo/ent/repository"
-	"github.com/janghanul090801/GitByeo/ent/user"
-	"github.com/janghanul090801/GitByeo/entity"
-	usecase "github.com/janghanul090801/GitByeo/usecase/repository"
+
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/event"
+	"github.com/GitByeo/GitByeoBackend/ent/repository"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	usecase "github.com/GitByeo/GitByeoBackend/usecase/repository"
 )
 
 type RepoRepositoryEnt struct {

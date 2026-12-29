@@ -1,8 +1,8 @@
 package presenter
 
 import (
+	"github.com/GitByeo/GitByeoBackend/entity"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/entity"
 )
 
 type Repository struct {

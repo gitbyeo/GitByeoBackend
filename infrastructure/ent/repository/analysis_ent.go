@@ -2,11 +2,11 @@ package repository
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/analysis"
-	"github.com/janghanul090801/GitByeo/ent/event"
-	"github.com/janghanul090801/GitByeo/ent/user"
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/analysis"
+	"github.com/GitByeo/GitByeoBackend/ent/event"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
+	"github.com/GitByeo/GitByeoBackend/entity"
 	"time"
 )
 
@@ -24,7 +24,7 @@ func (r *AnalysisRepo) GetListByUserIDAndDay(ctx context.Context, userID *entity
 		),
 		analysis.CreatedAtGTE(date),
 		analysis.CreatedAtLT(next),
-	).All(ctx)
+	).Order(ent.Desc(analysis.FieldGithubCreatedAt)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (r *AnalysisRepo) GetListByUserID(ctx context.Context, userID *entity.ID) (
 			analysis.HasUserWith(
 				user.IDEQ(*userID),
 			),
-		).
+		).Order(ent.Desc(analysis.FieldGithubCreatedAt)).
 		All(ctx)
 
 	if err != nil {
@@ -71,7 +71,7 @@ func (r *AnalysisRepo) GetListByUserIDAndIsPublic(ctx context.Context, userID *e
 				user.IDEQ(*userID),
 			),
 			analysis.IsPublicEQ(true),
-		).
+		).Order(ent.Desc(analysis.FieldGithubCreatedAt)).
 		All(ctx)
 
 	if err != nil {
@@ -93,7 +93,7 @@ func (r *AnalysisRepo) GetListByUserIDAndIsNotEnd(ctx context.Context, userID *e
 				user.IDEQ(*userID),
 			),
 			analysis.IsEnd(false),
-		).WithUser().
+		).Order(ent.Desc(analysis.FieldGithubCreatedAt)).WithUser().
 		All(ctx)
 
 	if err != nil {
@@ -110,7 +110,9 @@ func (r *AnalysisRepo) GetListByUserIDAndIsNotEnd(ctx context.Context, userID *e
 }
 
 func (r *AnalysisRepo) Get(ctx context.Context, ID *entity.ID) (*entity.Analysis, error) {
-	a, err := r.client.Analysis.Get(ctx, *ID)
+	a, err := r.client.Analysis.Query().Where(
+		analysis.IDEQ(*ID),
+	).WithUser().Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +121,7 @@ func (r *AnalysisRepo) Get(ctx context.Context, ID *entity.ID) (*entity.Analysis
 }
 
 func (r *AnalysisRepo) List(ctx context.Context) ([]*entity.Analysis, error) {
-	entAnals, err := r.client.Analysis.Query().All(ctx)
+	entAnals, err := r.client.Analysis.Query().Order(ent.Desc(analysis.FieldGithubCreatedAt)).All(ctx)
 	if err != nil {
 		return nil, err
 	}

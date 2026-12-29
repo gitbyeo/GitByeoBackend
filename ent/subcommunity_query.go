@@ -13,10 +13,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
 )
 
 // SubCommunityQuery is the builder for querying SubCommunity entities.
@@ -459,10 +459,10 @@ func (_q *SubCommunityQuery) loadRootCommunity(ctx context.Context, query *RootC
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*SubCommunity)
 	for i := range nodes {
-		if nodes[i].root_community_sub_community == nil {
+		if nodes[i].root_community_sub_communities == nil {
 			continue
 		}
-		fk := *nodes[i].root_community_sub_community
+		fk := *nodes[i].root_community_sub_communities
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -479,7 +479,7 @@ func (_q *SubCommunityQuery) loadRootCommunity(ctx context.Context, query *RootC
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "root_community_sub_community" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "root_community_sub_communities" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

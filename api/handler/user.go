@@ -2,28 +2,55 @@ package handler
 
 import (
 	"errors"
+	"github.com/GitByeo/GitByeoBackend/api/middleware"
+	"github.com/GitByeo/GitByeoBackend/api/presenter"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/infra_util"
+	"github.com/GitByeo/GitByeoBackend/usecase/analysis"
+	"github.com/GitByeo/GitByeoBackend/usecase/event"
+	"github.com/GitByeo/GitByeoBackend/usecase/farm"
+	"github.com/GitByeo/GitByeoBackend/usecase/github"
+	"github.com/GitByeo/GitByeoBackend/usecase/user"
 	"github.com/gofiber/fiber/v2"
-	"github.com/janghanul090801/GitByeo/api/middleware"
-	"github.com/janghanul090801/GitByeo/api/presenter"
-	"github.com/janghanul090801/GitByeo/entity"
-	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
-	"github.com/janghanul090801/GitByeo/usecase/analysis"
-	"github.com/janghanul090801/GitByeo/usecase/event"
-	"github.com/janghanul090801/GitByeo/usecase/farm"
-	"github.com/janghanul090801/GitByeo/usecase/github"
-	"github.com/janghanul090801/GitByeo/usecase/user"
-	"log"
 	"time"
 )
 
 func NewUserHandler(app fiber.Router, service user.UseCase, githubService github.UseCase, eventService event.UseCase, farmService farm.UseCase, analysisService analysis.UseCase) {
 	private := app.Group("/private").Use(middleware.JwtMiddleware)
+	private.Get("/me", getMe(service))
 	private.Delete("/:id", deleteUser(service))
 
 	app.Get("/", listUser(service))
 	app.Get("/commit", commitLoad(service, githubService, farmService, analysisService))
 	app.Get("/events", getEvents(eventService))
 	app.Get("/:id", getUser(service))
+}
+
+// @Summary 사용자 정보 조회
+// @Description 특정 사용자의 정보를 조회합니다.
+// @Tags User
+// @Security BearerAuth
+// @Success 200 {object} presenter.SuccessResponse "Success"
+// @Failure 403 {object} presenter.ErrorResponse "Error"
+// @Failure 500 {object} presenter.ErrorResponse "Error"
+// @Router /users/private/me [get]
+func getMe(service user.UseCase) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		ctx := c.Context()
+
+		userID := c.Locals("id").(entity.ID)
+		u, err := service.Get(ctx, &userID)
+		if err != nil {
+			return infra_util.NewError(c, fiber.StatusInternalServerError, err)
+		}
+
+		userResponse := presenter.ToUserResponse(u)
+		return c.Status(fiber.StatusOK).JSON(&fiber.Map{
+			"status": "success",
+			"data":   userResponse,
+			"error":  nil,
+		})
+	}
 }
 
 // @Summary 사용자 목록 조회
@@ -84,7 +111,7 @@ func getUser(service user.UseCase) fiber.Handler {
 // @Summary 사용자 정보 삭제
 // @Description 특정 사용자의 정보를 삭제합니다.
 // @Tags User
-// @Security ApiKeyAuth
+// @Security BearerAuth
 // @Param id path string true "사용자 ID"
 // @Success 200 {object} presenter.SuccessResponse "Success"
 // @Failure 403 {object} presenter.ErrorResponse "Error"
@@ -130,20 +157,15 @@ func commitLoad(service user.UseCase, githubService github.UseCase, farmService 
 
 		users, _ := service.List(ctx)
 		for _, u := range users {
-			err := githubService.LoadFromGithub(ctx, u)
-			if err != nil {
-				log.Printf("Failed to load events: %v", err)
-			}
 
-			err = githubService.SaveCommitDetail(ctx, &u.ID)
+			err := githubService.SaveCommitDetail(ctx, &u.ID)
 			if err != nil {
-				log.Printf("Failed to save commit: %v", err)
+				return errors.New("Failed to save commit detail: " + err.Error())
 			}
 
 			f, err := farmService.GetByUserIDAndYearAndMonth(ctx, &u.ID, now.Year(), int8(now.Month()))
 			if err != nil {
-				log.Printf("Failed to get farm: %v", err)
-				continue
+				return errors.New("Failed to get farm: " + err.Error())
 			}
 			score, err = analysisService.GetScore(ctx, &u.ID, now)
 			_, err = farmService.UpdateDay(ctx, &f.ID, uint8(now.Day())-1, score)

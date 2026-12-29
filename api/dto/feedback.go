@@ -1,6 +1,6 @@
 package dto
 
-import "github.com/janghanul090801/GitByeo/entity"
+import "github.com/GitByeo/GitByeoBackend/entity"
 
 type CreateFeedbackRequest struct {
 	Content string     `json:"content"`

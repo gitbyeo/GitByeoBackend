@@ -12,11 +12,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
-	"github.com/janghanul090801/GitByeo/ent/user"
+	"github.com/GitByeo/GitByeoBackend/ent/answer"
+	"github.com/GitByeo/GitByeoBackend/ent/comment"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
 )
 
 // PostUpdate is the builder for updating Post entities.
@@ -32,65 +34,16 @@ func (_u *PostUpdate) Where(ps ...predicate.Post) *PostUpdate {
 	return _u
 }
 
-// SetName sets the "name" field.
-func (_u *PostUpdate) SetName(v string) *PostUpdate {
-	_u.mutation.SetName(v)
+// SetContent sets the "content" field.
+func (_u *PostUpdate) SetContent(v string) *PostUpdate {
+	_u.mutation.SetContent(v)
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *PostUpdate) SetNillableName(v *string) *PostUpdate {
+// SetNillableContent sets the "content" field if the given value is not nil.
+func (_u *PostUpdate) SetNillableContent(v *string) *PostUpdate {
 	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
-// SetContext sets the "context" field.
-func (_u *PostUpdate) SetContext(v string) *PostUpdate {
-	_u.mutation.SetContext(v)
-	return _u
-}
-
-// SetNillableContext sets the "context" field if the given value is not nil.
-func (_u *PostUpdate) SetNillableContext(v *string) *PostUpdate {
-	if v != nil {
-		_u.SetContext(*v)
-	}
-	return _u
-}
-
-// SetViewCount sets the "view_count" field.
-func (_u *PostUpdate) SetViewCount(v int) *PostUpdate {
-	_u.mutation.ResetViewCount()
-	_u.mutation.SetViewCount(v)
-	return _u
-}
-
-// SetNillableViewCount sets the "view_count" field if the given value is not nil.
-func (_u *PostUpdate) SetNillableViewCount(v *int) *PostUpdate {
-	if v != nil {
-		_u.SetViewCount(*v)
-	}
-	return _u
-}
-
-// AddViewCount adds value to the "view_count" field.
-func (_u *PostUpdate) AddViewCount(v int) *PostUpdate {
-	_u.mutation.AddViewCount(v)
-	return _u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (_u *PostUpdate) SetCreatedAt(v time.Time) *PostUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *PostUpdate) SetNillableCreatedAt(v *time.Time) *PostUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
+		_u.SetContent(*v)
 	}
 	return _u
 }
@@ -99,6 +52,44 @@ func (_u *PostUpdate) SetNillableCreatedAt(v *time.Time) *PostUpdate {
 func (_u *PostUpdate) SetUpdatedAt(v time.Time) *PostUpdate {
 	_u.mutation.SetUpdatedAt(v)
 	return _u
+}
+
+// SetRootCommunityID sets the "root_community" edge to the RootCommunity entity by ID.
+func (_u *PostUpdate) SetRootCommunityID(id uuid.UUID) *PostUpdate {
+	_u.mutation.SetRootCommunityID(id)
+	return _u
+}
+
+// SetNillableRootCommunityID sets the "root_community" edge to the RootCommunity entity by ID if the given value is not nil.
+func (_u *PostUpdate) SetNillableRootCommunityID(id *uuid.UUID) *PostUpdate {
+	if id != nil {
+		_u = _u.SetRootCommunityID(*id)
+	}
+	return _u
+}
+
+// SetRootCommunity sets the "root_community" edge to the RootCommunity entity.
+func (_u *PostUpdate) SetRootCommunity(v *RootCommunity) *PostUpdate {
+	return _u.SetRootCommunityID(v.ID)
+}
+
+// SetSubCommunityID sets the "sub_community" edge to the SubCommunity entity by ID.
+func (_u *PostUpdate) SetSubCommunityID(id uuid.UUID) *PostUpdate {
+	_u.mutation.SetSubCommunityID(id)
+	return _u
+}
+
+// SetNillableSubCommunityID sets the "sub_community" edge to the SubCommunity entity by ID if the given value is not nil.
+func (_u *PostUpdate) SetNillableSubCommunityID(id *uuid.UUID) *PostUpdate {
+	if id != nil {
+		_u = _u.SetSubCommunityID(*id)
+	}
+	return _u
+}
+
+// SetSubCommunity sets the "sub_community" edge to the SubCommunity entity.
+func (_u *PostUpdate) SetSubCommunity(v *SubCommunity) *PostUpdate {
+	return _u.SetSubCommunityID(v.ID)
 }
 
 // SetAuthorID sets the "author" edge to the User entity by ID.
@@ -112,15 +103,19 @@ func (_u *PostUpdate) SetAuthor(v *User) *PostUpdate {
 	return _u.SetAuthorID(v.ID)
 }
 
-// SetSubjectID sets the "subject" edge to the SubCommunity entity by ID.
-func (_u *PostUpdate) SetSubjectID(id uuid.UUID) *PostUpdate {
-	_u.mutation.SetSubjectID(id)
+// AddCommentIDs adds the "comments" edge to the Comment entity by IDs.
+func (_u *PostUpdate) AddCommentIDs(ids ...uuid.UUID) *PostUpdate {
+	_u.mutation.AddCommentIDs(ids...)
 	return _u
 }
 
-// SetSubject sets the "subject" edge to the SubCommunity entity.
-func (_u *PostUpdate) SetSubject(v *SubCommunity) *PostUpdate {
-	return _u.SetSubjectID(v.ID)
+// AddComments adds the "comments" edges to the Comment entity.
+func (_u *PostUpdate) AddComments(v ...*Comment) *PostUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCommentIDs(ids...)
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
@@ -143,16 +138,43 @@ func (_u *PostUpdate) Mutation() *PostMutation {
 	return _u.mutation
 }
 
+// ClearRootCommunity clears the "root_community" edge to the RootCommunity entity.
+func (_u *PostUpdate) ClearRootCommunity() *PostUpdate {
+	_u.mutation.ClearRootCommunity()
+	return _u
+}
+
+// ClearSubCommunity clears the "sub_community" edge to the SubCommunity entity.
+func (_u *PostUpdate) ClearSubCommunity() *PostUpdate {
+	_u.mutation.ClearSubCommunity()
+	return _u
+}
+
 // ClearAuthor clears the "author" edge to the User entity.
 func (_u *PostUpdate) ClearAuthor() *PostUpdate {
 	_u.mutation.ClearAuthor()
 	return _u
 }
 
-// ClearSubject clears the "subject" edge to the SubCommunity entity.
-func (_u *PostUpdate) ClearSubject() *PostUpdate {
-	_u.mutation.ClearSubject()
+// ClearComments clears all "comments" edges to the Comment entity.
+func (_u *PostUpdate) ClearComments() *PostUpdate {
+	_u.mutation.ClearComments()
 	return _u
+}
+
+// RemoveCommentIDs removes the "comments" edge to Comment entities by IDs.
+func (_u *PostUpdate) RemoveCommentIDs(ids ...uuid.UUID) *PostUpdate {
+	_u.mutation.RemoveCommentIDs(ids...)
+	return _u
+}
+
+// RemoveComments removes "comments" edges to Comment entities.
+func (_u *PostUpdate) RemoveComments(v ...*Comment) *PostUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCommentIDs(ids...)
 }
 
 // ClearAnswers clears all "answers" edges to the Answer entity.
@@ -214,26 +236,13 @@ func (_u *PostUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PostUpdate) check() error {
-	if v, ok := _u.mutation.Name(); ok {
-		if err := post.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Post.name": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Context(); ok {
-		if err := post.ContextValidator(v); err != nil {
-			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Post.context": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ViewCount(); ok {
-		if err := post.ViewCountValidator(v); err != nil {
-			return &ValidationError{Name: "view_count", err: fmt.Errorf(`ent: validator failed for field "Post.view_count": %w`, err)}
+	if v, ok := _u.mutation.Content(); ok {
+		if err := post.ContentValidator(v); err != nil {
+			return &ValidationError{Name: "content", err: fmt.Errorf(`ent: validator failed for field "Post.content": %w`, err)}
 		}
 	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Post.author"`)
-	}
-	if _u.mutation.SubjectCleared() && len(_u.mutation.SubjectIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Post.subject"`)
 	}
 	return nil
 }
@@ -250,23 +259,69 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(post.FieldName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Context(); ok {
-		_spec.SetField(post.FieldContext, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.ViewCount(); ok {
-		_spec.SetField(post.FieldViewCount, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedViewCount(); ok {
-		_spec.AddField(post.FieldViewCount, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(post.FieldCreatedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.Content(); ok {
+		_spec.SetField(post.FieldContent, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(post.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.RootCommunityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.RootCommunityTable,
+			Columns: []string{post.RootCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RootCommunityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.RootCommunityTable,
+			Columns: []string{post.RootCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SubCommunityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.SubCommunityTable,
+			Columns: []string{post.SubCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SubCommunityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.SubCommunityTable,
+			Columns: []string{post.SubCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AuthorCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -297,28 +352,44 @@ func (_u *PostUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SubjectCleared() {
+	if _u.mutation.CommentsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   post.SubjectTable,
-			Columns: []string{post.SubjectColumn},
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.SubjectIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.RemovedCommentsIDs(); len(nodes) > 0 && !_u.mutation.CommentsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   post.SubjectTable,
-			Columns: []string{post.SubjectColumn},
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CommentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -391,65 +462,16 @@ type PostUpdateOne struct {
 	mutation *PostMutation
 }
 
-// SetName sets the "name" field.
-func (_u *PostUpdateOne) SetName(v string) *PostUpdateOne {
-	_u.mutation.SetName(v)
+// SetContent sets the "content" field.
+func (_u *PostUpdateOne) SetContent(v string) *PostUpdateOne {
+	_u.mutation.SetContent(v)
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *PostUpdateOne) SetNillableName(v *string) *PostUpdateOne {
+// SetNillableContent sets the "content" field if the given value is not nil.
+func (_u *PostUpdateOne) SetNillableContent(v *string) *PostUpdateOne {
 	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
-// SetContext sets the "context" field.
-func (_u *PostUpdateOne) SetContext(v string) *PostUpdateOne {
-	_u.mutation.SetContext(v)
-	return _u
-}
-
-// SetNillableContext sets the "context" field if the given value is not nil.
-func (_u *PostUpdateOne) SetNillableContext(v *string) *PostUpdateOne {
-	if v != nil {
-		_u.SetContext(*v)
-	}
-	return _u
-}
-
-// SetViewCount sets the "view_count" field.
-func (_u *PostUpdateOne) SetViewCount(v int) *PostUpdateOne {
-	_u.mutation.ResetViewCount()
-	_u.mutation.SetViewCount(v)
-	return _u
-}
-
-// SetNillableViewCount sets the "view_count" field if the given value is not nil.
-func (_u *PostUpdateOne) SetNillableViewCount(v *int) *PostUpdateOne {
-	if v != nil {
-		_u.SetViewCount(*v)
-	}
-	return _u
-}
-
-// AddViewCount adds value to the "view_count" field.
-func (_u *PostUpdateOne) AddViewCount(v int) *PostUpdateOne {
-	_u.mutation.AddViewCount(v)
-	return _u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (_u *PostUpdateOne) SetCreatedAt(v time.Time) *PostUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *PostUpdateOne) SetNillableCreatedAt(v *time.Time) *PostUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
+		_u.SetContent(*v)
 	}
 	return _u
 }
@@ -458,6 +480,44 @@ func (_u *PostUpdateOne) SetNillableCreatedAt(v *time.Time) *PostUpdateOne {
 func (_u *PostUpdateOne) SetUpdatedAt(v time.Time) *PostUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
 	return _u
+}
+
+// SetRootCommunityID sets the "root_community" edge to the RootCommunity entity by ID.
+func (_u *PostUpdateOne) SetRootCommunityID(id uuid.UUID) *PostUpdateOne {
+	_u.mutation.SetRootCommunityID(id)
+	return _u
+}
+
+// SetNillableRootCommunityID sets the "root_community" edge to the RootCommunity entity by ID if the given value is not nil.
+func (_u *PostUpdateOne) SetNillableRootCommunityID(id *uuid.UUID) *PostUpdateOne {
+	if id != nil {
+		_u = _u.SetRootCommunityID(*id)
+	}
+	return _u
+}
+
+// SetRootCommunity sets the "root_community" edge to the RootCommunity entity.
+func (_u *PostUpdateOne) SetRootCommunity(v *RootCommunity) *PostUpdateOne {
+	return _u.SetRootCommunityID(v.ID)
+}
+
+// SetSubCommunityID sets the "sub_community" edge to the SubCommunity entity by ID.
+func (_u *PostUpdateOne) SetSubCommunityID(id uuid.UUID) *PostUpdateOne {
+	_u.mutation.SetSubCommunityID(id)
+	return _u
+}
+
+// SetNillableSubCommunityID sets the "sub_community" edge to the SubCommunity entity by ID if the given value is not nil.
+func (_u *PostUpdateOne) SetNillableSubCommunityID(id *uuid.UUID) *PostUpdateOne {
+	if id != nil {
+		_u = _u.SetSubCommunityID(*id)
+	}
+	return _u
+}
+
+// SetSubCommunity sets the "sub_community" edge to the SubCommunity entity.
+func (_u *PostUpdateOne) SetSubCommunity(v *SubCommunity) *PostUpdateOne {
+	return _u.SetSubCommunityID(v.ID)
 }
 
 // SetAuthorID sets the "author" edge to the User entity by ID.
@@ -471,15 +531,19 @@ func (_u *PostUpdateOne) SetAuthor(v *User) *PostUpdateOne {
 	return _u.SetAuthorID(v.ID)
 }
 
-// SetSubjectID sets the "subject" edge to the SubCommunity entity by ID.
-func (_u *PostUpdateOne) SetSubjectID(id uuid.UUID) *PostUpdateOne {
-	_u.mutation.SetSubjectID(id)
+// AddCommentIDs adds the "comments" edge to the Comment entity by IDs.
+func (_u *PostUpdateOne) AddCommentIDs(ids ...uuid.UUID) *PostUpdateOne {
+	_u.mutation.AddCommentIDs(ids...)
 	return _u
 }
 
-// SetSubject sets the "subject" edge to the SubCommunity entity.
-func (_u *PostUpdateOne) SetSubject(v *SubCommunity) *PostUpdateOne {
-	return _u.SetSubjectID(v.ID)
+// AddComments adds the "comments" edges to the Comment entity.
+func (_u *PostUpdateOne) AddComments(v ...*Comment) *PostUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCommentIDs(ids...)
 }
 
 // AddAnswerIDs adds the "answers" edge to the Answer entity by IDs.
@@ -502,16 +566,43 @@ func (_u *PostUpdateOne) Mutation() *PostMutation {
 	return _u.mutation
 }
 
+// ClearRootCommunity clears the "root_community" edge to the RootCommunity entity.
+func (_u *PostUpdateOne) ClearRootCommunity() *PostUpdateOne {
+	_u.mutation.ClearRootCommunity()
+	return _u
+}
+
+// ClearSubCommunity clears the "sub_community" edge to the SubCommunity entity.
+func (_u *PostUpdateOne) ClearSubCommunity() *PostUpdateOne {
+	_u.mutation.ClearSubCommunity()
+	return _u
+}
+
 // ClearAuthor clears the "author" edge to the User entity.
 func (_u *PostUpdateOne) ClearAuthor() *PostUpdateOne {
 	_u.mutation.ClearAuthor()
 	return _u
 }
 
-// ClearSubject clears the "subject" edge to the SubCommunity entity.
-func (_u *PostUpdateOne) ClearSubject() *PostUpdateOne {
-	_u.mutation.ClearSubject()
+// ClearComments clears all "comments" edges to the Comment entity.
+func (_u *PostUpdateOne) ClearComments() *PostUpdateOne {
+	_u.mutation.ClearComments()
 	return _u
+}
+
+// RemoveCommentIDs removes the "comments" edge to Comment entities by IDs.
+func (_u *PostUpdateOne) RemoveCommentIDs(ids ...uuid.UUID) *PostUpdateOne {
+	_u.mutation.RemoveCommentIDs(ids...)
+	return _u
+}
+
+// RemoveComments removes "comments" edges to Comment entities.
+func (_u *PostUpdateOne) RemoveComments(v ...*Comment) *PostUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCommentIDs(ids...)
 }
 
 // ClearAnswers clears all "answers" edges to the Answer entity.
@@ -586,26 +677,13 @@ func (_u *PostUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PostUpdateOne) check() error {
-	if v, ok := _u.mutation.Name(); ok {
-		if err := post.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Post.name": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Context(); ok {
-		if err := post.ContextValidator(v); err != nil {
-			return &ValidationError{Name: "context", err: fmt.Errorf(`ent: validator failed for field "Post.context": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ViewCount(); ok {
-		if err := post.ViewCountValidator(v); err != nil {
-			return &ValidationError{Name: "view_count", err: fmt.Errorf(`ent: validator failed for field "Post.view_count": %w`, err)}
+	if v, ok := _u.mutation.Content(); ok {
+		if err := post.ContentValidator(v); err != nil {
+			return &ValidationError{Name: "content", err: fmt.Errorf(`ent: validator failed for field "Post.content": %w`, err)}
 		}
 	}
 	if _u.mutation.AuthorCleared() && len(_u.mutation.AuthorIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Post.author"`)
-	}
-	if _u.mutation.SubjectCleared() && len(_u.mutation.SubjectIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Post.subject"`)
 	}
 	return nil
 }
@@ -639,23 +717,69 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(post.FieldName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Context(); ok {
-		_spec.SetField(post.FieldContext, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.ViewCount(); ok {
-		_spec.SetField(post.FieldViewCount, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedViewCount(); ok {
-		_spec.AddField(post.FieldViewCount, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(post.FieldCreatedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.Content(); ok {
+		_spec.SetField(post.FieldContent, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(post.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.RootCommunityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.RootCommunityTable,
+			Columns: []string{post.RootCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RootCommunityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.RootCommunityTable,
+			Columns: []string{post.RootCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rootcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SubCommunityCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.SubCommunityTable,
+			Columns: []string{post.SubCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SubCommunityIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   post.SubCommunityTable,
+			Columns: []string{post.SubCommunityColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.AuthorCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -686,28 +810,44 @@ func (_u *PostUpdateOne) sqlSave(ctx context.Context) (_node *Post, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SubjectCleared() {
+	if _u.mutation.CommentsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   post.SubjectTable,
-			Columns: []string{post.SubjectColumn},
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.SubjectIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.RemovedCommentsIDs(); len(nodes) > 0 && !_u.mutation.CommentsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   post.SubjectTable,
-			Columns: []string{post.SubjectColumn},
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(subcommunity.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CommentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   post.CommentsTable,
+			Columns: []string{post.CommentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(comment.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

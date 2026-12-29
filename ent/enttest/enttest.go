@@ -5,12 +5,12 @@ package enttest
 import (
 	"context"
 
-	"github.com/janghanul090801/GitByeo/ent"
+	"github.com/GitByeo/GitByeoBackend/ent"
 	// required by schema hooks.
-	_ "github.com/janghanul090801/GitByeo/ent/runtime"
+	_ "github.com/GitByeo/GitByeoBackend/ent/runtime"
 
 	"entgo.io/ent/dialect/sql/schema"
-	"github.com/janghanul090801/GitByeo/ent/migrate"
+	"github.com/GitByeo/GitByeoBackend/ent/migrate"
 )
 
 type (

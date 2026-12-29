@@ -76,8 +76,6 @@ var (
 	AdditionValidator func(int) error
 	// DeletionValidator is a validator for the "deletion" field. It is called by the builders before save.
 	DeletionValidator func(int) error
-	// PatchValidator is a validator for the "patch" field. It is called by the builders before save.
-	PatchValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )

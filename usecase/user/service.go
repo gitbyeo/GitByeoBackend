@@ -2,11 +2,11 @@ package user
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/usecase/farm"
-	"github.com/janghanul090801/GitByeo/usecase/github"
+	"github.com/GitByeo/GitByeoBackend/usecase/farm"
+	"github.com/GitByeo/GitByeoBackend/usecase/github"
 	"time"
 
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/entity"
 )
 
 // Service interface
@@ -17,10 +17,11 @@ type Service struct {
 }
 
 // NewService create a new use case
-func NewService(r Repository, farmService farm.UseCase) UseCase {
+func NewService(r Repository, farmService farm.UseCase, githubService github.UseCase) UseCase {
 	return &Service{
-		repo:        r,
-		farmService: farmService,
+		repo:          r,
+		farmService:   farmService,
+		githubService: githubService,
 	}
 }
 

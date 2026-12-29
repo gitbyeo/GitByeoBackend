@@ -7,6 +7,17 @@ services:
   #     - 3030:3030
   #   volumes:
   #     - ./:/project-package/
+#  api:
+#    container_name: gitbyeo-api
+#    image: GitByeo/GitByeoBackend-api:latest
+#    ports:
+#      - "8000:8000"
+#    restart: always
+#    env_file:
+#      - ./.env
+#    depends_on:
+#      - postgres
+
   postgres:
     image: postgres:17
     container_name: postgres-gitbyeo
@@ -19,3 +30,4 @@ services:
       POSTGRES_DB: gitbyeo
     volumes:
       - ./tmp/db-data:/var/lib/postgresql/gitbyeodata
+

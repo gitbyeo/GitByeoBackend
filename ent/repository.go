@@ -9,7 +9,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/repository"
+	"github.com/GitByeo/GitByeoBackend/ent/repository"
 )
 
 // Repository is the model entity for the Repository schema.

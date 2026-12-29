@@ -16,6 +16,8 @@ type Tx struct {
 	Analysis *AnalysisClient
 	// Answer is the client for interacting with the Answer builders.
 	Answer *AnswerClient
+	// Comment is the client for interacting with the Comment builders.
+	Comment *CommentClient
 	// CommitFile is the client for interacting with the CommitFile builders.
 	CommitFile *CommitFileClient
 	// Event is the client for interacting with the Event builders.
@@ -167,6 +169,7 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Analysis = NewAnalysisClient(tx.config)
 	tx.Answer = NewAnswerClient(tx.config)
+	tx.Comment = NewCommentClient(tx.config)
 	tx.CommitFile = NewCommitFileClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.Farm = NewFarmClient(tx.config)

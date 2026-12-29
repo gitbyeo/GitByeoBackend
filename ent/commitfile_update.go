@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/analysis"
-	"github.com/janghanul090801/GitByeo/ent/commitfile"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/analysis"
+	"github.com/GitByeo/GitByeoBackend/ent/commitfile"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // CommitFileUpdate is the builder for updating CommitFile entities.
@@ -182,11 +182,6 @@ func (_u *CommitFileUpdate) check() error {
 	if v, ok := _u.mutation.Deletion(); ok {
 		if err := commitfile.DeletionValidator(v); err != nil {
 			return &ValidationError{Name: "deletion", err: fmt.Errorf(`ent: validator failed for field "CommitFile.deletion": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Patch(); ok {
-		if err := commitfile.PatchValidator(v); err != nil {
-			return &ValidationError{Name: "patch", err: fmt.Errorf(`ent: validator failed for field "CommitFile.patch": %w`, err)}
 		}
 	}
 	if _u.mutation.AnalysisCleared() && len(_u.mutation.AnalysisIDs()) > 0 {
@@ -443,11 +438,6 @@ func (_u *CommitFileUpdateOne) check() error {
 	if v, ok := _u.mutation.Deletion(); ok {
 		if err := commitfile.DeletionValidator(v); err != nil {
 			return &ValidationError{Name: "deletion", err: fmt.Errorf(`ent: validator failed for field "CommitFile.deletion": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Patch(); ok {
-		if err := commitfile.PatchValidator(v); err != nil {
-			return &ValidationError{Name: "patch", err: fmt.Errorf(`ent: validator failed for field "CommitFile.patch": %w`, err)}
 		}
 	}
 	if _u.mutation.AnalysisCleared() && len(_u.mutation.AnalysisIDs()) > 0 {

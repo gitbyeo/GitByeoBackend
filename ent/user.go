@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/user"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
 )
 
 // User is the model entity for the User schema.
@@ -66,9 +66,11 @@ type UserEdges struct {
 	Feedback []*Feedback `json:"feedback,omitempty"`
 	// Mentioned holds the value of the mentioned edge.
 	Mentioned []*Feedback `json:"mentioned,omitempty"`
+	// Comments holds the value of the comments edge.
+	Comments []*Comment `json:"comments,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // FarmOrErr returns the Farm value or an error if the edge
@@ -132,6 +134,15 @@ func (e UserEdges) MentionedOrErr() ([]*Feedback, error) {
 		return e.Mentioned, nil
 	}
 	return nil, &NotLoadedError{edge: "mentioned"}
+}
+
+// CommentsOrErr returns the Comments value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) CommentsOrErr() ([]*Comment, error) {
+	if e.loadedTypes[7] {
+		return e.Comments, nil
+	}
+	return nil, &NotLoadedError{edge: "comments"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -295,6 +306,11 @@ func (_m *User) QueryFeedback() *FeedbackQuery {
 // QueryMentioned queries the "mentioned" edge of the User entity.
 func (_m *User) QueryMentioned() *FeedbackQuery {
 	return NewUserClient(_m.config).QueryMentioned(_m)
+}
+
+// QueryComments queries the "comments" edge of the User entity.
+func (_m *User) QueryComments() *CommentQuery {
+	return NewUserClient(_m.config).QueryComments(_m)
 }
 
 // Update returns a builder for updating this User.

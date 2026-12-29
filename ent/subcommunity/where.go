@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.
@@ -59,11 +59,6 @@ func IDLTE(id uuid.UUID) predicate.SubCommunity {
 // Subject applies equality check predicate on the "subject" field. It's identical to SubjectEQ.
 func Subject(v string) predicate.SubCommunity {
 	return predicate.SubCommunity(sql.FieldEQ(FieldSubject, v))
-}
-
-// SubjectRealName applies equality check predicate on the "subject_real_name" field. It's identical to SubjectRealNameEQ.
-func SubjectRealName(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldEQ(FieldSubjectRealName, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -139,71 +134,6 @@ func SubjectEqualFold(v string) predicate.SubCommunity {
 // SubjectContainsFold applies the ContainsFold predicate on the "subject" field.
 func SubjectContainsFold(v string) predicate.SubCommunity {
 	return predicate.SubCommunity(sql.FieldContainsFold(FieldSubject, v))
-}
-
-// SubjectRealNameEQ applies the EQ predicate on the "subject_real_name" field.
-func SubjectRealNameEQ(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldEQ(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameNEQ applies the NEQ predicate on the "subject_real_name" field.
-func SubjectRealNameNEQ(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldNEQ(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameIn applies the In predicate on the "subject_real_name" field.
-func SubjectRealNameIn(vs ...string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldIn(FieldSubjectRealName, vs...))
-}
-
-// SubjectRealNameNotIn applies the NotIn predicate on the "subject_real_name" field.
-func SubjectRealNameNotIn(vs ...string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldNotIn(FieldSubjectRealName, vs...))
-}
-
-// SubjectRealNameGT applies the GT predicate on the "subject_real_name" field.
-func SubjectRealNameGT(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldGT(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameGTE applies the GTE predicate on the "subject_real_name" field.
-func SubjectRealNameGTE(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldGTE(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameLT applies the LT predicate on the "subject_real_name" field.
-func SubjectRealNameLT(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldLT(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameLTE applies the LTE predicate on the "subject_real_name" field.
-func SubjectRealNameLTE(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldLTE(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameContains applies the Contains predicate on the "subject_real_name" field.
-func SubjectRealNameContains(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldContains(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameHasPrefix applies the HasPrefix predicate on the "subject_real_name" field.
-func SubjectRealNameHasPrefix(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldHasPrefix(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameHasSuffix applies the HasSuffix predicate on the "subject_real_name" field.
-func SubjectRealNameHasSuffix(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldHasSuffix(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameEqualFold applies the EqualFold predicate on the "subject_real_name" field.
-func SubjectRealNameEqualFold(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldEqualFold(FieldSubjectRealName, v))
-}
-
-// SubjectRealNameContainsFold applies the ContainsFold predicate on the "subject_real_name" field.
-func SubjectRealNameContainsFold(v string) predicate.SubCommunity {
-	return predicate.SubCommunity(sql.FieldContainsFold(FieldSubjectRealName, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

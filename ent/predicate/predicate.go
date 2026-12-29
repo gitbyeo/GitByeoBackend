@@ -12,6 +12,9 @@ type Analysis func(*sql.Selector)
 // Answer is the predicate function for answer builders.
 type Answer func(*sql.Selector)
 
+// Comment is the predicate function for comment builders.
+type Comment func(*sql.Selector)
+
 // CommitFile is the predicate function for commitfile builders.
 type CommitFile func(*sql.Selector)
 
