@@ -5,8 +5,8 @@ import (
 
 	"entgo.io/ent/dialect"
 
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/pkg/config"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/pkg/config"
 
 	_ "github.com/lib/pq"
 )

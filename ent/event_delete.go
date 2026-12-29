@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/janghanul090801/GitByeo/ent/event"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/event"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // EventDelete is the builder for deleting a Event entity.

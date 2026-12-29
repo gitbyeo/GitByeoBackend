@@ -3,7 +3,7 @@ package presenter
 import (
 	"time"
 
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/entity"
 )
 
 type RootCommunity struct {

@@ -10,9 +10,9 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/user"
+	"github.com/GitByeo/GitByeoBackend/ent/answer"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
 )
 
 // Answer is the model entity for the Answer schema.

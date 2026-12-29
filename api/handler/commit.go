@@ -2,14 +2,14 @@ package handler
 
 import (
 	"errors"
+	"github.com/GitByeo/GitByeoBackend/api/dto"
+	"github.com/GitByeo/GitByeoBackend/api/middleware"
+	"github.com/GitByeo/GitByeoBackend/api/presenter"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/infra_util"
+	"github.com/GitByeo/GitByeoBackend/usecase/analysis"
+	"github.com/GitByeo/GitByeoBackend/usecase/feedback"
 	"github.com/gofiber/fiber/v2"
-	"github.com/janghanul090801/GitByeo/api/dto"
-	"github.com/janghanul090801/GitByeo/api/middleware"
-	"github.com/janghanul090801/GitByeo/api/presenter"
-	"github.com/janghanul090801/GitByeo/entity"
-	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
-	"github.com/janghanul090801/GitByeo/usecase/analysis"
-	"github.com/janghanul090801/GitByeo/usecase/feedback"
 )
 
 func NewCommitHandler(app fiber.Router, analysisService analysis.UseCase, feedbackService feedback.UseCase) {

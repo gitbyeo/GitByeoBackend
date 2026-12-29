@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/janghanul090801/GitByeo/ent/analysis"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/analysis"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // AnalysisDelete is the builder for deleting a Analysis entity.

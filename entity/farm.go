@@ -1,6 +1,6 @@
 package entity
 
-import "github.com/janghanul090801/GitByeo/ent"
+import "github.com/GitByeo/GitByeoBackend/ent"
 
 type Farm struct {
 	ent.Farm

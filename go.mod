@@ -1,4 +1,4 @@
-module github.com/janghanul090801/GitByeo
+module github.com/GitByeo/GitByeoBackend
 
 go 1.24.0
 

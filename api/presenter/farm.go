@@ -1,6 +1,6 @@
 package presenter
 
-import "github.com/janghanul090801/GitByeo/entity"
+import "github.com/GitByeo/GitByeoBackend/entity"
 
 type Farm struct {
 	ID     entity.ID `json:"id"`

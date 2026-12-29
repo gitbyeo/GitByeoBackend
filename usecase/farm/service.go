@@ -3,9 +3,9 @@ package farm
 import (
 	"context"
 	"errors"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/entity"
-	"github.com/janghanul090801/GitByeo/usecase/analysis"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	"github.com/GitByeo/GitByeoBackend/usecase/analysis"
 	"time"
 )
 

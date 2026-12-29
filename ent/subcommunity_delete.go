@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
 )
 
 // SubCommunityDelete is the builder for deleting a SubCommunity entity.

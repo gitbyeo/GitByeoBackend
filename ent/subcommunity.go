@@ -10,8 +10,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
 )
 
 // SubCommunity is the model entity for the SubCommunity schema.

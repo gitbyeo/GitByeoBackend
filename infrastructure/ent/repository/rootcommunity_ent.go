@@ -3,10 +3,10 @@ package repository
 import (
 	"context"
 
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
-	"github.com/janghanul090801/GitByeo/entity"
-	usecase "github.com/janghanul090801/GitByeo/usecase/community"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	usecase "github.com/GitByeo/GitByeoBackend/usecase/community"
 )
 
 // rootCommunityRepoEnt ent repo

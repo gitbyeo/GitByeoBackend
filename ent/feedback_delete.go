@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/janghanul090801/GitByeo/ent/feedback"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/feedback"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
 )
 
 // FeedbackDelete is the builder for deleting a Feedback entity.

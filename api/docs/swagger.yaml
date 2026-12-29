@@ -245,13 +245,52 @@ definitions:
       updated_at:
         type: string
     type: object
-host: localhost
+host: gitbyeo.juyoungk09.dev
 info:
   contact: {}
   description: This is swagger for Fiber
   title: Fiber API
   version: "1.0"
 paths:
+  /api/community/private/{language}:
+    post:
+      consumes:
+      - application/json
+      description: Create a new sub community (framework/library)
+      parameters:
+      - description: Programming language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Sub community info
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateSubCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            $ref: '#/definitions/presenter.SubCommunity'
+        "400":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "404":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+        "500":
+          description: Error
+          schema:
+            $ref: '#/definitions/presenter.ErrorResponse'
+      summary: Create sub community
+      tags:
+      - Community
   /api/community/private/comment/{commentID}/reply:
     post:
       consumes:
@@ -603,45 +642,6 @@ paths:
           schema:
             $ref: '#/definitions/presenter.ErrorResponse'
       summary: Create root community
-      tags:
-      - Community
-  /community/private/{language}:
-    post:
-      consumes:
-      - application/json
-      description: Create a new sub community (framework/library)
-      parameters:
-      - description: Programming language
-        in: path
-        name: language
-        required: true
-        type: string
-      - description: Sub community info
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/dto.CreateSubCommunityRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Success
-          schema:
-            $ref: '#/definitions/presenter.SubCommunity'
-        "400":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "404":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-        "500":
-          description: Error
-          schema:
-            $ref: '#/definitions/presenter.ErrorResponse'
-      summary: Create sub community
       tags:
       - Community
   /community/private/{language}/{subject}:

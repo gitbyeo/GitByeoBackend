@@ -12,8 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/analysis"
-	"github.com/janghanul090801/GitByeo/ent/commitfile"
+	"github.com/GitByeo/GitByeoBackend/ent/analysis"
+	"github.com/GitByeo/GitByeoBackend/ent/commitfile"
 )
 
 // CommitFileCreate is the builder for creating a CommitFile entity.

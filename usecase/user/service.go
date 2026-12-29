@@ -2,11 +2,11 @@ package user
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/usecase/farm"
-	"github.com/janghanul090801/GitByeo/usecase/github"
+	"github.com/GitByeo/GitByeoBackend/usecase/farm"
+	"github.com/GitByeo/GitByeoBackend/usecase/github"
 	"time"
 
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/entity"
 )
 
 // Service interface

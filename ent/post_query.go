@@ -13,13 +13,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/ent/answer"
-	"github.com/janghanul090801/GitByeo/ent/comment"
-	"github.com/janghanul090801/GitByeo/ent/post"
-	"github.com/janghanul090801/GitByeo/ent/predicate"
-	"github.com/janghanul090801/GitByeo/ent/rootcommunity"
-	"github.com/janghanul090801/GitByeo/ent/subcommunity"
-	"github.com/janghanul090801/GitByeo/ent/user"
+	"github.com/GitByeo/GitByeoBackend/ent/answer"
+	"github.com/GitByeo/GitByeoBackend/ent/comment"
+	"github.com/GitByeo/GitByeoBackend/ent/post"
+	"github.com/GitByeo/GitByeoBackend/ent/predicate"
+	"github.com/GitByeo/GitByeoBackend/ent/rootcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/subcommunity"
+	"github.com/GitByeo/GitByeoBackend/ent/user"
 )
 
 // PostQuery is the builder for querying Post entities.

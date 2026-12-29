@@ -4,10 +4,10 @@ import (
 	"context"
 	"log"
 
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/ent/migrate"
-	"github.com/janghanul090801/GitByeo/infrastructure/ent/datastore"
-	"github.com/janghanul090801/GitByeo/pkg/config"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/ent/migrate"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/ent/datastore"
+	"github.com/GitByeo/GitByeoBackend/pkg/config"
 )
 
 func main() {
@@ -34,4 +34,3 @@ func createDBSchema(client *ent.Client) {
 		log.Fatalf("failed creating schema resources: %v", err)
 	}
 }
-

@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/janghanul090801/GitByeo/ent"
+	"github.com/GitByeo/GitByeoBackend/ent"
 )
 
 // The AnalysisFunc type is an adapter to allow the use of ordinary

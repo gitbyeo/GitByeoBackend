@@ -1,7 +1,7 @@
 package presenter
 
 import (
-	"github.com/janghanul090801/GitByeo/entity"
+	"github.com/GitByeo/GitByeoBackend/entity"
 	"time"
 )
 

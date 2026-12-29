@@ -2,10 +2,10 @@ package jobs
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/usecase/analysis"
-	"github.com/janghanul090801/GitByeo/usecase/farm"
-	"github.com/janghanul090801/GitByeo/usecase/github"
-	"github.com/janghanul090801/GitByeo/usecase/user"
+	"github.com/GitByeo/GitByeoBackend/usecase/analysis"
+	"github.com/GitByeo/GitByeoBackend/usecase/farm"
+	"github.com/GitByeo/GitByeoBackend/usecase/github"
+	"github.com/GitByeo/GitByeoBackend/usecase/user"
 	"log"
 	"time"
 )

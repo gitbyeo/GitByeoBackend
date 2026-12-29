@@ -2,16 +2,16 @@ package handler
 
 import (
 	"errors"
-	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
-	"github.com/janghanul090801/GitByeo/usecase/user"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/infra_util"
+	"github.com/GitByeo/GitByeoBackend/usecase/user"
 	"strings"
 
+	"github.com/GitByeo/GitByeoBackend/api/dto"
+	"github.com/GitByeo/GitByeoBackend/api/presenter"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	"github.com/GitByeo/GitByeoBackend/usecase/community"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
-	"github.com/janghanul090801/GitByeo/api/dto"
-	"github.com/janghanul090801/GitByeo/api/presenter"
-	"github.com/janghanul090801/GitByeo/entity"
-	"github.com/janghanul090801/GitByeo/usecase/community"
 )
 
 func NewCommunityHandler(app fiber.Router, service *community.Service, userService user.UseCase) {
@@ -420,8 +420,7 @@ func createReply(service *community.Service) fiber.Handler {
 			return infra_util.NewError(c, fiber.StatusBadRequest, err)
 		}
 
-		// TODO: Get user ID from auth context
-		authorID := uuid.New()
+		authorID := c.Locals("id").(entity.ID)
 
 		reply, err := service.CreateReply(ctx, commentID, req.Content, authorID)
 		if err != nil {

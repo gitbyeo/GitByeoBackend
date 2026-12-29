@@ -2,8 +2,8 @@ package analysis
 
 import (
 	"context"
-	"github.com/janghanul090801/GitByeo/entity"
-	"github.com/janghanul090801/GitByeo/usecase/commitfile"
+	"github.com/GitByeo/GitByeoBackend/entity"
+	"github.com/GitByeo/GitByeoBackend/usecase/commitfile"
 	"time"
 )
 

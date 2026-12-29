@@ -74,6 +74,65 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/community/private/{language}": {
+            "post": {
+                "description": "Create a new sub community (framework/library)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Community"
+                ],
+                "summary": "Create sub community",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Programming language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Sub community info",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreateSubCommunityRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.SubCommunity"
+                        }
+                    },
+                    "400": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Error",
+                        "schema": {
+                            "$ref": "#/definitions/presenter.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/github/oauth/callback": {
             "get": {
                 "description": "GitHub OAuth 콜백을 처리하고 사용자 정보를 생성하거나 업데이트합니다.",
@@ -491,65 +550,6 @@ const docTemplate = `{
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
-                        }
-                    },
-                    "404": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/community/private/{language}": {
-            "post": {
-                "description": "Create a new sub community (framework/library)",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Community"
-                ],
-                "summary": "Create sub community",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Programming language",
-                        "name": "language",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Sub community info",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.CreateSubCommunityRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.SubCommunity"
-                        }
-                    },
-                    "400": {
-                        "description": "Error",
-                        "schema": {
-                            "$ref": "#/definitions/presenter.ErrorResponse"
                         }
                     },
                     "404": {
@@ -1566,7 +1566,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost",
+	Host:             "gitbyeo.juyoungk09.dev",
 	BasePath:         "/api",
 	Schemes:          []string{},
 	Title:            "Fiber API",

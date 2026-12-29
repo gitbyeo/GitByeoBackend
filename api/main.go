@@ -4,44 +4,43 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	_ "github.com/GitByeo/GitByeoBackend/api/docs"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/cron"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/infra_util"
+	"github.com/GitByeo/GitByeoBackend/usecase/ai"
+	"github.com/GitByeo/GitByeoBackend/usecase/analysis"
+	"github.com/GitByeo/GitByeoBackend/usecase/event"
+	"github.com/GitByeo/GitByeoBackend/usecase/farm"
+	"github.com/GitByeo/GitByeoBackend/usecase/feedback"
+	"github.com/GitByeo/GitByeoBackend/usecase/github"
 	"github.com/gofiber/fiber/v2/middleware/cors"
-	_ "github.com/janghanul090801/GitByeo/api/docs"
-	"github.com/janghanul090801/GitByeo/infrastructure/cron"
-	"github.com/janghanul090801/GitByeo/infrastructure/infra_util"
-	"github.com/janghanul090801/GitByeo/usecase/ai"
-	"github.com/janghanul090801/GitByeo/usecase/analysis"
-	"github.com/janghanul090801/GitByeo/usecase/event"
-	"github.com/janghanul090801/GitByeo/usecase/farm"
-	"github.com/janghanul090801/GitByeo/usecase/feedback"
-	"github.com/janghanul090801/GitByeo/usecase/github"
 	"log"
 
 	"github.com/gofiber/swagger"
 
-	"github.com/janghanul090801/GitByeo/api/handler"
-	"github.com/janghanul090801/GitByeo/ent"
-	"github.com/janghanul090801/GitByeo/infrastructure/ent/datastore"
-	"github.com/janghanul090801/GitByeo/infrastructure/ent/repository"
-	"github.com/janghanul090801/GitByeo/pkg/config"
-	"github.com/janghanul090801/GitByeo/usecase/community"
-	"github.com/janghanul090801/GitByeo/usecase/user"
+	"github.com/GitByeo/GitByeoBackend/api/handler"
+	"github.com/GitByeo/GitByeoBackend/ent"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/ent/datastore"
+	"github.com/GitByeo/GitByeoBackend/infrastructure/ent/repository"
+	"github.com/GitByeo/GitByeoBackend/pkg/config"
+	"github.com/GitByeo/GitByeoBackend/usecase/community"
+	"github.com/GitByeo/GitByeoBackend/usecase/user"
 
+	_ "github.com/GitByeo/GitByeoBackend/ent/runtime"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/compress"
 	"github.com/gofiber/fiber/v2/middleware/etag"
 	"github.com/gofiber/fiber/v2/middleware/favicon"
-	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/gofiber/fiber/v2/middleware/requestid"
-	_ "github.com/janghanul090801/GitByeo/ent/runtime"
 	_ "github.com/lib/pq"
 )
 
 // @title			Fiber API
 // @version		1.0
 // @description	This is swagger for Fiber
-// @host			localhost
+// @host			gitbyeo.juyoungk09.dev
 // @BasePath		/api
 func main() {
 
@@ -66,15 +65,6 @@ func main() {
 	app.Use(compress.New())
 	app.Use(etag.New())
 	app.Use(favicon.New())
-	app.Use(limiter.New(limiter.Config{
-		Max: 100,
-		LimitReached: func(c *fiber.Ctx) error {
-			return c.Status(fiber.StatusTooManyRequests).JSON(&fiber.Map{
-				"status":  "fail",
-				"message": "You have requested too many in a single time-frame! Please wait another minute!",
-			})
-		},
-	}))
 	app.Use(logger.New())
 	app.Use(recover.New())
 	app.Use(requestid.New())
